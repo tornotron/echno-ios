@@ -167,8 +167,9 @@ final class AuthSession {
     /// operation that actually succeeded.
     ///
     /// - Returns: The organization that was joined.
-    /// - Throws: ``APIError`` from redemption, or one describing a join that
-    ///   succeeded while the session could not be refreshed.
+    /// - Throws: ``APIError`` from redemption, or ``JoinedWithoutRenewal``
+    ///   when the join succeeded and the session could not be refreshed — a
+    ///   distinct type so the sheet can stop offering the code again.
     func join(using code: InviteCode) async throws -> Organization {
         guard let user = users.currentUser else {
             throw APIError(
@@ -186,12 +187,7 @@ final class AuthSession {
             // Adopted anyway: the membership exists on the server, and a store
             // that denied it would disagree with the next successful load.
             await adopt(organization)
-            throw APIError(
-                message: """
-                    You have joined \(organization.name), but your access could not be                     refreshed. Sign out and sign in again to start working in it.
-                    """,
-                status: 0
-            )
+            throw JoinedWithoutRenewal(organization: organization)
         }
 
         await adopt(organization)
