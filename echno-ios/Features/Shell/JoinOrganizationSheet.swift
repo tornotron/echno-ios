@@ -18,6 +18,10 @@ struct JoinOrganizationSheet: View {
     @State private var typed = ""
     @State private var isJoining = false
     @State private var failure: String?
+
+    /// Set when the server granted the membership but the session could not
+    /// be renewed. The code has been spent, so the sheet stops offering it.
+    @State private var hasJoined = false
     @FocusState private var isFocused: Bool
 
     /// The code, or `nil` while it is incomplete. Also what enables the button,
@@ -43,6 +47,9 @@ struct JoinOrganizationSheet: View {
                         .textContentType(nil)
                         .autocorrectionDisabled()
                         .focused($isFocused)
+                        // Spent once joined; editing it would also clear the
+                        // message explaining what happened.
+                        .disabled(hasJoined)
                         .accessibilityLabel("Invite code")
                         .accessibilityHint("\(InviteCode.length) digits, from your organization's administrator")
                         .onChange(of: typed) { _, new in
@@ -60,7 +67,7 @@ struct JoinOrganizationSheet: View {
                 EchnoPrimaryButton(
                     title: "Join",
                     isLoading: isJoining,
-                    isEnabled: code != nil
+                    isEnabled: code != nil && !hasJoined
                 ) {
                     Task { await join() }
                 }
@@ -75,11 +82,14 @@ struct JoinOrganizationSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     // Dismissing is a decision, not a failure, so nothing is
                     // reported when it happens.
-                    Button("Cancel") { dismiss() }
+                    Button(hasJoined ? "Done" : "Cancel") { dismiss() }
                         .disabled(isJoining)
                 }
             }
             .task { isFocused = true }
+            // A swipe would abandon a join in flight and drop whatever it
+            // reports; Cancel is disabled for the same reason.
+            .interactiveDismissDisabled(isJoining)
         }
     }
 
@@ -99,6 +109,12 @@ struct JoinOrganizationSheet: View {
         do {
             _ = try await session.join(using: code)
             dismiss()
+        } catch let joined as JoinedWithoutRenewal {
+            // Not a failure to retry: the membership exists. Say so, and take
+            // the code off the table — redeeming it again cannot succeed.
+            hasJoined = true
+            failure = joined.errorDescription
+            isFocused = false
         } catch {
             failure = (error as? APIError)?.message
                 ?? (error as? LocalizedError)?.errorDescription

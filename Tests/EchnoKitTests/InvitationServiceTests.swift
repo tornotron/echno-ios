@@ -171,3 +171,26 @@ struct InvitationServiceTests {
         return error?.message ?? ""
     }
 }
+
+@Suite("Joined without renewal")
+struct JoinedWithoutRenewalTests {
+
+    private let organization = Organization(id: 7, name: "Tornotron Constructions")
+
+    @Test("The message names the organization that was joined")
+    func namesTheOrganization() throws {
+        // The membership is real, so the message has to say so: a user told
+        // only that something failed will redeem the code again.
+        let message = try #require(JoinedWithoutRenewal(organization: organization).errorDescription)
+        #expect(message.hasPrefix("You have joined \(organization.name),"))
+    }
+
+    @Test("The message is one sentence, with no layout whitespace in it")
+    func hasNoStrayWhitespace() throws {
+        // It was once a multi-line literal whose indentation reached the
+        // screen as a run of spaces in the middle of the sentence.
+        let message = try #require(JoinedWithoutRenewal(organization: organization).errorDescription)
+        #expect(!message.contains("  "))
+        #expect(!message.contains("\n"))
+    }
+}
