@@ -83,6 +83,21 @@ struct OrganizationSelectionTests {
     func emptyChoosesNothing() {
         #expect(Organization.selection(from: [], preferring: 7) == nil)
     }
+
+    @Test("The organization the user is acting in outranks their profile default")
+    func currentOutranksTheDefault() {
+        // A reload must not move someone out of the tenant they picked. The
+        // default is only a starting point for a session that has not chosen.
+        let chosen = Organization.selection(from: [org(1), org(2)], preferring: 1, keeping: 2)
+        #expect(chosen?.id == 2)
+    }
+
+    @Test("A current organization the user has left is not kept")
+    func departedCurrentIsDropped() {
+        // Kept only while it is still a membership; otherwise the header would
+        // name a tenant the caller no longer belongs to.
+        #expect(Organization.selection(from: [org(1), org(2)], preferring: nil, keeping: 9) == nil)
+    }
 }
 
 @Suite("Organization store")
@@ -215,6 +230,34 @@ struct OrganizationStoreTests {
         await loader.releaseOldest()
         await current.value
         #expect(!store.isLoading)
+    }
+
+    @Test("Reloading fetches again even when organizations are already held")
+    func reloadRefetches() async {
+        let store = OrganizationStore(loader: StubLoader(result: .success([org(1), org(2)])))
+        await store.load(forUser: 42, preferring: nil)
+        #expect(store.organizations.count == 2)
+
+        // `load` is a no-op once filled, which is what pull-to-refresh must
+        // not use; `reload` is the call that asks again.
+        let refreshed = OrganizationStore(loader: StubLoader(result: .success([org(1), org(2), org(3)])))
+        await refreshed.load(forUser: 42, preferring: nil)
+        await refreshed.reload(forUser: 42, preferring: nil)
+        #expect(refreshed.organizations.count == 3)
+    }
+
+    @Test("A reload keeps the organization the user chose")
+    func reloadKeepsTheSelection() async {
+        // Several memberships and no default resolve to nothing on a fresh
+        // load. A pull-to-refresh after the user picked one must not throw
+        // their choice away and ask again.
+        let store = OrganizationStore(loader: StubLoader(result: .success([org(1), org(2)])))
+        await store.load(forUser: 42, preferring: nil)
+        store.select(id: 2)
+
+        await store.reload(forUser: 42, preferring: nil)
+
+        #expect(store.selected?.id == 2)
     }
 
     @Test("Clearing drops the list and the selection together")

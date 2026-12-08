@@ -120,10 +120,18 @@ extension Organization {
     ///     survives being removed from an organization, and honouring it then
     ///     would send a header for a tenant the caller has no membership in.
     ///     Only honoured when it matches a current membership.
+    ///   - current: The organization the app is already acting in, on a
+    ///     reload. It outranks `preferred`: the default is where a session
+    ///     starts, and a refresh must not move someone out of the tenant they
+    ///     picked. Kept only while it is still a membership.
     public static func selection(
         from organizations: [Organization],
-        preferring preferred: Int64?
+        preferring preferred: Int64?,
+        keeping current: Int64? = nil
     ) -> Organization? {
+        if let current, let match = organizations.first(where: { $0.id == current }) {
+            return match
+        }
         if let preferred, let match = organizations.first(where: { $0.id == preferred }) {
             return match
         }

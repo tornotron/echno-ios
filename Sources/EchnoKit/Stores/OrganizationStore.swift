@@ -55,7 +55,11 @@ public final class OrganizationStore {
         await fetch(userID: userID, preferred: preferred)
     }
 
-    /// Loads again regardless of what is cached.
+    /// Loads again regardless of what is cached — what pull-to-refresh calls.
+    ///
+    /// Keeps the current selection while it is still a membership, so a
+    /// refresh does not ask someone to choose an organization they already
+    /// chose. Overtakes a load already running rather than racing it.
     public func reload(forUser userID: Int64, preferring preferred: Int64?) async {
         await fetch(userID: userID, preferred: preferred)
     }
@@ -81,7 +85,11 @@ public final class OrganizationStore {
         switch result {
         case .success(let loaded):
             organizations = loaded
-            selected = Organization.selection(from: loaded, preferring: preferred)
+            selected = Organization.selection(
+                from: loaded,
+                preferring: preferred,
+                keeping: selected?.id
+            )
         case .failure(let failure):
             error = failure
         }
