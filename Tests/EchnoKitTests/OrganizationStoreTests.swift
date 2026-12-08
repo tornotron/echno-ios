@@ -11,6 +11,34 @@ private func org(_ id: Int64, _ name: String = "Org") -> Organization {
     Organization(id: id, name: name)
 }
 
+/// A loader whose every call can be held mid-flight, so a test can interleave
+/// a join, a sign-out or a second load with one that has already started.
+private actor BlockingLoader: OrganizationLoading {
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+    private let result: [Organization]
+
+    init(answering result: [Organization]) {
+        self.result = result
+    }
+
+    func organizations(forUser id: Int64) async throws -> [Organization] {
+        await withCheckedContinuation { waiting.append($0) }
+        return result
+    }
+
+    /// Waits until `count` calls are suspended, so the test is not racing the
+    /// thing it means to control.
+    func waitUntilBlocked(count: Int = 1) async {
+        while waiting.count < count { await Task.yield() }
+    }
+
+    /// Lets the oldest suspended call return.
+    func releaseOldest() {
+        guard !waiting.isEmpty else { return }
+        waiting.removeFirst().resume()
+    }
+}
+
 @Suite("Organization selection")
 struct OrganizationSelectionTests {
 
@@ -144,6 +172,49 @@ struct OrganizationStoreTests {
         store.adopt(org(1))
 
         #expect(store.error == nil)
+    }
+
+    @Test("A load that was running before a join cannot remove the joined organization")
+    func adoptInvalidatesInFlightLoad() async {
+        // Home starts a load on appear; the invite sheet can complete a join
+        // while it is still suspended. That load describes the memberships as
+        // they were *before* the join, so letting it land would drop the new
+        // organization and re-resolve the selection away from it.
+        let loader = BlockingLoader(answering: [org(1), org(3)])
+        let store = OrganizationStore(loader: loader)
+
+        let load = Task { await store.load(forUser: 42, preferring: nil) }
+        await loader.waitUntilBlocked()
+
+        store.adopt(org(2))
+        await loader.releaseOldest()
+        await load.value
+
+        #expect(store.organizations.map(\.id) == [2])
+        #expect(store.selected?.id == 2)
+    }
+
+    @Test("A load superseded by a sign-out does not end the next session's load")
+    func supersededLoadLeavesLoadingFlagAlone() async {
+        // The flag belongs to whichever load is current. A stale load clearing
+        // it shows the empty state while the real load is still running.
+        let loader = BlockingLoader(answering: [org(1)])
+        let store = OrganizationStore(loader: loader)
+
+        let stale = Task { await store.load(forUser: 42, preferring: nil) }
+        await loader.waitUntilBlocked()
+        store.clear()
+
+        let current = Task { await store.load(forUser: 43, preferring: nil) }
+        await loader.waitUntilBlocked(count: 2)
+
+        await loader.releaseOldest()
+        await stale.value
+        #expect(store.isLoading)
+
+        await loader.releaseOldest()
+        await current.value
+        #expect(!store.isLoading)
     }
 
     @Test("Clearing drops the list and the selection together")
