@@ -37,8 +37,9 @@ public final class OrganizationStore {
 
     private let loader: any OrganizationLoading
 
-    /// Bumped on ``clear()``, so a load in flight cannot write its result into
-    /// the next session — the same race ``UserStore`` guards.
+    /// Bumped by every load and by every write that does not come from one
+    /// (``adopt(_:)``, ``clear()``), so a load that has been overtaken cannot
+    /// write its result afterwards — the rule ``UserStore`` follows.
     private var generation = 0
 
     public init(loader: any OrganizationLoading) {
@@ -60,20 +61,31 @@ public final class OrganizationStore {
     }
 
     private func fetch(userID: Int64, preferred: Int64?) async {
+        generation &+= 1
+        let started = generation
         isLoading = true
         error = nil
-        let started = generation
-        defer { isLoading = false }
 
+        let result: Result<[Organization], any Error>
         do {
-            let loaded = try await loader.organizations(forUser: userID)
-            guard started == generation else { return }
+            result = .success(try await loader.organizations(forUser: userID))
+        } catch {
+            result = .failure(error)
+        }
+
+        // Overtaken while suspended — by a join, a sign-out or a newer load.
+        // The result describes memberships as they were, and the loading flag
+        // now belongs to whatever came after, so neither is touched.
+        guard started == generation else { return }
+
+        switch result {
+        case .success(let loaded):
             organizations = loaded
             selected = Organization.selection(from: loaded, preferring: preferred)
-        } catch {
-            guard started == generation else { return }
-            self.error = error
+        case .failure(let failure):
+            error = failure
         }
+        isLoading = false
     }
 
     /// Acts in the organization with this id, if the user belongs to it.
@@ -101,6 +113,10 @@ public final class OrganizationStore {
     /// - Note: Idempotent. A reload may have already brought the organization
     ///   in, and both paths want it present exactly once.
     public func adopt(_ organization: Organization) {
+        // A load already running started before the join, so its list lacks
+        // this organization; letting it land would drop the membership the
+        // server just granted and re-resolve the selection away from it.
+        invalidateLoadInFlight()
         if let index = organizations.firstIndex(where: { $0.id == organization.id }) {
             organizations[index] = organization
         } else {
@@ -117,10 +133,15 @@ public final class OrganizationStore {
     /// Called on sign-out. Without the generation bump, a response that arrived
     /// after the next sign-in would repopulate the previous user's tenants.
     public func clear() {
-        generation &+= 1
+        invalidateLoadInFlight()
         organizations = []
         selected = nil
         error = nil
+    }
+
+    /// Discards any load already running, so its result cannot land afterwards.
+    private func invalidateLoadInFlight() {
+        generation &+= 1
         isLoading = false
     }
 }
