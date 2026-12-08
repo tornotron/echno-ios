@@ -83,7 +83,7 @@ struct HomeView: View {
 
     private func reload() async {
         await store.reload()
-        await session.loadOrganizations()
+        await session.reloadOrganizations()
     }
 
     // MARK: Content

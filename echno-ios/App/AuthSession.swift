@@ -120,6 +120,18 @@ final class AuthSession {
         await syncSelectedOrganization()
     }
 
+    /// Loads the memberships again, for pull-to-refresh.
+    ///
+    /// ``loadOrganizations()`` does nothing once the list is filled, which is
+    /// right for a screen appearing and wrong for someone asking for fresh
+    /// data. The selection survives while it is still a membership — see
+    /// ``EchnoKit/OrganizationStore/reload(forUser:preferring:)``.
+    func reloadOrganizations() async {
+        guard let user = users.currentUser else { return }
+        await organizations.reload(forUser: user.id, preferring: user.defaultOrganizationID)
+        await syncSelectedOrganization()
+    }
+
     /// Acts in `id`, if the user belongs to it.
     func select(organization id: Int64) async {
         organizations.select(id: id)
