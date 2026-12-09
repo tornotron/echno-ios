@@ -272,6 +272,92 @@ struct AccessTokenTests {
     }
 }
 
+/// Everything the authenticator announced while `work` ran.
+///
+/// The stream ends when the authenticator does, so releasing it after `work`
+/// collects every event without a timeout — and an empty array means
+/// *nothing* was announced, not that nothing arrived in time.
+private func announcedEvents(
+    endpoint: StubTokenEndpoint = StubTokenEndpoint(),
+    store: EphemeralTokenStore,
+    during work: (KeycloakAuthenticator) async -> Void
+) async -> [SessionEvent] {
+    var auth: KeycloakAuthenticator? = makeAuthenticator(endpoint: endpoint, store: store)
+    let events = auth!.sessionEvents
+    await work(auth!)
+    auth = nil
+    var announced: [SessionEvent] = []
+    for await event in events { announced.append(event) }
+    return announced
+}
+
+@Suite("Session ended announcements", .timeLimit(.minutes(1)))
+struct SessionEventTests {
+
+    @Test("A rejected grant announces that the session has ended")
+    func rejectedGrantAnnounces() async {
+        // F-01: without this, the tokens were cleared and nothing above the
+        // authenticator knew — the app stayed signed in with every request
+        // failing and a Try Again that could never succeed.
+        let endpoint = StubTokenEndpoint(refreshResult: .failure(AuthError.sessionExpired))
+        let events = await announcedEvents(endpoint: endpoint, store: EphemeralTokenStore(tokens: .expired())) {
+            _ = try? await $0.validAccessToken()
+        }
+        #expect(events == [.expired])
+    }
+
+    @Test("A session that cannot be refreshed announces that it has ended")
+    func missingRefreshTokenAnnounces() async {
+        let events = await announcedEvents(store: EphemeralTokenStore(tokens: .expired(refreshToken: nil))) {
+            _ = try? await $0.validAccessToken()
+        }
+        #expect(events == [.expired])
+    }
+
+    @Test("Concurrent requests that meet one rejected grant announce it once")
+    func concurrentRejectionAnnouncesOnce() async {
+        // One refresh, so one ending. Ten would run the sign-out teardown ten
+        // times over a session that ended once.
+        let endpoint = StubTokenEndpoint(refreshResult: .failure(AuthError.sessionExpired))
+        await endpoint.setRefreshDelay(.milliseconds(50))
+        let events = await announcedEvents(endpoint: endpoint, store: EphemeralTokenStore(tokens: .expired())) { auth in
+            await withTaskGroup(of: Void.self) { group in
+                for _ in 0..<10 { group.addTask { _ = try? await auth.validAccessToken() } }
+            }
+        }
+        #expect(events == [.expired])
+    }
+
+    @Test("A transient refresh failure keeps the session and announces nothing")
+    func transientFailureIsSilent() async {
+        // Offline is not signed out. Announcing it would throw a user on a
+        // site with no signal back to a sign-in page that cannot load either.
+        let endpoint = StubTokenEndpoint(refreshResult: .failure(URLError(.notConnectedToInternet)))
+        let events = await announcedEvents(endpoint: endpoint, store: EphemeralTokenStore(tokens: .expired())) {
+            _ = try? await $0.validAccessToken()
+        }
+        #expect(events.isEmpty)
+    }
+
+    @Test("Signing out announces nothing, because the user chose it")
+    func signOutIsSilent() async {
+        let events = await announcedEvents(store: EphemeralTokenStore(tokens: .stub())) {
+            try? await $0.signOut()
+        }
+        #expect(events.isEmpty)
+    }
+
+    @Test("A request after the session is gone announces nothing more")
+    func noSessionIsSilent() async {
+        // Already ended, already announced — or signed out on purpose. A
+        // straggling request must not end it a second time.
+        let events = await announcedEvents(store: EphemeralTokenStore()) {
+            _ = try? await $0.validAccessToken()
+        }
+        #expect(events.isEmpty)
+    }
+}
+
 @Suite("Sign in")
 struct SignInTests {
 
