@@ -17,9 +17,9 @@ public enum Greeting {
         calendar: Calendar = .current
     ) -> String {
         switch calendar.component(.hour, from: date) {
-        case 5..<12: "Good morning"
-        case 12..<17: "Good afternoon"
-        default: "Good evening"
+        case 5..<12: "Good Morning"
+        case 12..<17: "Good Afternoon"
+        default: "Good Evening"
         }
     }
 
@@ -27,7 +27,7 @@ public enum Greeting {
     ///
     /// Only words beginning with a letter count, for the same reason
     /// ``initials(of:)`` filters them: registration permits hyphens, dots and
-    /// apostrophes, which also admits "---", and "Good morning, ---" reads as a
+    /// apostrophes, which also admits "---", and "Good Morning, ---" reads as a
     /// fault rather than as a missing name.
     public static func line(
         for name: String,

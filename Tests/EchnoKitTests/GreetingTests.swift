@@ -16,9 +16,9 @@ struct GreetingTests {
 
     @Test(
         "The greeting follows the local hour",
-        arguments: [(0, "Good evening"), (4, "Good evening"), (5, "Good morning"),
-                    (11, "Good morning"), (12, "Good afternoon"), (16, "Good afternoon"),
-                    (17, "Good evening"), (23, "Good evening")]
+        arguments: [(0, "Good Evening"), (4, "Good Evening"), (5, "Good Morning"),
+                    (11, "Good Morning"), (12, "Good Afternoon"), (16, "Good Afternoon"),
+                    (17, "Good Evening"), (23, "Good Evening")]
     )
     func followsTheHour(hour: Int, expected: String) throws {
         #expect(Greeting.phrase(at: try at(hour: hour)) == expected)
@@ -26,19 +26,19 @@ struct GreetingTests {
 
     @Test("A first name is used when there is one")
     func usesTheFirstName() throws {
-        #expect(Greeting.line(for: "Ravi Kumar", at: try at(hour: 9)) == "Good morning, Ravi")
+        #expect(Greeting.line(for: "Ravi Kumar", at: try at(hour: 9)) == "Good Morning, Ravi")
     }
 
     @Test("A name with no usable word greets without one")
     func fallsBackWithoutAName() throws {
-        // "---" passes registration's validator, and "Good morning, ---" reads
+        // "---" passes registration's validator, and "Good Morning, ---" reads
         // as a bug. The greeting still works; it just stops short.
-        #expect(Greeting.line(for: "---", at: try at(hour: 9)) == "Good morning")
-        #expect(Greeting.line(for: "", at: try at(hour: 9)) == "Good morning")
+        #expect(Greeting.line(for: "---", at: try at(hour: 9)) == "Good Morning")
+        #expect(Greeting.line(for: "", at: try at(hour: 9)) == "Good Morning")
     }
 
     @Test("A single-word name is used whole")
     func singleWordName() throws {
-        #expect(Greeting.line(for: "Ravi", at: try at(hour: 14)) == "Good afternoon, Ravi")
+        #expect(Greeting.line(for: "Ravi", at: try at(hour: 14)) == "Good Afternoon, Ravi")
     }
 }
