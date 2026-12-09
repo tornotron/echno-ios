@@ -182,33 +182,11 @@ struct SignInView: View {
         }
     }
 
-    /// A sign-in failure, on a card so it reads over the artwork — Android's
-    /// notice card, in place of an alert that had to be dismissed before the
-    /// user could try again.
+    /// A sign-in failure, on a card so it reads over the artwork.
     @ViewBuilder
     private var notice: some View {
         if let error = session.error {
-            HStack(alignment: .firstTextBaseline, spacing: Echno.Space.sm) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(Echno.destructive)
-                Text(error)
-                    .font(.subheadline)
-                    .foregroundStyle(Echno.destructive)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Button {
-                    session.error = nil
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Echno.mutedForeground)
-                        .frame(minWidth: Echno.Size.field, minHeight: Echno.Size.field)
-                }
-                .accessibilityLabel("Dismiss")
-            }
-            .padding(.leading, Echno.Space.lg)
-            .background(Echno.card, in: RoundedRectangle(cornerRadius: Echno.Radius.card))
-            .accessibilityElement(children: .contain)
+            NoticeCard(message: error) { session.error = nil }
         }
     }
 
