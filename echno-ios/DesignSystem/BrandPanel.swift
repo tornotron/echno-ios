@@ -97,7 +97,7 @@ struct BrandPanel: View {
     }
 
     /// Shared with the splash — see ``EchnoWordmark``.
-    private var wordmark: some View { EchnoWordmark(size: .standard) }
+    private var wordmark: some View { EchnoWordmark(layout: .inline(tile: 44)) }
 
     private var tagline: some View {
         HStack(spacing: Echno.Space.sm) {
