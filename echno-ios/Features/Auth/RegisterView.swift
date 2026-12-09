@@ -2,16 +2,17 @@ import SwiftUI
 import UIKit
 import EchnoKit
 
-/// The registration screen.
+/// The registration screen, laid out as on Android.
 ///
 /// The field set and every validation rule come from `EchnoKit`'s
 /// ``RegistrationDraft``, which mirrors the backend's `UserRegistrationDto` and
 /// echno-web's `lib/validators`. This file owns presentation only.
 ///
-/// echno-web lays the fields out two-up in a single run. Here they are grouped
-/// into three sections and stacked one per row on iPhone — a half-width text
-/// field on a phone is a worse target and wraps its label — reverting to two-up
-/// only at regular width, where there is room for it.
+/// One column of fields on iPhone, straight on the page with a hint under each
+/// one whose rule is not obvious, and Create Account at the end. At regular
+/// width the fields go two-up and Create Account moves to a bar along the
+/// bottom, which rises with the keyboard so the action is always in reach.
+/// The order is ``RegistrationField/screenOrder``, Android's.
 struct RegisterView: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -30,17 +31,27 @@ struct RegisterView: View {
 
                 ScrollViewReader { proxy in
                     ScrollView {
-                        VStack(spacing: Echno.Space.xl) {
-                            header
-                            accountSection
-                            securitySection
-                            profileSection
-                            termsAndSubmit
+                        VStack(alignment: .leading, spacing: Echno.Space.lg) {
+                            Text("Use the account to sign in on the web and in the app. Your company adds you to its organization.")
+                                .font(.subheadline)
+                                .foregroundStyle(Echno.mutedForeground)
+                                .fixedSize(horizontal: false, vertical: true)
+                            fields
+                            terms
+                            if let failure {
+                                NoticeCard(message: failure) { self.failure = nil }
+                            }
+                            if !isWide {
+                                submitButton
+                                    .padding(.top, Echno.Space.xs)
+                                signInLink
+                                    .frame(maxWidth: .infinity)
+                            }
                         }
-                        .frame(maxWidth: 560)
+                        .frame(maxWidth: isWide ? 960 : 560)
                         .frame(maxWidth: .infinity)
-                        .padding(.horizontal, Echno.Space.xl)
-                        .padding(.vertical, Echno.Space.xl)
+                        .padding(.horizontal, isWide ? Echno.Space.screen : Echno.Space.xl)
+                        .padding(.vertical, Echno.Space.sm)
                     }
                     .scrollDismissesKeyboard(.interactively)
                     .onChange(of: form.scrollTarget) { _, target in
@@ -53,16 +64,10 @@ struct RegisterView: View {
                     }
                 }
             }
-            .navigationTitle("Create Account")
-            .navigationBarTitleDisplayMode(.inline)
-            .alert(
-                "Registration Failed",
-                isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })
-            ) {
-                Button("OK", role: .cancel) { failure = nil }
-            } message: {
-                Text(failure ?? "")
+            .safeAreaInset(edge: .bottom) {
+                if isWide { actionBar }
             }
+            .navigationTitle("Create Account")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -76,95 +81,45 @@ struct RegisterView: View {
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: Echno.Space.sm) {
-            Text("Create Your Account")
-                .font(.echnoScreenTitleCompact)
-                .foregroundStyle(Echno.foreground)
-            Text("Fill in your details to get started — it only takes a minute.")
-                .font(.subheadline)
-                .foregroundStyle(Echno.mutedForeground)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
+    // MARK: Fields
 
-    // MARK: Sections
-
-    private var accountSection: some View {
-        EchnoSection(title: "Account") {
-            VStack(spacing: Echno.Space.lg) {
-                pair {
-                    field(.userName, "Username") {
-                        TextField("", text: $form.userName, prompt: Self.hint("john_doe"))
-                            .textContentType(.username)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                    }
-                } second: {
-                    field(.name, "Full Name") {
-                        TextField("", text: $form.name, prompt: Self.hint("John Doe"))
-                            .textContentType(.name)
-                    }
+    /// Every field, in screen order: stacked on iPhone, in pairs when wide.
+    private var fields: some View {
+        VStack(alignment: .leading, spacing: Echno.Space.lg) {
+            pair {
+                field(.name, "Full Name") {
+                    TextField("Full Name", text: $form.name, prompt: Text(""))
+                        .textContentType(.name)
+                        .textInputAutocapitalization(.words)
                 }
+            } second: {
+                field(.userName, "Username", hint: "4–20 letters, numbers, dots, dashes or underscores") {
+                    TextField("Username", text: $form.userName, prompt: Text(""))
+                        .textContentType(.username)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
+            }
 
+            pair {
                 field(.email, "Email") {
-                    TextField("", text: $form.email, prompt: Self.hint("john@company.com"))
+                    TextField("Email", text: $form.email, prompt: Text(""))
                         .textContentType(.emailAddress)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
-            }
-        }
-    }
-
-    private var securitySection: some View {
-        EchnoSection(
-            title: "Security",
-            caption: "At least 8 characters, with upper and lower case, a number and a symbol."
-        ) {
-            VStack(spacing: Echno.Space.lg) {
-                VStack(alignment: .leading, spacing: Echno.Space.sm) {
-                    field(.password, "Password") {
-                        EchnoSecureField(placeholder: "At least 8 characters", text: $form.password)
-                            .textContentType(.newPassword)
-                    }
-                    if !form.password.isEmpty {
-                        PasswordStrengthMeter(score: form.passwordStrength)
-                    }
-                }
-
-                field(.confirmPassword, "Confirm Password") {
-                    EchnoSecureField(placeholder: "Re-enter password", text: $form.confirmPassword)
-                        .textContentType(.newPassword)
+            } second: {
+                // No spaces in the example: the rule, shared with echno-web,
+                // is digits only after an optional +.
+                field(.phone, "Phone", hint: "With the country code, e.g. +919876543210") {
+                    TextField("Phone", text: $form.phone, prompt: Text(""))
+                        .textContentType(.telephoneNumber)
+                        .keyboardType(.phonePad)
                 }
             }
-        }
-    }
 
-    private var profileSection: some View {
-        EchnoSection(title: "Profile") {
-            VStack(spacing: Echno.Space.lg) {
-                pair {
-                    field(.phone, "Phone") {
-                        TextField("", text: $form.phone, prompt: Self.hint("+911234567890"))
-                            .textContentType(.telephoneNumber)
-                            .keyboardType(.phonePad)
-                    }
-                } second: {
-                    EchnoField(title: "Gender", isRequired: true) {
-                        Picker("Gender", selection: $form.gender) {
-                            ForEach(Gender.allCases) { Text($0.rawValue).tag($0) }
-                        }
-                        .pickerStyle(.menu)
-                        .tint(Echno.foreground)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .labelsHidden()
-                    }
-                    .id(RegistrationField.gender)
-                }
-
+            pair {
                 EchnoDateField(
                     title: "Date of Birth",
                     prompt: "Select Date",
@@ -174,7 +129,40 @@ struct RegisterView: View {
                 )
                 .id(RegistrationField.dateOfBirth)
                 .accessibilityHint("You must be at least \(RegistrationDraft.minimumAge) years old")
+            } second: {
+                EchnoField(title: "Gender", isRequired: true, isBoxed: false) {
+                    Picker("Gender", selection: $form.gender) {
+                        ForEach(Gender.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(minHeight: Echno.Size.field)
+                }
+                .id(RegistrationField.gender)
+            }
 
+            pair {
+                VStack(alignment: .leading, spacing: Echno.Space.sm) {
+                    field(
+                        .password,
+                        "Password",
+                        hint: "At least 8 characters, with upper and lower case letters, a number and a symbol"
+                    ) {
+                        EchnoSecureField(title: "Password", text: $form.password)
+                            .textContentType(.newPassword)
+                    }
+                    if !form.password.isEmpty {
+                        PasswordStrengthMeter(score: form.passwordStrength)
+                    }
+                }
+            } second: {
+                field(.confirmPassword, "Confirm Password") {
+                    EchnoSecureField(title: "Confirm Password", text: $form.confirmPassword)
+                        .textContentType(.newPassword)
+                }
+            }
+
+            pair {
                 EchnoField(title: "Role", isRequired: true, error: form.error(for: .role)) {
                     Picker("Role", selection: $form.role) {
                         Text("Select a Role").tag(UserRole?.none)
@@ -186,52 +174,81 @@ struct RegisterView: View {
                     .labelsHidden()
                 }
                 .id(RegistrationField.role)
+            } second: {
+                // Half width when wide, as on Android, rather than a lone
+                // picker stretched across the form.
+                Color.clear.frame(height: 0)
             }
         }
     }
 
-    private var termsAndSubmit: some View {
-        VStack(spacing: Echno.Space.xl) {
-            EchnoCard {
-                VStack(alignment: .leading, spacing: Echno.Space.sm) {
-                    Toggle(isOn: $form.acceptTerms) {
-                        Text("I accept the Terms of Service and Privacy Policy")
-                            .font(.footnote)
-                            .foregroundStyle(Echno.foreground)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .toggleStyle(.switch)
-                    .tint(Echno.primary)
-
-                    if let error = form.error(for: .acceptTerms) {
-                        Text(error)
-                            .font(.caption)
-                            .foregroundStyle(Echno.destructive)
-                    }
-                }
+    private var terms: some View {
+        VStack(alignment: .leading, spacing: Echno.Space.sm) {
+            Toggle(isOn: $form.acceptTerms) {
+                Text("I accept the Terms of Service and Privacy Policy")
+                    .font(.subheadline)
+                    .foregroundStyle(Echno.foreground)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .id(RegistrationField.acceptTerms)
+            .toggleStyle(.switch)
+            .tint(Echno.primary)
 
-            EchnoPrimaryButton(title: "Create Account", isLoading: form.isSubmitting) {
-                submit()
+            if let error = form.error(for: .acceptTerms) {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(Echno.destructive)
             }
-
-            HStack(spacing: Echno.Space.xs) {
-                Text("Already have an account?")
-                    .foregroundStyle(Echno.mutedForeground)
-                Button("Sign In") { dismiss() }
-                    .foregroundStyle(Echno.primary)
-                    .fontWeight(.semibold)
-            }
-            .font(.footnote)
-            .frame(maxWidth: .infinity)
         }
+        .padding(.top, Echno.Space.xs)
+        .id(RegistrationField.acceptTerms)
+    }
+
+    // MARK: Actions
+
+    private var submitButton: some View {
+        EchnoPrimaryButton(title: "Create Account", isLoading: form.isSubmitting) {
+            submit()
+        }
+    }
+
+    private var signInLink: some View {
+        HStack(spacing: Echno.Space.xs) {
+            Text("Already have an account?")
+                .foregroundStyle(Echno.mutedForeground)
+            Button("Sign In") { dismiss() }
+                .foregroundStyle(Echno.primary)
+                .fontWeight(.semibold)
+                .disabled(form.isSubmitting)
+        }
+        .font(.footnote)
+        .frame(minHeight: Echno.Size.field)
+    }
+
+    /// Regular width: the way back to sign in on the left, Create Account on
+    /// the right, over a hairline — as wide as the form, so the button lines
+    /// up with the fields.
+    private var actionBar: some View {
+        VStack(spacing: 0) {
+            Rectangle().fill(Echno.border).frame(height: Echno.Size.hairline)
+            HStack(spacing: Echno.Space.md) {
+                signInLink
+                Spacer()
+                submitButton
+                    .frame(width: 260)
+            }
+            .frame(maxWidth: 960)
+            .padding(.horizontal, Echno.Space.screen)
+            .padding(.vertical, Echno.Space.lg)
+        }
+        .frame(maxWidth: .infinity)
+        .background(Echno.background)
     }
 
     // MARK: Behaviour
 
     private func submit() {
         focused = nil
+        failure = nil
         guard form.validate() else {
             // Land the user on the first problem reading down the form, not on
             // whichever key the error dictionary happened to yield first.
@@ -279,19 +296,16 @@ struct RegisterView: View {
     private func field<Control: View>(
         _ id: RegistrationField,
         _ title: String,
+        hint: String? = nil,
         @ViewBuilder control: () -> Control
     ) -> some View {
-        EchnoField(title: title, isRequired: true, error: form.error(for: id)) {
+        EchnoField(title: title, isRequired: true, error: form.error(for: id), hint: hint) {
             control()
                 .focused($focused, equals: id)
                 .submitLabel(id.next == nil ? .done : .next)
                 .onSubmit { focused = id.next }
         }
         .id(id)
-    }
-
-    private static func hint(_ text: String) -> Text {
-        Text(text).foregroundStyle(Echno.mutedForeground)
     }
 
     /// Two fields side by side at regular width, stacked when compact.
@@ -301,7 +315,10 @@ struct RegisterView: View {
         @ViewBuilder second: () -> B
     ) -> some View {
         if isWide {
-            HStack(alignment: .top, spacing: Echno.Space.lg) { first(); second() }
+            HStack(alignment: .top, spacing: Echno.Space.xxl) {
+                first().frame(maxWidth: .infinity, alignment: .leading)
+                second().frame(maxWidth: .infinity, alignment: .leading)
+            }
         } else {
             VStack(spacing: Echno.Space.lg) { first(); second() }
         }

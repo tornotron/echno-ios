@@ -1,16 +1,22 @@
 import SwiftUI
 
-/// A labelled field with inline validation, matching echno-web's auth inputs:
-/// label, required marker, control, and a red message under the control when
-/// the field is invalid.
+/// A labelled field with inline validation, as on Android: the label above the
+/// control rather than inside it, so it never shrinks or disappears while
+/// typing, and under the control either the error or a hint.
 ///
 /// The error is shown only once `error` is non-nil. Callers set it on blur or
 /// on submit rather than on every keystroke — validating while someone is still
-/// typing their email tells them it is wrong before they have finished.
+/// typing their email tells them it is wrong before they have finished. Until
+/// then the `hint` says what the field expects, so the rule is known before it
+/// is broken.
 struct EchnoField<Control: View>: View {
     let title: String
     var isRequired: Bool = false
     var error: String?
+    var hint: String?
+    /// Off for a control that draws its own frame, like a segmented picker,
+    /// which inside a field's box would be a box in a box.
+    var isBoxed = true
     @ViewBuilder var control: Control
 
     var body: some View {
@@ -24,14 +30,18 @@ struct EchnoField<Control: View>: View {
             .font(.subheadline)
             .foregroundStyle(Echno.foreground.opacity(Echno.Opacity.primary))
 
-            control
-                .padding(.horizontal, Echno.Space.md)
-                .frame(minHeight: Echno.Size.field)
-                .background(Echno.card, in: RoundedRectangle(cornerRadius: Echno.Radius.control))
-                .overlay(
-                    RoundedRectangle(cornerRadius: Echno.Radius.control)
-                        .stroke(error == nil ? Echno.outline : Echno.destructive, lineWidth: Echno.Size.hairline)
-                )
+            if isBoxed {
+                control
+                    .padding(.horizontal, Echno.Space.md)
+                    .frame(minHeight: Echno.Size.field)
+                    .background(Echno.card, in: RoundedRectangle(cornerRadius: Echno.Radius.control))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: Echno.Radius.control)
+                            .stroke(error == nil ? Echno.outline : Echno.destructive, lineWidth: Echno.Size.hairline)
+                    )
+            } else {
+                control
+            }
 
             if let error {
                 Text(error)
@@ -39,6 +49,12 @@ struct EchnoField<Control: View>: View {
                     .foregroundStyle(Echno.destructive)
                     .transition(.opacity)
                     .accessibilityAddTraits(.isStaticText)
+            } else if let hint {
+                Text(hint)
+                    .font(.caption)
+                    .foregroundStyle(Echno.mutedForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity)
             }
         }
         .animation(.easeOut(duration: Echno.Motion.quick), value: error)
@@ -48,21 +64,19 @@ struct EchnoField<Control: View>: View {
 /// A password field with a reveal toggle, mirroring the eye / eye-off control
 /// on the web form.
 struct EchnoSecureField: View {
-    let placeholder: String
+    /// What VoiceOver calls the field. The visible label is the field's own,
+    /// above it, so nothing is drawn inside.
+    let title: String
     @Binding var text: String
     @State private var isRevealed = false
-
-    private var prompt: Text {
-        Text(placeholder).foregroundStyle(Echno.mutedForeground)
-    }
 
     var body: some View {
         HStack(spacing: Echno.Space.sm) {
             Group {
                 if isRevealed {
-                    TextField("", text: $text, prompt: prompt)
+                    TextField(title, text: $text, prompt: Text(""))
                 } else {
-                    SecureField("", text: $text, prompt: prompt)
+                    SecureField(title, text: $text, prompt: Text(""))
                 }
             }
             .textContentType(.password)
@@ -228,50 +242,5 @@ private struct DateChoiceSheet: View {
                 }
         }
         .presentationDetents([.medium, .large])
-    }
-}
-
-/// A titled group of fields.
-///
-/// echno-web lays registration out as one two-column grid. Ten fields in a
-/// single run reads as a wall on a phone, so they are grouped instead: the
-/// headers give the form a shape and a sense of how much is left.
-struct EchnoSection<Content: View>: View {
-    let title: String
-    var caption: String?
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Echno.Space.md) {
-            VStack(alignment: .leading, spacing: Echno.Space.hairline) {
-                Text(title)
-                    .font(.echnoSectionTitle)
-                    .foregroundStyle(Echno.foreground)
-                if let caption {
-                    Text(caption)
-                        .font(.caption)
-                        .foregroundStyle(Echno.mutedForeground)
-                }
-            }
-            .accessibilityAddTraits(.isHeader)
-            .padding(.horizontal, Echno.Space.xs)
-
-            EchnoCard { content }
-        }
-    }
-}
-
-/// The card the auth forms sit on — echno-web's `Card variant="form"`.
-struct EchnoCard<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        content
-            .padding(Echno.Space.xl)
-            .background(Echno.card, in: RoundedRectangle(cornerRadius: Echno.Radius.card))
-            .overlay(
-                RoundedRectangle(cornerRadius: Echno.Radius.card)
-                    .stroke(Echno.border, lineWidth: Echno.Size.hairline)
-            )
     }
 }

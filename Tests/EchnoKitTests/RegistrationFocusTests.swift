@@ -5,11 +5,20 @@ import Testing
 @Suite("Registration field order")
 struct RegistrationFieldOrderTests {
 
-    @Test("Focus order matches the order the fields are laid out on screen")
+    @Test("Fields are laid out in Android's order, so both apps ask in the same sequence")
+    func screenOrder() {
+        #expect(RegistrationField.screenOrder == [
+            .name, .userName, .email, .phone, .dateOfBirth, .gender,
+            .password, .confirmPassword, .role, .acceptTerms
+        ])
+    }
+
+    @Test("Focus order is the screen order, text fields only")
     func focusOrder() {
         #expect(RegistrationField.focusOrder == [
-            .userName, .name, .email, .password, .confirmPassword, .phone
+            .name, .userName, .email, .phone, .password, .confirmPassword
         ])
+        #expect(RegistrationField.focusOrder == RegistrationField.screenOrder.filter(\.isTextEntry))
     }
 
     @Test("Only text-entry fields take keyboard focus")
@@ -24,16 +33,23 @@ struct RegistrationFieldOrderTests {
 
     @Test("Each field advances to the one below it")
     func advancesInOrder() {
-        #expect(RegistrationField.userName.next == .name)
-        #expect(RegistrationField.email.next == .password)
+        #expect(RegistrationField.name.next == .userName)
+        #expect(RegistrationField.email.next == .phone)
         #expect(RegistrationField.password.next == .confirmPassword)
+    }
+
+    @Test("Next skips the pickers between phone and password")
+    func skipsPickers() {
+        // Date of birth and gender sit between them on screen, and neither
+        // takes typing.
+        #expect(RegistrationField.phone.next == .password)
     }
 
     @Test("The last text field ends the chain rather than wrapping")
     func lastFieldEndsChain() {
         // Wrapping back to the top would bounce the user to the start of the
         // form when they expect to submit.
-        #expect(RegistrationField.phone.next == nil)
+        #expect(RegistrationField.confirmPassword.next == nil)
     }
 
     @Test("A field outside the chain has no successor")
@@ -47,7 +63,7 @@ struct FirstInvalidFieldTests {
 
     @Test("An empty draft points at the first field on screen")
     func emptyDraft() {
-        #expect(RegistrationDraft().firstInvalidField() == .userName)
+        #expect(RegistrationDraft().firstInvalidField() == .name)
     }
 
     @Test("Reports the topmost failure, not an arbitrary one")

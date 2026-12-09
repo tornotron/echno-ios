@@ -48,15 +48,19 @@ public enum Gender: String, CaseIterable, Identifiable, Sendable {
 /// Used to key validation messages, to drive the keyboard's Next button, and to
 /// decide which field to scroll to when a submit fails. Declared in the order
 /// the fields appear on screen — ``screenOrder`` depends on that.
+///
+/// The order is echno-android's: who you are, how to reach you, then the
+/// password, then the role. The two apps ask in the same sequence, so someone
+/// who has registered on one is not surprised by the other.
 public enum RegistrationField: Hashable, Sendable, CaseIterable {
-    case userName
     case name
+    case userName
     case email
+    case phone
+    case dateOfBirth
+    case gender
     case password
     case confirmPassword
-    case phone
-    case gender
-    case dateOfBirth
     case role
     case acceptTerms
 
@@ -73,7 +77,7 @@ public enum RegistrationField: Hashable, Sendable, CaseIterable {
     /// a control which cannot receive typing would dismiss the keyboard and
     /// look broken.
     public static let focusOrder: [RegistrationField] = [
-        .userName, .name, .email, .password, .confirmPassword, .phone
+        .name, .userName, .email, .phone, .password, .confirmPassword
     ]
 
     /// The next field the keyboard's Next button should move to.
