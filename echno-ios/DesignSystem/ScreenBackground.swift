@@ -17,16 +17,3 @@ extension View {
             .background(Echno.background)
     }
 }
-
-extension View {
-
-    /// A row on an ``echnoScreen()``.
-    ///
-    /// `Echno.card` rather than the system's row colour, for the same reason —
-    /// and separators take the theme's border so a row's edge is the same line
-    /// everywhere, not a system hairline here and a drawn rule there.
-    func echnoRow() -> some View {
-        listRowBackground(Echno.card)
-            .listRowSeparatorTint(Echno.border)
-    }
-}
