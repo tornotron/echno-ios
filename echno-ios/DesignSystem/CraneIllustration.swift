@@ -11,11 +11,17 @@ import EchnoKit
 struct CraneIllustration: View {
 
     var body: some View {
-        Canvas { context, size in
+        // Resolved here, on the main actor, and captured: the drawing closure
+        // below is `@Sendable` because SwiftUI may run it on its render thread,
+        // and this target's main-actor default would otherwise make it
+        // main-actor code that Swift 6 stops the app for running elsewhere.
+        let lineColour = Color(Palette.illustrationLine)
+        let sunColour = Color(Palette.accent)
+        return Canvas { @Sendable context, size in
             let scale = min(size.width / 120, size.height / 76)
             context.scaleBy(x: scale, y: scale)
-            let line = GraphicsContext.Shading.color(Color(Palette.illustrationLine))
-            let sun = GraphicsContext.Shading.color(Color(Palette.accent))
+            let line = GraphicsContext.Shading.color(lineColour)
+            let sun = GraphicsContext.Shading.color(sunColour)
             let stroke = StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
 
             // The sun first, so the ground line runs across its foot.
@@ -33,7 +39,7 @@ struct CraneIllustration: View {
 
     /// Ground, mast and its legs, the jib's two chords and their lattice, and
     /// the hook's cable.
-    private static let frame = Path { path in
+    private nonisolated static let frame = Path { path in
         func line(_ from: CGPoint, _ to: CGPoint) {
             path.move(to: from)
             path.addLine(to: to)
