@@ -121,6 +121,13 @@ public enum Palette {
     /// `SplashTaglineLight` / `SplashTaglineDark`.
     public static let tagline = Swatch(light: 0x183867, dark: 0xC5CBD3)
 
+    // MARK: Illustration
+
+    /// The line of the crane drawn on empty states. The logo's navy in light
+    /// appearance and a pale blue in dark, as on Android
+    /// (`illustration_line`). Its sun is ``accent``.
+    public static let illustrationLine = Swatch(light: 0x183867, dark: 0x9DB6E0)
+
     // MARK: Contrast
 
     /// Composites `colour` over `background` at `alpha`, as a view does when it

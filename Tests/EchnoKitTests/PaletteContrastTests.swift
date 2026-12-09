@@ -189,3 +189,17 @@ struct ToneTests {
         #expect(Set(tints.map(\.dark)).count == tints.count)
     }
 }
+
+
+@Suite("Empty-state drawing")
+struct IllustrationContrastTests {
+
+    @Test("The crane's line is visible on a card")
+    func lineOnCard() {
+        // The drawing is decorative and hidden from VoiceOver, but a line drawing
+        // too faint to see is just an empty card. Held to the graphic minimum.
+        let (light, dark) = ratios(Palette.illustrationLine, on: Palette.card)
+        #expect(light >= graphicMinimum, "line is \(format(light)):1 on the light card")
+        #expect(dark >= graphicMinimum, "line is \(format(dark)):1 on the dark card")
+    }
+}
