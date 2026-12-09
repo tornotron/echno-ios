@@ -1,82 +1,84 @@
 import SwiftUI
 
-/// The Echno lockup: the mark, then the wordmark.
+/// The Echno lockup: the "e" mark and the lowercase wordmark, as on Android.
 ///
-/// One definition, two users — the auth panel and the splash. They have to be
-/// the same drawing at two sizes, because the splash hands straight over to the
-/// sign-in screen and a lockup that moved or changed weight between them reads
-/// as a flicker rather than as a transition.
+/// Drawn rather than shipped. Android bundles the splash lockup as two 140 KB
+/// images, light and dark; here it is the mark already in the asset catalogue
+/// and the word set as text, so the two layouts below cost nothing to ship and
+/// stay sharp at any size.
 ///
 /// Sizes are fixed rather than semantic, which is the opposite of the rule the
 /// rest of the type follows. A logo is artwork: it keeps its proportions, and a
-/// mark that grew with Dynamic Type while the glyph beside it did not would
-/// come apart. Nothing here is prose, so nothing here is read at a text size.
+/// mark that grew with Dynamic Type while the word beside it did not would come
+/// apart. Nothing here is prose, so nothing here is read at a text size.
 struct EchnoWordmark: View {
 
-    enum Size {
-        /// Beside a form — the auth panel's header.
-        case standard
-        /// Alone on a launch screen, where it is the only thing on the field.
-        case display
-
-        /// The mark is square, so this is both its width and its height.
-        var mark: CGFloat {
-            switch self {
-            case .standard: 26
-            case .display: 64
-            }
-        }
-
-        var text: CGFloat {
-            switch self {
-            case .standard: 20
-            case .display: 34
-            }
-        }
-
-        var kerning: CGFloat {
-            switch self {
-            case .standard: 2
-            case .display: 4
-            }
-        }
+    enum Layout {
+        /// The mark on a white tile, the word beside it — the top of the
+        /// welcome screen. Android's `BrandMark`.
+        case inline(tile: CGFloat)
+        /// The mark above the word, large and alone — the splash.
+        case stacked
     }
 
-    var size: Size = .standard
+    var layout: Layout = .inline(tile: 44)
 
     var body: some View {
-        HStack(spacing: size == .display ? Echno.Space.md : Echno.Space.sm) {
-            // From the asset catalogue, which carries a navy mark and a white
-            // one and picks between them by appearance. No tint is applied:
-            // the artwork is supplied in its own colours, and the rendering
-            // intent is `original` so nothing recolours it.
-            Image("EchnoMark")
-                .resizable()
-                .scaledToFit()
-                .frame(width: size.mark, height: size.mark)
-            Text("ECHNO")
-                .font(.system(size: size.text, weight: .black))
-                .kerning(size.kerning)
-                // Follows the appearance, as the mark does. Hardcoding white
-                // would be right on the brand field and invisible anywhere
-                // else, and the lockup is a shared component now.
-                .foregroundStyle(Echno.foreground)
+        Group {
+            switch layout {
+            case .inline(let tile): inline(tile: tile)
+            case .stacked: stacked
+            }
         }
         // One element, not two: a screen reader should say the product name
-        // once, not announce a decorative cube and then spell out five capitals.
+        // once, not announce a decorative mark and then spell out a word.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Echno")
         .accessibilityAddTraits(.isImage)
+    }
+
+    private func inline(tile: CGFloat) -> some View {
+        HStack(spacing: Echno.Space.md) {
+            // The white tile is Android's, and it is why the mark is pinned
+            // to its light rendering: the navy "e" belongs on white in both
+            // appearances, and the asset's dark variant (a white "e") would
+            // vanish on it.
+            Image("EchnoMark")
+                .resizable()
+                .scaledToFit()
+                .padding(tile / 10)
+                .frame(width: tile, height: tile)
+                .background(.white, in: RoundedRectangle(cornerRadius: Echno.Radius.control))
+                .environment(\.colorScheme, .light)
+            Text("echno")
+                .font(.system(size: tile > 48 ? 28 : 24, weight: .bold))
+                .foregroundStyle(Echno.foreground)
+        }
+    }
+
+    private var stacked: some View {
+        VStack(spacing: Echno.Space.xs) {
+            // A template, tinted with the tagline colour: the logo's navy on
+            // the light sky and a soft grey on the dark one, as Android's two
+            // splash logos are — one asset instead of two.
+            Image("EchnoMark")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 112, height: 112)
+            Text("echno")
+                .font(.system(size: 52, weight: .bold))
+        }
+        .foregroundStyle(Echno.tagline)
     }
 }
 
 #Preview {
     ZStack {
-        Echno.panel
+        SkylineBackground()
         VStack(spacing: Echno.Space.section) {
-            EchnoWordmark(size: .standard)
-            EchnoWordmark(size: .display)
+            EchnoWordmark(layout: .inline(tile: 44))
+            EchnoWordmark(layout: .stacked)
         }
     }
-    .ignoresSafeArea()
 }

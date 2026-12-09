@@ -9,10 +9,10 @@ import EchnoKit
 /// watched the front door flash past on the way to their own app. The honest
 /// state is *not yet known*, and this is what that looks like.
 ///
-/// It is the brand field the auth screens use, so the hand-off is continuous:
-/// the static launch image is the same near-black, this is the same field with
-/// the same lockup, and the sign-in screen that follows keeps both. Nothing
-/// changes colour between the tap and the first screen.
+/// It is Android's splash: the skyline artwork full screen, the lockup about
+/// a third of the way down in open sky, and the tagline under it. The launch
+/// screen is the sky's own colour, so the hand-off from the static launch
+/// frame to this one is continuous.
 ///
 /// There is deliberately no progress indicator. A spinner invites the reading
 /// that something is slow, and a restore that succeeds is usually too quick to
@@ -32,18 +32,30 @@ struct SplashView: View {
 
     var body: some View {
         ZStack {
-            BrandBackground()
+            SkylineBackground()
 
-            EchnoWordmark(size: .display)
-                .opacity(isSettled ? 1 : 0)
-                .scaleEffect(isSettled ? 1 : 0.96)
-                .animation(
-                    reduceMotion ? nil : .easeOut(duration: Echno.Motion.entrance),
-                    value: isSettled
-                )
+            VStack(spacing: Echno.Space.xl) {
+                // Weighted 1:2 like Android's spacers, so the lockup sits a
+                // third of the way down — clear of the skyline on any height.
+                Spacer()
+                EchnoWordmark(layout: .stacked)
+                Text("Where Construction Meets Intelligent Management")
+                    .font(.echnoTagline)
+                    .foregroundStyle(Echno.tagline)
+                    .multilineTextAlignment(.center)
+                Spacer()
+                Spacer()
+            }
+            .padding(.horizontal, Echno.Space.section)
+            .opacity(isSettled ? 1 : 0)
+            .scaleEffect(isSettled ? 1 : 0.96)
+            .animation(
+                reduceMotion ? nil : .easeOut(duration: Echno.Motion.entrance),
+                value: isSettled
+            )
         }
         // The whole screen is one announcement. Without this a screen reader
-        // finds a field with a logo in it and nothing to say about why.
+        // finds a picture and a logo and nothing to say about why.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Starting Echno")
         .onAppear { hasAppeared = true }
