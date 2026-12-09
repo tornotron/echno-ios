@@ -1,0 +1,71 @@
+import SwiftUI
+import EchnoKit
+
+/// The signed-in app: five sections under the app's own tab bar, or beside
+/// its rail when the window is wide and on its side — see ``MainTabBar`` and
+/// ``EchnoKit/MainNavigationStyle``.
+///
+/// Every tab stays alive while another is shown, each with its own navigation
+/// stack, so going to another tab and back returns to where the user was.
+/// The layout keeps the tabs in the same place in the view tree whether the
+/// bar or the rail is showing, so rotating an iPad does not reset them either.
+struct MainShell: View {
+
+    @State private var selection = MainTab.initial
+    @State private var style = MainNavigationStyle.bar
+
+    var body: some View {
+        HStack(spacing: 0) {
+            if style == .rail {
+                MainTabRail(selection: $selection)
+            }
+            tabs
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if style == .bar {
+                MainTabBar(selection: $selection)
+            }
+        }
+        .onGeometryChange(for: MainNavigationStyle.self) { proxy in
+            MainNavigationStyle(width: proxy.size.width, height: proxy.size.height)
+        } action: { style = $0 }
+    }
+
+    /// All five, stacked, with only the selected one visible, touchable and
+    /// read by VoiceOver.
+    private var tabs: some View {
+        ZStack {
+            ForEach(MainTab.allCases) { tab in
+                let isSelected = tab == selection
+                root(for: tab)
+                    .opacity(isSelected ? 1 : 0)
+                    .allowsHitTesting(isSelected)
+                    .accessibilityHidden(!isSelected)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func root(for tab: MainTab) -> some View {
+        switch tab {
+        case .home:
+            NavigationStack { HomeView() }
+        case .projects:
+            // TODO(projects module): the project list, when it is ported.
+            NavigationStack {
+                ComingSoonView(title: tab.title, message: "Projects in this organization will appear here.", isTabRoot: true)
+            }
+        case .scan:
+            NavigationStack {
+                ComingSoonView(title: tab.title, message: "Scanning on site will be available here in a later update.", isTabRoot: true)
+            }
+        case .notifications:
+            NavigationStack {
+                ComingSoonView(title: tab.title, message: "Updates from your projects will appear here.", isTabRoot: true)
+            }
+        case .menu:
+            // Owns its stack: its rows push programmatically.
+            MenuView { selection = .projects }
+        }
+    }
+}

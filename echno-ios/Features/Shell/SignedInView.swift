@@ -33,7 +33,7 @@ struct SignedInView: View {
             case .join, .choose:
                 OrganizationPickerView(isJoining: $isJoining)
             case .ready:
-                AppShell()
+                MainShell()
             }
         }
         // Here rather than on the picker, so the sheet outlives the gate
