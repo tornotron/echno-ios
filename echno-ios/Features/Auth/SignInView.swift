@@ -18,7 +18,7 @@ struct AuthFlowView: View {
             case .signIn:
                 SignInView()
             case .app:
-                AppShell()
+                SignedInView()
             }
         }
         .environment(session)
