@@ -43,6 +43,15 @@ public actor KeycloakAuthenticator: AuthenticationService {
     /// it runs awaits this rather than starting its own.
     private var refreshInFlight: Task<TokenSet, any Error>?
 
+    /// Endings the app did not ask for — see ``SessionEvent``.
+    ///
+    /// A stream rather than an error alone, because the error reaches whoever
+    /// made the request — a store, a sheet — and none of them owns the
+    /// session. Read by one consumer: the app's session, for as long as the
+    /// app runs. It finishes when the authenticator is released.
+    public nonisolated let sessionEvents: AsyncStream<SessionEvent>
+    private nonisolated let announce: AsyncStream<SessionEvent>.Continuation
+
     public init(
         configuration: KeycloakConfiguration,
         endpoint: any TokenEndpoint,
@@ -53,6 +62,11 @@ public actor KeycloakAuthenticator: AuthenticationService {
         self.endpoint = endpoint
         self.store = store
         self.browser = browser
+        (sessionEvents, announce) = AsyncStream.makeStream()
+    }
+
+    deinit {
+        announce.finish()
     }
 
     // MARK: Sign in
@@ -122,10 +136,13 @@ public actor KeycloakAuthenticator: AuthenticationService {
             // Nothing to refresh with. Clearing avoids leaving a dead session
             // that fails identically on every later call.
             try? await store.clear()
+            announce.yield(.expired)
             throw AuthError.sessionExpired
         }
 
-        let task = Task<TokenSet, any Error> { [endpoint, store] in
+        // The announcement is made inside the task, so concurrent callers who
+        // all meet the same rejected grant share one ending, not one each.
+        let task = Task<TokenSet, any Error> { [endpoint, store, announce] in
             do {
                 let refreshed = try await endpoint.refresh(refreshToken: refreshToken)
                 try await store.save(refreshed)
@@ -136,6 +153,7 @@ public actor KeycloakAuthenticator: AuthenticationService {
                 // transient, so the session is left intact for the next attempt.
                 if Self.isTerminal(error) {
                     try? await store.clear()
+                    announce.yield(.expired)
                     throw AuthError.sessionExpired
                 }
                 throw error
