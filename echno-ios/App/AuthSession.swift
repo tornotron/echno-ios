@@ -19,7 +19,8 @@ final class AuthSession {
 
     /// The last failure worth showing. Cleared when a new attempt starts, and
     /// never set for a cancellation — dismissing the sheet is a decision, not
-    /// an error to apologise for.
+    /// an error to apologise for. Also says why the user is back at sign-in
+    /// when their session ended on its own.
     var error: String?
 
     /// The signed-in user, for any screen that needs it.
@@ -58,6 +59,15 @@ final class AuthSession {
         self.client = client
         self.users = UserStore(loader: UserService(client: client))
         self.organizations = OrganizationStore(loader: OrganizationService(client: client))
+
+        // For the app's lifetime: there is one session object and one stream.
+        // Weak, so a preview's throwaway session is not kept alive by it.
+        let events = authenticator.sessionEvents
+        Task { [weak self] in
+            for await event in events {
+                await self?.handle(event)
+            }
+        }
     }
 
     /// Restores a session left by a previous launch.
@@ -99,12 +109,33 @@ final class AuthSession {
 
     func signOut() async {
         try? await authenticator.signOut()
-        await credentials.select(organization: nil)
-        // Not housekeeping: without this the next sign-in screen renders with
-        // the previous user's name and email still in the store behind it.
-        users.clear()
-        organizations.clear()
+        await teardown.run()
         phase = .signedOut
+    }
+
+    /// A session that ended on its own: the refresh token was rejected, so
+    /// every request from here would fail and no Try Again could help.
+    ///
+    /// The same teardown as signing out, then the front door with a notice
+    /// rather than a screen of failures. The authenticator has already cleared
+    /// the tokens; there is no remote session left to end.
+    private func handle(_ event: SessionEvent) async {
+        switch event {
+        case .expired:
+            guard phase.endsOnSessionExpiry else { return }
+            await teardown.run()
+            // Checked again: a sign-out tapped during the teardown has already
+            // put the user at the front door, and needs no notice.
+            guard phase.endsOnSessionExpiry else { return }
+            error = AuthError.sessionExpired.errorDescription
+            phase = .signedOut
+        }
+    }
+
+    /// What a session leaves behind, forgotten — see
+    /// ``EchnoKit/SessionTeardown``.
+    private var teardown: SessionTeardown {
+        SessionTeardown(users: users, organizations: organizations, credentials: credentials)
     }
 
     /// Where a signed-in user stands: still loading, needing to join or choose
