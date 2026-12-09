@@ -58,4 +58,21 @@ struct SessionPhaseTests {
         #expect(SessionPhase.Screen.allCases.count == 3)
     }
 
+    @Test("An ended session returns a signed-in app to the front door")
+    func expiryEndsSignedIn() {
+        #expect(SessionPhase.signedIn.endsOnSessionExpiry)
+    }
+
+    @Test(
+        "An ended session leaves a launch or a sign-in to settle on its own",
+        arguments: [SessionPhase.restoring, .signedOut, .signingIn]
+    )
+    func expiryLeavesOtherPhases(phase: SessionPhase) {
+        // A restore decides from the same failure itself. A sign-in under way
+        // is about to replace the tokens, and tearing it down would discard
+        // the session the user is creating — a refresh of the old one ending
+        // late is not news.
+        #expect(!phase.endsOnSessionExpiry)
+    }
+
 }

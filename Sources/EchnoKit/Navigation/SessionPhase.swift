@@ -51,4 +51,18 @@ public enum SessionPhase: String, CaseIterable, Equatable, Sendable {
         }
     }
 
+    /// Whether a session ending on its own (``SessionEvent/expired``) should
+    /// send this phase back to the front door.
+    ///
+    /// Only a signed-in app. A restore reaches its own verdict from the same
+    /// failure; a sign-in under way is about to replace the tokens, so an old
+    /// refresh failing late must not tear down the session being created; and
+    /// signed out has nothing left to end.
+    public var endsOnSessionExpiry: Bool {
+        switch self {
+        case .signedIn: true
+        case .restoring, .signedOut, .signingIn: false
+        }
+    }
+
 }
