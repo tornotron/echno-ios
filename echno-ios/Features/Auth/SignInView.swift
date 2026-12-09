@@ -1,16 +1,8 @@
 import SwiftUI
 import EchnoKit
 
-/// The auth flow: sign-in, with registration presented over it.
-///
-/// Nothing here forces an appearance. Every screen in the flow follows the
-/// system, as the rest of the app does, so someone in light mode is not handed
-/// a near-black front door on the way to a white app.
-///
-/// The one exception is the brand artwork column on wide layouts, which stays
-/// dark in every appearance — see ``BrandArtworkColumn``. echno-web draws the
-/// same line: its panel is `bg-zinc-950` with no `dark:` variant while the form
-/// beside it is `bg-stone-50 dark:bg-zinc-950`.
+/// The auth flow: the splash while a stored session is checked, then the
+/// welcome screen, then the app.
 struct AuthFlowView: View {
     @State private var session = AuthSession()
 
@@ -35,16 +27,17 @@ struct AuthFlowView: View {
     }
 }
 
-/// The sign-in screen.
+/// The welcome screen — Android's: the skyline artwork, a serif headline in
+/// its sky, and two actions.
 ///
 /// There is no password field here on purpose. Echno authenticates against
-/// Keycloak, and echno-web's real sign-in is `signIn('keycloak')` — a redirect
-/// to Keycloak's hosted login. (Its email/password provider is a dev-only mock
-/// gated behind `DEV_MOCK_EMAIL`.) The iOS equivalent is
-/// `ASWebAuthenticationSession` opening that same page, which keeps SSO, MFA
-/// and password policy in one place and the user's password out of this app.
+/// Keycloak's hosted login, which `ASWebAuthenticationSession` opens, so SSO,
+/// MFA and password policy stay in one place and the password stays out of
+/// this app.
 ///
-/// So this screen's job is to be a confident front door and hand off cleanly.
+/// Phones, and iPads in a compact window: everything over the artwork's sky.
+/// Regular width: the artwork and headline on the left, the welcome and the
+/// actions on the right — the same split as Android's expanded layout.
 struct SignInView: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -53,24 +46,9 @@ struct SignInView: View {
 
     private var isAuthenticating: Bool { session.phase == .signingIn }
 
-    private var isWide: Bool { sizeClass == .regular }
-
     var body: some View {
-        ZStack {
-            BrandBackground()
-
-            // Behind the scroll view, so it can reach the screen edges.
-            if isWide { BrandArtworkField() }
-
-            GeometryReader { proxy in
-                ScrollView {
-                    Group {
-                        if isWide { wideLayout } else { compactLayout }
-                    }
-                    .frame(minHeight: proxy.size.height)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-            }
+        Group {
+            if sizeClass == .regular { wideLayout } else { compactLayout }
         }
         .sheet(isPresented: $showRegister) {
             RegisterView()
@@ -80,132 +58,167 @@ struct SignInView: View {
                 // carries the *compact* size class. The registration form would
                 // render single-column on a 13-inch iPad, with most of it below
                 // the fold, and the two-up layout would never appear. A page
-                // sheet is wide enough to be regular width, so the form gets the
-                // room the device actually has. No effect on iPhone, where a
-                // sheet is full width either way.
+                // sheet is wide enough to be regular width. No effect on
+                // iPhone, where a sheet is full width either way.
                 .presentationSizing(.page)
-        }
-        .alert(
-            "Sign-In Failed",
-            isPresented: Binding(
-                get: { session.error != nil },
-                set: { if !$0 { session.error = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) { session.error = nil }
-        } message: {
-            Text(session.error ?? "")
         }
     }
 
     // MARK: Layouts
 
-    /// iPad and iPhone landscape: brand column beside the card, as on the web.
-    private var wideLayout: some View {
-        HStack(alignment: .center, spacing: 0) {
-            BrandArtworkColumn()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            VStack(spacing: Echno.Space.section) {
-                signInBlock
-                footer
+    private var compactLayout: some View {
+        ZStack {
+            SkylineBackground()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    EchnoWordmark(layout: .inline(tile: 44))
+                    headline(.echnoDisplay)
+                        .padding(.top, 72)
+                    tagline
+                        .padding(.top, Echno.Space.md)
+                    actions
+                        .padding(.top, 40)
+                    version
+                        .padding(.top, Echno.Space.xxl)
+                }
+                .frame(maxWidth: 480, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, Echno.Space.xxl)
+                .padding(.vertical, Echno.Space.xl)
             }
-            .frame(maxWidth: .infinity)
-            .padding(Echno.Space.screen)
+            // At normal text sizes everything fits above the skyline; this is
+            // for enlarged text and short windows.
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 
-    /// iPhone: a short brand header, then the card, then the legal line.
-    private var compactLayout: some View {
-        VStack(spacing: 0) {
-            BrandPanel(layout: .header)
-            // Capped so the card sits in the upper-middle on a tall phone
-            // instead of drifting to the centre of a mostly empty field.
-            Spacer(minLength: Echno.Space.lg).frame(maxHeight: 88)
-            signInBlock
-                .padding(.horizontal, Echno.Space.xxl)
-            Spacer(minLength: Echno.Space.xxl)
-            footer
+    private var wideLayout: some View {
+        HStack(spacing: 0) {
+            ZStack(alignment: .topLeading) {
+                SkylineBackground()
+                // On a wide pane the cranes reach up behind the headline, so
+                // the sky is faded in behind the text — Android's scrim.
+                LinearGradient(
+                    stops: [
+                        .init(color: Echno.background.opacity(0.85), location: 0),
+                        .init(color: Echno.background.opacity(0.6), location: 0.45),
+                        .init(color: .clear, location: 0.7)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        EchnoWordmark(layout: .inline(tile: 52))
+                        headline(.system(size: 56, weight: .semibold, design: .serif))
+                            .padding(.top, 96)
+                        tagline
+                            .padding(.top, 18)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 64)
+                    .padding(.vertical, 56)
+                }
+            }
+            .containerRelativeFrame(.horizontal) { width, _ in width * 0.5625 }
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: Echno.Space.lg) {
+                    Text("Welcome")
+                        .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                        .foregroundStyle(Echno.foreground)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Sign In With Your Echno Account To Manage Your Projects.")
+                        .font(.title3)
+                        .foregroundStyle(Echno.foreground)
+                    actions
+                        .padding(.top, Echno.Space.xs)
+                    version
+                }
+                .frame(maxWidth: 480)
+                .frame(maxWidth: .infinity, minHeight: 0)
+                .padding(.horizontal, 72)
+                .padding(.vertical, 40)
+            }
+            .defaultScrollAnchor(.center)
+            .background(Echno.background)
         }
-        .padding(.bottom, Echno.Space.sm)
     }
 
     // MARK: Content
 
-    private var signInBlock: some View {
-        VStack(spacing: Echno.Space.xxl) {
-            VStack(spacing: Echno.Space.sm) {
-                Text("Welcome Back")
-                    .font(.echnoScreenTitle)
-                    .foregroundStyle(Echno.foreground)
-                Text("Sign in to your Echno account to continue.")
-                    .font(.subheadline)
-                    .foregroundStyle(Echno.mutedForeground)
-                    .multilineTextAlignment(.center)
+    private func headline(_ font: Font) -> some View {
+        Text("Every Site,\nIn Your Hand.")
+            .font(font)
+            .foregroundStyle(Echno.foreground)
+            .accessibilityAddTraits(.isHeader)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var tagline: some View {
+        Text("Where Construction Meets Intelligent Management")
+            .font(.echnoTagline)
+            .foregroundStyle(Echno.tagline)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var actions: some View {
+        VStack(spacing: Echno.Space.md) {
+            notice
+            EchnoPrimaryButton(title: "Sign In", isLoading: isAuthenticating) {
+                Task { await session.signIn() }
             }
-
-            EchnoCard {
-                VStack(spacing: Echno.Space.lg) {
-                    EchnoPrimaryButton(title: "Sign In", isLoading: isAuthenticating) {
-                        signIn()
-                    }
-                    .accessibilityHint("Opens the Echno sign-in page in a secure browser")
-
-                    HStack(alignment: .firstTextBaseline, spacing: Echno.Space.sm) {
-                        Image(systemName: "lock.shield")
-                        Text("Opens a secure Echno sign-in page. Your password is never entered in this app.")
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .font(.caption)
-                    .foregroundStyle(Echno.mutedForeground)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                    HStack(spacing: Echno.Space.md) {
-                        rule
-                        Text("New to Echno?")
-                            .font(.caption)
-                            .foregroundStyle(Echno.mutedForeground)
-                            .fixedSize()
-                        rule
-                    }
-
-                    EchnoSecondaryButton(
-                        title: "Create an Account",
-                        systemImage: "person.badge.plus"
-                    ) {
-                        showRegister = true
-                    }
-                }
+            .accessibilityHint("Opens the Echno Sign-In Page In a Secure Browser")
+            EchnoSecondaryButton(title: "Create Account", isEnabled: !isAuthenticating) {
+                showRegister = true
             }
-
-            Text("By continuing you agree to Echno's Terms of Service and Privacy Policy.")
-                .font(.caption2)
-                .foregroundStyle(Echno.mutedForeground)
+            Text("You'll Sign In On Echno's Secure Page.")
+                .font(.subheadline)
+                .foregroundStyle(Echno.tagline)
                 .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.top, Echno.Space.xs)
         }
-        .frame(maxWidth: 400)
     }
 
-    private var rule: some View {
-        Rectangle().fill(Echno.border).frame(height: 1)
-    }
-
-    /// Anchors the bottom of the screen and gives support something to quote.
-    private var footer: some View {
-        VStack(spacing: Echno.Space.xs) {
-            Text("Echno for iOS")
-                .font(.caption2.weight(.medium))
-            Text(Bundle.main.displayVersion)
-                .font(.caption2)
-                .monospacedDigit()
+    /// A sign-in failure, on a card so it reads over the artwork — Android's
+    /// notice card, in place of an alert that had to be dismissed before the
+    /// user could try again.
+    @ViewBuilder
+    private var notice: some View {
+        if let error = session.error {
+            HStack(alignment: .firstTextBaseline, spacing: Echno.Space.sm) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(Echno.destructive)
+                Text(error)
+                    .font(.subheadline)
+                    .foregroundStyle(Echno.destructive)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button {
+                    session.error = nil
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Echno.mutedForeground)
+                        .frame(minWidth: Echno.Size.field, minHeight: Echno.Size.field)
+                }
+                .accessibilityLabel("Dismiss")
+            }
+            .padding(.leading, Echno.Space.lg)
+            .background(Echno.card, in: RoundedRectangle(cornerRadius: Echno.Radius.card))
+            .accessibilityElement(children: .contain)
         }
-        .foregroundStyle(Echno.mutedForeground.opacity(Echno.Opacity.secondary))
-        .accessibilityElement(children: .combine)
     }
 
-    private func signIn() {
-        Task { await session.signIn() }
+    /// Gives support something to quote back.
+    private var version: some View {
+        Text("Echno for iOS \(Bundle.main.displayVersion)")
+            .font(.footnote)
+            .monospacedDigit()
+            .foregroundStyle(Echno.tagline)
+            .frame(maxWidth: .infinity)
     }
 }
 
@@ -214,8 +227,7 @@ struct SignInView: View {
 // `traits: .landscapeLeft` only rotates whichever device the canvas has
 // selected, and an iPhone stays horizontally compact in landscape — so it
 // rendered the phone layout, not the iPad one. Overriding the size class shows
-// the two-column layout on any device. For a true iPad rendering, pick an iPad
-// in the canvas device picker.
+// the two-column layout on any device.
 #Preview("Regular width — two column") {
     AuthFlowView()
         .environment(\.horizontalSizeClass, .regular)
