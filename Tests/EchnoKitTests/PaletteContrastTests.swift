@@ -156,3 +156,36 @@ struct BlendTests {
         #expect(Palette.blend(0xFF0000, over: 0x00FF00, alpha: 0.5) == 0x808000)
     }
 }
+
+
+/// The tones a tag, an icon tile or a menu row can take.
+///
+/// The colour pairs are measured above; this holds the *mapping* — that each
+/// tone picks a pair that works, and that no two tones pick the same one.
+@Suite("Tones")
+struct ToneTests {
+
+    @Test("A tone's mark is visible on its own tint", arguments: Tone.allCases)
+    func markOnTint(tone: Tone) {
+        // A status dot or a tile's glyph: graphical objects, so 3:1.
+        let (light, dark) = ratios(tone.mark, on: tone.tint)
+        #expect(light >= graphicMinimum, "\(tone) mark is \(format(light)):1 on its light tint")
+        #expect(dark >= graphicMinimum, "\(tone) mark is \(format(dark)):1 on its dark tint")
+    }
+
+    @Test("Ink reads on every tone's tint", arguments: Tone.allCases)
+    func inkOnTint(tone: Tone) {
+        // A tag's word is always ink, whatever its tone.
+        let (light, dark) = ratios(Palette.ink, on: tone.tint)
+        #expect(light >= textMinimum, "ink is \(format(light)):1 on light \(tone)")
+        #expect(dark >= textMinimum, "ink is \(format(dark)):1 on dark \(tone)")
+    }
+
+    @Test("No two tones share a tint")
+    func tintsAreDistinct() {
+        // Two statuses on the same tint would read as the same status.
+        let tints = Tone.allCases.map(\.tint)
+        #expect(Set(tints.map(\.light)).count == tints.count)
+        #expect(Set(tints.map(\.dark)).count == tints.count)
+    }
+}
