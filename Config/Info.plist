@@ -19,7 +19,7 @@
 	-->
 	<!--
 	The launch screen's background, so the first frame of a cold launch is the
-	brand's near-black rather than white. It is declared here, not as
+	skyline's sky (Palette.sky) rather than white. It is declared here, not as
 	INFOPLIST_KEY_UILaunchScreen_BackgroundColor: that setting resolves
 	correctly and the colour asset compiles into Assets.car, but the generated
 	UILaunchScreen dictionary still arrives empty when a partial plist is in
