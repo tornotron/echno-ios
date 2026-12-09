@@ -222,24 +222,31 @@ enum Echno {
     }
 }
 
-/// The few typographic mannerisms that are Echno's rather than the system's.
+/// Echno's type: a serif for page titles and taglines, the system sans for
+/// everything else — Android's split, without bundling its fonts.
+///
+/// Android ships Atkinson Hyperlegible and a renamed Merriweather Italic. Here
+/// the serif is the system's New York (`design: .serif`), already on every
+/// device and tuned for Dynamic Type, and the body stays SF Pro, which is as
+/// legible at arm's length and costs nothing to ship.
 ///
 /// Deliberately built on semantic styles, never point sizes. A scale expressed
 /// in points would reintroduce a bug this codebase already had: headings at
 /// fixed sizes while body text scaled, so at accessibility sizes the subtitle
-/// rendered larger than the heading it sat under. Everything here scales with
-/// Dynamic Type because `.title` and `.subheadline` do.
-///
-/// The system styles are used directly everywhere else — `.caption`,
-/// `.subheadline`, `.headline` say what they mean, and wrapping them would add
-/// a layer of indirection over names SwiftUI already chose well.
+/// rendered larger than the heading it sat under.
 extension Font {
-    /// The heading at the top of a screen. Heavier than the system's title,
-    /// which is the whole mannerism.
-    static let echnoScreenTitle = Font.title.weight(.black)
+    /// The heading at the top of a screen — Android's serif page title.
+    static let echnoScreenTitle = Font.system(.title, design: .serif, weight: .semibold)
 
     /// A screen heading where a full title would crowd the content.
-    static let echnoScreenTitleCompact = Font.title2.weight(.black)
+    static let echnoScreenTitleCompact = Font.system(.title2, design: .serif, weight: .semibold)
+
+    /// The welcome headline over the artwork.
+    static let echnoDisplay = Font.system(.largeTitle, design: .serif, weight: .semibold)
+
+    /// The brand tagline. Taglines and welcome lines only — Android's
+    /// `TaglineTextStyle`, a light serif italic.
+    static let echnoTagline = Font.system(.title3, design: .serif, weight: .light).italic()
 
     /// A group heading inside a form.
     static let echnoSectionTitle = Font.subheadline.weight(.semibold)
