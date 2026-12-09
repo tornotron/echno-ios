@@ -55,6 +55,41 @@ struct MainTabTests {
     #endif
 }
 
+@Suite("Main navigation style")
+struct MainNavigationStyleTests {
+
+    @Test("Scan is the one raised tab: the round button in the middle of the bar")
+    func scanIsRaised() {
+        #expect(MainTab.allCases.filter(\.isRaised) == [.scan])
+    }
+
+    @Test("A phone held upright gets the bar along the bottom")
+    func phoneUsesBar() {
+        #expect(MainNavigationStyle(width: 402, height: 874) == .bar)
+    }
+
+    @Test("A tablet held upright keeps the bar, even when it is wide")
+    func uprightTabletUsesBar() {
+        // A 13-inch iPad is 1032 points wide upright: past the width a rail
+        // needs, but a rail down the long edge of a tall screen wastes it.
+        #expect(MainNavigationStyle(width: 1032, height: 1376) == .bar)
+    }
+
+    @Test("A tablet on its side gets the rail down the leading edge")
+    func sidewaysTabletUsesRail() {
+        #expect(MainNavigationStyle(width: 1376, height: 1032) == .rail)
+    }
+
+    @Test("A window narrower than the rail's minimum keeps the bar, sideways or not")
+    func narrowWindowUsesBar() {
+        // Split View on an iPad on its side: the app's window is taller than
+        // it is wide, or too narrow for a rail and content beside it.
+        #expect(MainNavigationStyle(width: 688, height: 1032) == .bar)
+        #expect(MainNavigationStyle(width: 839, height: 600) == .bar)
+        #expect(MainNavigationStyle(width: 840, height: 600) == .rail)
+    }
+}
+
 @Suite("Menu")
 struct MenuTests {
 
