@@ -237,6 +237,29 @@ struct ErrorMappingTests {
         #expect(!mapped.isTimeout)
     }
 
+    @Test("An ended session survives the client's wrapping as a session expiry")
+    func sessionExpirySurvivesWrapping() {
+        // F-01: it used to fall through to the catch-all as status 0 — a
+        // network failure — so nothing could tell it apart from a lost signal.
+        let wrapped = ClientError(
+            operationID: "getCurrentUser",
+            operationInput: "input",
+            causeDescription: "auth",
+            underlyingError: AuthError.sessionExpired
+        )
+        let mapped = APIError.from(wrapped)
+        #expect(mapped.isSessionExpired)
+        #expect(!mapped.isNetworkFailure)
+        #expect(mapped.message == AuthError.sessionExpired.errorDescription)
+    }
+
+    @Test("A refused request is not mistaken for an ended session")
+    func plainUnauthorizedIsNotExpiry() {
+        // A 401 from the server may be fixed by a fresh token (F-06); only the
+        // authenticator can say the session itself is over.
+        #expect(!APIError(message: "Unauthorized", status: 401).isSessionExpired)
+    }
+
     @Test("An APIError passes through unchanged")
     func passthrough() {
         let original = APIError(message: "Nope", status: 403)

@@ -63,6 +63,12 @@ extension APIError {
         let underlying = (error as? ClientError)?.underlyingError ?? error
         if let apiError = underlying as? APIError { return apiError }
 
+        // Thrown by the middleware when there is no token left to send. Kept
+        // as its own kind: left to the catch-all below it became status 0, a
+        // network failure, and screens offered a Try Again that could never
+        // succeed.
+        if underlying as? AuthError == .sessionExpired { return .sessionExpired() }
+
         if let urlError = underlying as? URLError {
             switch urlError.code {
             case .timedOut:
