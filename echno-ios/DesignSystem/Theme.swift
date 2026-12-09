@@ -238,8 +238,18 @@ extension Color {
     }
 
     /// A colour that resolves differently in light and dark appearance.
+    ///
+    /// The provider is `@Sendable`, and what it calls is `nonisolated`,
+    /// because UIKit runs it on whatever thread resolves the colour — and
+    /// SwiftUI resolves colours on its own render thread while it animates.
+    /// This target defaults to main-actor isolation, so without those two
+    /// marks the provider was main-actor code, Swift 6 checked that when it
+    /// ran, and any animated colour stopped the app in
+    /// `_dispatch_assert_queue_fail` on `com.apple.SwiftUI.AsyncRenderer`.
+    /// Nothing here touches state: it maps two numbers to a colour, which is
+    /// safe anywhere.
     init(light: UInt32, dark: UInt32) {
-        self.init(uiColor: UIColor { traits in
+        self.init(uiColor: UIColor { @Sendable traits in
             UIColor(rgb: traits.userInterfaceStyle == .dark ? dark : light)
         })
     }
@@ -250,7 +260,9 @@ extension Color {
 }
 
 extension UIColor {
-    fileprivate convenience init(rgb: UInt32) {
+    /// `nonisolated` for the dynamic provider above, which runs off the main
+    /// thread.
+    fileprivate nonisolated convenience init(rgb: UInt32) {
         self.init(
             red: CGFloat((rgb >> 16) & 0xFF) / 255,
             green: CGFloat((rgb >> 8) & 0xFF) / 255,
