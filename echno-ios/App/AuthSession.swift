@@ -107,6 +107,27 @@ final class AuthSession {
         phase = .signedOut
     }
 
+    /// Where a signed-in user stands: still loading, needing to join or choose
+    /// an organization, or ready for the app. The decision is
+    /// ``EchnoKit/OrganizationGate``'s; this only supplies the profile's half.
+    var organizationGate: OrganizationGate {
+        organizations.gate(profileFailed: users.currentUser == nil && users.error != nil)
+    }
+
+    /// The profile, then the memberships: the memberships endpoint is keyed by
+    /// user id, so there is nothing to ask for until the profile has arrived.
+    /// Sequential by necessity, not by preference.
+    func loadWorkspace() async {
+        await users.load()
+        await loadOrganizations()
+    }
+
+    /// Both again, for Try Again and pull-to-refresh.
+    func reloadWorkspace() async {
+        await users.reload()
+        await reloadOrganizations()
+    }
+
     /// Loads the user's organizations and tells the networking layer which one
     /// to scope requests to.
     ///
