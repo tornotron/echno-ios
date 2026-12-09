@@ -226,9 +226,6 @@ extension Font {
     /// The brand tagline. Taglines and welcome lines only — Android's
     /// `TaglineTextStyle`, a light serif italic.
     static let echnoTagline = Font.system(.title3, design: .serif, weight: .light).italic()
-
-    /// A group heading inside a form.
-    static let echnoSectionTitle = Font.subheadline.weight(.semibold)
 }
 
 // MARK: - Hex helpers
