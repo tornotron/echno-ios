@@ -32,6 +32,13 @@ public final class OrganizationStore {
 
     public private(set) var isLoading = false
 
+    /// Whether the memberships have been fetched at least once this session.
+    ///
+    /// An empty ``organizations`` means two different things — not asked yet,
+    /// and asked and a member of nothing — and only the second should send a
+    /// user to the join screen. See ``gate(profileFailed:)``.
+    public private(set) var hasLoaded = false
+
     /// The last failure, for a view to present. Cleared when a load starts.
     public private(set) var error: (any Error)?
 
@@ -85,6 +92,7 @@ public final class OrganizationStore {
         switch result {
         case .success(let loaded):
             organizations = loaded
+            hasLoaded = true
             selected = Organization.selection(
                 from: loaded,
                 preferring: preferred,
@@ -145,6 +153,7 @@ public final class OrganizationStore {
         organizations = []
         selected = nil
         error = nil
+        hasLoaded = false
     }
 
     /// Discards any load already running, so its result cannot land afterwards.

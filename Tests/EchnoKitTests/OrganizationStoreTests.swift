@@ -269,3 +269,108 @@ struct OrganizationStoreTests {
         #expect(store.selected == nil)
     }
 }
+
+/// A loader that answers each call with the next scripted result, so a test
+/// can load successfully and then have a refresh fail.
+private actor ScriptedLoader: OrganizationLoading {
+    private var results: [Result<[Organization], any Error>]
+
+    init(_ results: Result<[Organization], any Error>...) {
+        self.results = results
+    }
+
+    func organizations(forUser id: Int64) async throws -> [Organization] {
+        try results.removeFirst().get()
+    }
+}
+
+/// What a signed-in user sees before the app proper: Android's organization
+/// picker, which the app cannot get past without a tenant to act in.
+@Suite("Organization gate")
+@MainActor
+struct OrganizationGateTests {
+
+    private let failure = APIError(message: "no", status: 500)
+
+    @Test("Before the memberships have loaded, the gate waits")
+    func waitsForTheFirstLoad() {
+        // Not "join": an empty list that has not been fetched yet is not the
+        // same as having no memberships, and showing the join screen for a
+        // moment on every launch would be a lie.
+        let store = OrganizationStore(loader: StubLoader(result: .success([])))
+        #expect(store.gate(profileFailed: false) == .loading)
+    }
+
+    @Test("One membership opens the app without asking")
+    func singleMembershipIsReady() async {
+        let store = OrganizationStore(loader: StubLoader(result: .success([org(1)])))
+        await store.load(forUser: 42, preferring: nil)
+        #expect(store.gate(profileFailed: false) == .ready)
+    }
+
+    @Test("Several memberships and no choice ask the user to choose")
+    func ambiguityAsks() async {
+        let store = OrganizationStore(loader: StubLoader(result: .success([org(1), org(2)])))
+        await store.load(forUser: 42, preferring: nil)
+        #expect(store.gate(profileFailed: false) == .choose)
+    }
+
+    @Test("Choosing an organization opens the app")
+    func choosingOpens() async {
+        let store = OrganizationStore(loader: StubLoader(result: .success([org(1), org(2)])))
+        await store.load(forUser: 42, preferring: nil)
+        store.select(id: 2)
+        #expect(store.gate(profileFailed: false) == .ready)
+    }
+
+    @Test("No memberships send the user to join one")
+    func noMembershipsJoin() async {
+        let store = OrganizationStore(loader: StubLoader(result: .success([])))
+        await store.load(forUser: 42, preferring: nil)
+        #expect(store.gate(profileFailed: false) == .join)
+    }
+
+    @Test("Joining from the empty state opens the app")
+    func joiningOpens() async {
+        let store = OrganizationStore(loader: StubLoader(result: .success([])))
+        await store.load(forUser: 42, preferring: nil)
+        store.adopt(org(7))
+        #expect(store.gate(profileFailed: false) == .ready)
+    }
+
+    @Test("A failed first load is shown, not mistaken for having none")
+    func failureIsNotEmptiness() async {
+        // Mistaking it for "no memberships" would send an established user to
+        // the join screen whenever the network dropped.
+        let store = OrganizationStore(loader: StubLoader(result: .failure(failure)))
+        await store.load(forUser: 42, preferring: nil)
+        #expect(store.gate(profileFailed: false) == .failed)
+    }
+
+    @Test("A profile that failed to load is a failure, not an endless wait")
+    func profileFailureIsShown() {
+        // The memberships are fetched by user id, so without the profile they
+        // are never asked for, and the gate would wait forever.
+        let store = OrganizationStore(loader: StubLoader(result: .success([org(1)])))
+        #expect(store.gate(profileFailed: true) == .failed)
+    }
+
+    @Test("A failed refresh does not take a working user out of the app")
+    func refreshFailureKeepsTheApp() async {
+        let store = OrganizationStore(loader: ScriptedLoader(.success([org(1)]), .failure(failure)))
+        await store.load(forUser: 42, preferring: nil)
+        await store.reload(forUser: 42, preferring: nil)
+        #expect(store.error != nil)
+        #expect(store.gate(profileFailed: false) == .ready)
+    }
+
+    @Test("Signing out puts the gate back to waiting")
+    func clearingResets() async {
+        // Otherwise the next user's first frame would be the previous user's
+        // "choose" or "join" screen.
+        let store = OrganizationStore(loader: StubLoader(result: .success([])))
+        await store.load(forUser: 42, preferring: nil)
+        store.clear()
+        #expect(store.gate(profileFailed: false) == .loading)
+    }
+}
