@@ -5,14 +5,10 @@ extension View {
     /// Paints a screen with Echno's background instead of the system's.
     ///
     /// Without this a `List` renders on `systemGroupedBackground` — `#F2F2F7`
-    /// in light and pure black in dark — so the signed-in app looked like a
-    /// default iOS app with an indigo tint rather than like Echno. The theme
-    /// already carried the right values, ported from echno-web's `--background`
-    /// token; nothing was asking for them.
-    ///
-    /// The dark value matters more than it sounds. The system's dark grouped
-    /// background is `#000000` and Echno's is `#09090B`, so cards and sheets
-    /// that sit on it were separating against the wrong ground.
+    /// in light and pure black in dark — so the signed-in app looks like a
+    /// default iOS app rather than like Echno. The ground is Clear Site's cool
+    /// near-white (navy-black in dark), and the white cards and rows on it
+    /// separate against that, not against the system's grey.
     ///
     /// Hiding the scroll background is what lets the colour through: a `List`
     /// paints its own, and a `background` behind it is simply not visible.

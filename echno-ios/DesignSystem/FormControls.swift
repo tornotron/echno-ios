@@ -27,10 +27,10 @@ struct EchnoField<Control: View>: View {
             control
                 .padding(.horizontal, Echno.Space.md)
                 .frame(minHeight: Echno.Size.field)
-                .background(Echno.background, in: RoundedRectangle(cornerRadius: Echno.Radius.lg))
+                .background(Echno.card, in: RoundedRectangle(cornerRadius: Echno.Radius.control))
                 .overlay(
-                    RoundedRectangle(cornerRadius: Echno.Radius.lg)
-                        .stroke(error == nil ? Echno.border : Echno.destructive, lineWidth: Echno.Size.hairline)
+                    RoundedRectangle(cornerRadius: Echno.Radius.control)
+                        .stroke(error == nil ? Echno.outline : Echno.destructive, lineWidth: Echno.Size.hairline)
                 )
 
             if let error {
@@ -81,7 +81,7 @@ struct EchnoSecureField: View {
     }
 }
 
-/// The filled primary action — indigo, full width, with an in-place spinner so
+/// The filled primary action — navy, full width, with an in-place spinner so
 /// the button does not resize while work is in flight.
 struct EchnoPrimaryButton: View {
     let title: String
@@ -95,13 +95,15 @@ struct EchnoPrimaryButton: View {
                 Text(title)
                     .opacity(isLoading ? 0 : 1)
                 if isLoading {
-                    ProgressView().tint(.white)
+                    ProgressView().tint(Echno.onPrimary)
                 }
             }
             .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
+            // The paired token, not `.white`: dark appearance's primary is a
+            // light navy, and white on it measures 1.64:1.
+            .foregroundStyle(Echno.onPrimary)
             .frame(maxWidth: .infinity, minHeight: Echno.Size.control)
-            .background(Echno.primary, in: RoundedRectangle(cornerRadius: Echno.Radius.lg))
+            .background(Echno.primary, in: RoundedRectangle(cornerRadius: Echno.Radius.control))
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled || isLoading)
@@ -113,6 +115,7 @@ struct EchnoPrimaryButton: View {
 struct EchnoSecondaryButton: View {
     let title: String
     var systemImage: String?
+    var isEnabled = true
     let action: () -> Void
 
     var body: some View {
@@ -126,13 +129,15 @@ struct EchnoSecondaryButton: View {
             .font(.body.weight(.semibold))
             .foregroundStyle(Echno.foreground)
             .frame(maxWidth: .infinity, minHeight: Echno.Size.control)
-            .background(Echno.card, in: RoundedRectangle(cornerRadius: Echno.Radius.lg))
+            .background(Echno.card, in: RoundedRectangle(cornerRadius: Echno.Radius.control))
             .overlay(
-                RoundedRectangle(cornerRadius: Echno.Radius.lg)
-                    .stroke(Echno.border, lineWidth: Echno.Size.hairline)
+                RoundedRectangle(cornerRadius: Echno.Radius.control)
+                    .stroke(Echno.outline, lineWidth: Echno.Size.hairline)
             )
         }
         .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .opacity(isEnabled ? 1 : 0.5)
     }
 }
 
@@ -263,9 +268,9 @@ struct EchnoCard<Content: View>: View {
     var body: some View {
         content
             .padding(Echno.Space.xl)
-            .background(Echno.card, in: RoundedRectangle(cornerRadius: Echno.Radius.xl))
+            .background(Echno.card, in: RoundedRectangle(cornerRadius: Echno.Radius.card))
             .overlay(
-                RoundedRectangle(cornerRadius: Echno.Radius.xl)
+                RoundedRectangle(cornerRadius: Echno.Radius.card)
                     .stroke(Echno.border, lineWidth: Echno.Size.hairline)
             )
     }

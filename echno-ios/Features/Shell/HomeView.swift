@@ -188,14 +188,14 @@ struct HomeView: View {
                     if !organization.isActive {
                         Text("Inactive")
                             .font(.caption)
-                            .foregroundStyle(Echno.Text.warning)
+                            .foregroundStyle(Echno.warning)
                     }
                 }
                 Spacer()
                 if organizations.selected?.id == organization.id {
                     Image(systemName: "checkmark")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(Echno.Text.brand)
+                        .foregroundStyle(Echno.primary)
                 }
             }
         }
@@ -213,7 +213,7 @@ struct HomeView: View {
                 if let role = user.role {
                     Text(role.label)
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(Echno.Text.brand)
+                        .foregroundStyle(Echno.primary)
                 }
             }
             Spacer()

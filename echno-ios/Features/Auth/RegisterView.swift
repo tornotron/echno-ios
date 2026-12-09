@@ -26,7 +26,7 @@ struct RegisterView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                BrandBackground()
+                Echno.background.ignoresSafeArea()
 
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -220,9 +220,7 @@ struct RegisterView: View {
                 Text("Already have an account?")
                     .foregroundStyle(Echno.mutedForeground)
                 Button("Sign In") { dismiss() }
-                    // The text token, not the fill: the fill is 2.64:1 on the
-                    // light field, and this is a footnote-sized link.
-                    .foregroundStyle(Echno.Text.brand)
+                    .foregroundStyle(Echno.primary)
                     .fontWeight(.semibold)
             }
             .font(.footnote)
@@ -330,8 +328,8 @@ private struct PasswordStrengthMeter: View {
     private var labelColour: Color {
         switch score {
         case 0...2: Echno.destructive
-        case 3...4: Echno.Text.warning
-        default: Echno.Text.success
+        case 3...4: Echno.warning
+        default: Echno.success
         }
     }
 
@@ -348,7 +346,7 @@ private struct PasswordStrengthMeter: View {
             HStack(spacing: Echno.Space.xs) {
                 ForEach(0..<5, id: \.self) { index in
                     Capsule()
-                        .fill(index < score ? fill : Echno.border)
+                        .fill(index < score ? fill : Echno.track)
                         .frame(height: 4)
                 }
             }
