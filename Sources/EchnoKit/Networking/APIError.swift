@@ -66,6 +66,29 @@ public struct APIError: Error, Hashable, Sendable {
         APIError(message: message, status: 0)
     }
 
+    /// `true` when the session itself is over: the refresh token was rejected
+    /// or there was none, and the tokens have been cleared.
+    ///
+    /// Not the same as ``isAuthError``. A 401 from the server may be answered
+    /// by a fresh token; this one cannot be answered by anything except signing
+    /// in again, so no retry offered on it can succeed.
+    public var isSessionExpired: Bool { details == Self.sessionExpiredDetails }
+
+    private static let sessionExpiredDetails = "session-expired"
+
+    /// The session ended under a request — see ``isSessionExpired``.
+    ///
+    /// Status 401 so code that only knows ``isAuthError`` still treats it as
+    /// one; the message is ``AuthError/sessionExpired``'s, so the two never
+    /// word the same event differently.
+    public static func sessionExpired() -> APIError {
+        APIError(
+            message: AuthError.sessionExpired.errorDescription ?? "Your session has ended.",
+            status: 401,
+            details: sessionExpiredDetails
+        )
+    }
+
     /// A response body that could not be decoded into the expected type.
     ///
     /// Takes no detail, deliberately. ``message`` reaches the user through
