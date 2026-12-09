@@ -186,9 +186,9 @@ struct HomeView: View {
                         .font(.body)
                         .foregroundStyle(Echno.foreground)
                     if !organization.isActive {
-                        Text("Inactive")
-                            .font(.caption)
-                            .foregroundStyle(Echno.warning)
+                        // A plain label, not a status colour: inactive is a
+                        // fact about the organization, not a warning to act on.
+                        Tag(text: "Inactive")
                     }
                 }
                 Spacer()
