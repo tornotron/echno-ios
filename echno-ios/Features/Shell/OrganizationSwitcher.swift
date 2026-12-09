@@ -62,9 +62,9 @@ struct OrganizationSwitcher: ToolbarContent {
             // says nothing, and with several the point is *which* one.
             Text(selected.initials)
                 .font(.caption.weight(.bold))
-                .foregroundStyle(Echno.Text.brandOnTint)
+                .foregroundStyle(Echno.onPrimaryTint)
                 .frame(width: Echno.Size.avatar * 0.64, height: Echno.Size.avatar * 0.64)
-                .background(Echno.brand.opacity(Echno.Opacity.subtle), in: Circle())
+                .background(Echno.primaryTint, in: Circle())
                 .accessibilityLabel("Organization: \(selected.name)")
                 .accessibilityHint("Switches the organization the app is acting in")
         } else {
