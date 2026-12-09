@@ -29,6 +29,11 @@ public enum MainTab: String, CaseIterable, Identifiable, Hashable, Sendable {
         }
     }
 
+    /// Drawn as the round navy button in the middle of the bar, standing above
+    /// it, and at the head of the rail — the one action someone on site
+    /// reaches for, rather than a place to read.
+    public var isRaised: Bool { self == .scan }
+
     public var symbol: String {
         switch self {
         case .home: "house"
@@ -37,5 +42,25 @@ public enum MainTab: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .notifications: "bell"
         case .menu: "line.3.horizontal"
         }
+    }
+}
+
+/// How the tabs are laid out: a bar along the bottom, or a rail down the
+/// leading edge.
+///
+/// The rail is for a wide window on its side, where a bar would stretch
+/// five items across a long edge and cost height that landscape is short of.
+/// The threshold is the same 840 points the Android app switches at; requiring
+/// the window to be wider than it is tall as well keeps an upright 13-inch
+/// iPad (1032 points wide) on the bar, as an upright Android tablet is.
+public enum MainNavigationStyle: Equatable, Sendable {
+    case bar
+    case rail
+
+    /// The narrowest window that gets the rail.
+    public static let railMinimumWidth: Double = 840
+
+    public init(width: Double, height: Double) {
+        self = width >= Self.railMinimumWidth && width > height ? .rail : .bar
     }
 }
