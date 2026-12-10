@@ -27,18 +27,3 @@ public protocol APICredentialProvider: Sendable {
     /// `local-docs/backend-mobile-api-gaps.md` §2.
     func currentOrganizationID() async -> Int64?
 }
-
-/// A provider that has no session yet — used before sign-in and in previews.
-public struct AnonymousCredentials: APICredentialProvider {
-    public init() {}
-
-    public func accessToken() async throws -> String {
-        throw APIError(message: "Not signed in", status: 401)
-    }
-
-    public func accessToken(replacing refused: String) async throws -> String {
-        throw APIError(message: "Not signed in", status: 401)
-    }
-
-    public func currentOrganizationID() async -> Int64? { nil }
-}

@@ -124,23 +124,6 @@ struct TokenStoreTests {
     }
 }
 
-@Suite("Anonymous credentials")
-struct AnonymousCredentialsTests {
-
-    @Test("Requesting a token before sign-in fails as an auth error")
-    func tokenThrows() async {
-        // Modelled as 401 so the UI treats it as "sign in", not "network down".
-        await #expect(throws: APIError.self) {
-            _ = try await AnonymousCredentials().accessToken()
-        }
-    }
-
-    @Test("There is no tenant before sign-in")
-    func noOrganization() async {
-        #expect(await AnonymousCredentials().currentOrganizationID() == nil)
-    }
-}
-
 @Suite("Nested merge")
 struct CacheMergeTests {
 

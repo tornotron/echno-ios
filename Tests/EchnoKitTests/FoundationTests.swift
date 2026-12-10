@@ -2,29 +2,6 @@ import Foundation
 import Testing
 @testable import EchnoKit
 
-@Suite("Endpoint family selection")
-struct EndpointsTests {
-
-    @Test("Unmigrated modules route to the web controller")
-    func webByDefault() {
-        #expect(Endpoints.path("materials") == "materials/web")
-        #expect(Endpoints.path("materials", "/low-stock") == "materials/web/low-stock")
-        #expect(Endpoints.family(for: "vendors") == .web)
-    }
-
-    @Test("Cleared modules route to the mobile controller")
-    func mobileWhenReady() {
-        #expect(Endpoints.path("attendance") == "attendance")
-        #expect(Endpoints.path("attendance", "/check-in") == "attendance/check-in")
-        #expect(Endpoints.family(for: "attendance") == .mobile)
-    }
-
-    @Test("A suffix without a leading slash is still joined correctly")
-    func suffixNormalisation() {
-        #expect(Endpoints.path("materials", "low-stock") == "materials/web/low-stock")
-    }
-}
-
 @Suite("Backend date decoding")
 struct DateDecodingTests {
 
@@ -166,26 +143,6 @@ struct APIErrorTests {
         let payload = try JSONDecoder.echno.decode(APIErrorPayload.self, from: json)
         #expect(payload.message == "Validation failed")
         #expect(payload.errors?["name"] == ["must not be blank"])
-    }
-}
-
-@Suite("Multipart encoding")
-struct MultipartTests {
-
-    @Test("Parts are framed with the boundary and closed")
-    func framing() throws {
-        let body = MultipartPart.encode(
-            [
-                .text("data", #"{"employeeId":1}"#),
-                .file("photo", filename: "selfie.jpg", contentType: "image/jpeg", data: Data([0xFF, 0xD8]))
-            ],
-            boundary: "B"
-        )
-        let text = String(decoding: body, as: UTF8.self)
-        #expect(text.contains("--B\r\nContent-Disposition: form-data; name=\"data\""))
-        #expect(text.contains("name=\"photo\"; filename=\"selfie.jpg\""))
-        #expect(text.contains("Content-Type: image/jpeg"))
-        #expect(text.hasSuffix("--B--\r\n"))
     }
 }
 

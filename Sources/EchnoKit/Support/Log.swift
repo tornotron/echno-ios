@@ -20,9 +20,6 @@ public enum Log {
     /// Stores: cache reads/writes, invalidation.
     public static let store = Logger(subsystem: subsystem, category: "store")
 
-    /// UI: navigation and presentation.
-    public static let ui = Logger(subsystem: subsystem, category: "ui")
-
     /// Elides all but the first and last few characters of a sensitive value,
     /// so a log line can identify *which* token without leaking it.
     public static func redacted(_ value: String, keeping visible: Int = 4) -> String {
