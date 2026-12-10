@@ -3,8 +3,9 @@ import Foundation
 /// Supplies the values that vary per request but are owned by the app, not by
 /// the networking layer: the bearer token and the active organization.
 ///
-/// The auth layer conforms to this in Phase 1. Keeping it a protocol means the
-/// networking layer never depends on the auth stack, and tests inject a stub.
+/// ``SessionCredentials`` conforms to it, forwarding to the authenticator.
+/// Keeping it a protocol means the networking layer never depends on the auth
+/// stack, and tests inject a stub.
 public protocol APICredentialProvider: Sendable {
 
     /// A valid access token, refreshing it first if it has expired.

@@ -32,9 +32,9 @@ struct AuthFlowView: View {
 /// its sky, and two actions.
 ///
 /// There is no password field here on purpose. Echno authenticates against
-/// Keycloak's hosted login, which `ASWebAuthenticationSession` opens, so SSO,
-/// MFA and password policy stay in one place and the password stays out of
-/// this app.
+/// Keycloak's hosted login, which the system's web authentication session
+/// opens, so SSO, MFA and password policy stay in one place and the password
+/// stays out of this app.
 ///
 /// Phones, and iPads in a compact window: everything over the artwork's sky.
 /// Regular width: the artwork and headline on the left, the welcome and the

@@ -12,9 +12,9 @@ public protocol TokenEndpoint: Sendable {
 
 /// Presents the hosted login and returns the redirect it lands on.
 ///
-/// `ASWebAuthenticationSession` lives in the app target; keeping this a protocol
-/// means `EchnoKit` imports no UI framework and the sign-in flow can be driven
-/// from tests with a scripted callback.
+/// The app target implements it with SwiftUI's `WebAuthenticationSession`;
+/// keeping this a protocol means `EchnoKit` imports no UI framework and the
+/// sign-in flow can be driven from tests with a scripted callback.
 public protocol WebAuthenticationPresenting: Sendable {
 
     /// - Parameters:
