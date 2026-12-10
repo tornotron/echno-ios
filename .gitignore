@@ -5,7 +5,9 @@ xcuserdata/
 *.xcuserstate
 .swiftpm/
 .build/
-Package.resolved
+# Package.resolved is NOT ignored: for an app it is the lock file. Both copies
+# are committed — the root one (swift test) and Xcode's in the project — and
+# DependencyPinTests fails if they disagree.
 
 # Local working notes and the agent working agreement — kept on disk, out of
 # the repo. Ignored as well as untracked, so a `git add -A` cannot re-add them.

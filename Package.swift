@@ -28,6 +28,13 @@ let package = Package(
     products: [
         .library(name: "EchnoKit", targets: ["EchnoKit", "EchnoAPI"])
     ],
+    // Ranges here, exact versions in the committed Package.resolved files —
+    // the root one for `swift test` and Xcode's under echno-ios.xcodeproj.
+    // Updating is deliberate and gets its own commit: `swift package update`,
+    // then File › Packages › Update to Latest Package Versions in Xcode so
+    // both lock files move together (DependencyPinTests checks they agree),
+    // then `Scripts/sync-openapi.sh`, because a new generator can change the
+    // generated EchnoAPI and `--check` will say so.
     dependencies: [
         .package(url: "https://github.com/apple/swift-openapi-generator", from: "1.0.0"),
         .package(url: "https://github.com/apple/swift-openapi-runtime", from: "1.0.0"),
