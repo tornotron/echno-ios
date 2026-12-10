@@ -51,6 +51,31 @@ public enum SessionPhase: String, CaseIterable, Equatable, Sendable {
         }
     }
 
+    /// Where a launch lands once restoring the stored session has finished.
+    ///
+    /// Signed out only when there is no session to use: the authenticator
+    /// found it over (``AuthError/sessionExpired``, after which it has cleared
+    /// the tokens), or the Keychain could not be read. Anything else — no
+    /// signal, a timeout, the identity provider down — is a failure the
+    /// authenticator keeps the tokens through, so the launch keeps the session
+    /// too (audit F-04). Sending a site worker with no signal to a sign-in
+    /// page that cannot load either, while a good refresh token sat on the
+    /// device, was the bug. The first request then reports being offline,
+    /// with a retry, and succeeds once the signal is back.
+    ///
+    /// - Parameter failure: Why asking for a token failed, or `nil` if it
+    ///   succeeded.
+    public static func afterRestoring(failure: (any Error)?) -> SessionPhase {
+        switch failure {
+        case nil:
+            .signedIn
+        case AuthError.sessionExpired?, AuthError.keychain?:
+            .signedOut
+        default:
+            .signedIn
+        }
+    }
+
     /// Whether a session ending on its own (``SessionEvent/expired``) should
     /// send this phase back to the front door.
     ///

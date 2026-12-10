@@ -58,6 +58,42 @@ struct SessionPhaseTests {
         #expect(SessionPhase.Screen.allCases.count == 3)
     }
 
+    @Test("A launch that restored its session opens the app")
+    func restoredOpensApp() {
+        #expect(SessionPhase.afterRestoring(failure: nil) == .signedIn)
+    }
+
+    @Test("A launch whose session is over goes to sign-in")
+    func endedSessionSignsOut() {
+        #expect(SessionPhase.afterRestoring(failure: AuthError.sessionExpired) == .signedOut)
+    }
+
+    @Test("A launch that cannot read the Keychain goes to sign-in")
+    func unreadableSessionSignsOut() {
+        // There is no session the app can use. Signing in writes a new one
+        // over whatever could not be read.
+        #expect(SessionPhase.afterRestoring(failure: AuthError.keychain(-25308)) == .signedOut)
+    }
+
+    @Test(
+        "A launch that could not reach the identity provider keeps the session",
+        arguments: [
+            URLError(.notConnectedToInternet) as any Error,
+            URLError(.timedOut),
+            URLError(.networkConnectionLost),
+            AuthError.provider("Sign-in service returned 503.")
+        ]
+    )
+    func unreachableKeepsSession(failure: any Error) {
+        // F-04: on a site with no signal, a launch with an expired access
+        // token could not refresh, and the app showed the sign-in screen —
+        // whose browser could not load either — though the refresh token on
+        // the device was good. The authenticator keeps the tokens for exactly
+        // these failures; the launch now agrees with it, opens the app, and
+        // lets the first request say it is offline, with a retry.
+        #expect(SessionPhase.afterRestoring(failure: failure) == .signedIn)
+    }
+
     @Test("An ended session returns a signed-in app to the front door")
     func expiryEndsSignedIn() {
         #expect(SessionPhase.signedIn.endsOnSessionExpiry)
