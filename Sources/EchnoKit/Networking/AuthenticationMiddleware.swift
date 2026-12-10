@@ -40,18 +40,56 @@ public struct AuthenticationMiddleware: ClientMiddleware {
         operationID: String,
         next: @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
     ) async throws -> (HTTPResponse, HTTPBody?) {
-        var request = request
-
-        if !Self.unauthenticatedOperations.contains(operationID) {
-            let token = try await credentials.accessToken()
-            request.headerFields[.authorization] = "Bearer \(token)"
-
-            if let organizationID = await credentials.currentOrganizationID() {
-                request.headerFields[.xOrganizationID] = String(organizationID)
-            }
+        guard !Self.unauthenticatedOperations.contains(operationID) else {
+            return try await next(request, body, baseURL)
         }
 
-        return try await next(request, body, baseURL)
+        let token = try await credentials.accessToken()
+        let organizationID = await credentials.currentOrganizationID()
+        let (response, responseBody) = try await next(
+            Self.authorize(request, token: token, organizationID: organizationID), body, baseURL
+        )
+
+        // A 401 to a token the device thinks is valid: renew it and try once
+        // more. Safe to repeat, because a 401 means the request was not
+        // processed — but only with a body that can be sent again. Generated
+        // JSON bodies can; a streamed upload cannot, and is left to fail.
+        guard response.status == .unauthorized, Self.canResend(body) else {
+            return (response, responseBody)
+        }
+
+        let renewed: String
+        do {
+            renewed = try await credentials.accessToken(replacing: token)
+        } catch let error as AuthError where error == .sessionExpired {
+            // The server noticed first: the session is over. Thrown, so it
+            // reaches the caller as an ended session (audit F-01), not a 401.
+            throw error
+        } catch {
+            // Offline, say. The 401 is still the truest answer to give back.
+            Log.auth.warning("Could not renew a refused token: \(error.localizedDescription, privacy: .public)")
+            return (response, responseBody)
+        }
+
+        // Once. A token issued a moment ago and refused too is not stale, and
+        // renewing again would loop; the service reports the 401.
+        return try await next(
+            Self.authorize(request, token: renewed, organizationID: organizationID), body, baseURL
+        )
+    }
+
+    private static func authorize(_ request: HTTPRequest, token: String, organizationID: Int64?) -> HTTPRequest {
+        var request = request
+        request.headerFields[.authorization] = "Bearer \(token)"
+        if let organizationID {
+            request.headerFields[.xOrganizationID] = String(organizationID)
+        }
+        return request
+    }
+
+    private static func canResend(_ body: HTTPBody?) -> Bool {
+        guard let body else { return true }
+        return body.iterationBehavior == .multiple
     }
 }
 

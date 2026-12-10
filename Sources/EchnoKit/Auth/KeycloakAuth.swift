@@ -110,6 +110,16 @@ public protocol AuthenticationService: Sendable {
     /// This is what ``APICredentialProvider/accessToken()`` forwards to.
     func validAccessToken() async throws -> String
 
+    /// A token to replace `refused`, which the server would not accept although
+    /// it had not expired.
+    ///
+    /// Refreshes only if `refused` is still the token held. When it is not,
+    /// another request has renewed it already, and the newer token is the
+    /// answer — so several requests refused together cause one refresh.
+    ///
+    /// - Throws: ``AuthError/sessionExpired`` when the grant is dead too.
+    func accessToken(replacing refused: String) async throws -> String
+
     /// Clears local tokens and ends the Keycloak session.
     func signOut() async throws
 }

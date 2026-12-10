@@ -42,6 +42,22 @@ private actor CountingTransport: ClientTransport {
     }
 }
 
+/// A server refusing every token: the session was ended elsewhere, though the
+/// token on the device has not expired yet.
+private actor RefusingTransport: ClientTransport {
+    private(set) var sent = 0
+
+    func send(
+        _ request: HTTPRequest,
+        body: HTTPBody?,
+        baseURL: URL,
+        operationID: String
+    ) async throws -> (HTTPResponse, HTTPBody?) {
+        sent += 1
+        return (HTTPResponse(status: .unauthorized), nil)
+    }
+}
+
 private struct StubUsers: UserLoading {
     func currentUser() async throws -> User { User(id: 42, name: "Ravi Kumar", email: "ravi@echno.in") }
 }
@@ -87,6 +103,38 @@ struct SessionExpiryTests {
         #expect(error.isSessionExpired)
         #expect(await events.next() == .expired)
         #expect(await transport.sent == 0)
+    }
+
+    @Test("A refused token whose renewal is rejected ends the session, and announces it")
+    func refusedTokenWithDeadGrant() async throws {
+        // F-06 meeting F-01: the server noticed first. The renewal finds the
+        // grant dead, so the request reports an ended session rather than a
+        // 401 the user could only retry.
+        let authenticator = KeycloakAuthenticator(
+            configuration: configuration,
+            endpoint: RejectingEndpoint(),
+            store: EphemeralTokenStore(tokens: TokenSet(
+                accessToken: "revoked",
+                refreshToken: "spent",
+                idToken: nil,
+                expiresAt: Date.now.addingTimeInterval(300)
+            )),
+            browser: UnusedBrowser()
+        )
+        var events = authenticator.sessionEvents.makeAsyncIterator()
+        let transport = RefusingTransport()
+        let client = EchnoClient.make(
+            credentials: SessionCredentials(authenticator: authenticator),
+            transport: transport
+        )
+        let users = UserStore(loader: UserService(client: client))
+
+        await users.load()
+
+        let error = try #require(users.error as? APIError)
+        #expect(error.isSessionExpired)
+        #expect(await events.next() == .expired)
+        #expect(await transport.sent == 1)
     }
 
     @Test("Ending a session forgets the user, the memberships and the tenant")

@@ -21,6 +21,12 @@ public actor SessionCredentials: APICredentialProvider {
         try await authenticator.validAccessToken()
     }
 
+    /// Forwards for the same reason as ``accessToken()``: renewal is a
+    /// refresh, and refreshes are single-flight only if one place makes them.
+    public func accessToken(replacing refused: String) async throws -> String {
+        try await authenticator.accessToken(replacing: refused)
+    }
+
     public func currentOrganizationID() async -> Int64? {
         organizationID
     }
