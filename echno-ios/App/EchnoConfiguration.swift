@@ -38,7 +38,7 @@ enum EchnoConfiguration {
     ///
     /// Creating one is `organization:admin`, so it is web-console only and the
     /// empty state links here rather than offering a button that cannot work.
-    /// Joining is not: that happens in the app, through
-    /// ``EchnoKit/InvitationService``.
+    /// Joining is by an emailed invitation, which the backend links on the next
+    /// sign-in.
     static var webConsole: URL { environment.webConsole }
 }
