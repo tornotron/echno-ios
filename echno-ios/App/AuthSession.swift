@@ -1,4 +1,6 @@
 import Foundation
+import AuthenticationServices
+import SwiftUI
 import Observation
 import EchnoKit
 import EchnoAPI
@@ -40,17 +42,20 @@ final class AuthSession {
     private let credentials: SessionCredentials
     private let client: Client
 
+    /// The hosted login, presented from whichever view asks to sign in — see
+    /// ``signIn(using:)``.
+    private let browser = WebAuthenticationSessionPresenter()
+
     init(
         configuration: KeycloakConfiguration = EchnoConfiguration.keycloak,
         server: ServerEnvironment = EchnoConfiguration.server,
-        store: any TokenStoring = KeychainTokenStore(),
-        browser: any WebAuthenticationPresenting = WebAuthenticationSessionPresenter()
+        store: any TokenStoring = KeychainTokenStore()
     ) {
         let authenticator = KeycloakAuthenticator(
             configuration: configuration,
             endpoint: URLSessionTokenEndpoint(configuration: configuration),
             store: store,
-            browser: browser
+            browser: self.browser
         )
         self.authenticator = authenticator
         let credentials = SessionCredentials(authenticator: authenticator)
@@ -101,9 +106,18 @@ final class AuthSession {
     /// stands in for a screen rather than being layered over one.
     var isRestoring: Bool { phase == .restoring }
 
-    func signIn() async {
+    /// Signs in through the hosted login, presented over the window of the
+    /// view that called — on iPad, the one where Sign In was tapped.
+    ///
+    /// - Parameter webAuthentication: The calling view's
+    ///   `@Environment(\.webAuthenticationSession)`. Lent to the browser for
+    ///   this sign-in only, so a later one cannot present from a view that has
+    ///   gone.
+    func signIn(using webAuthentication: WebAuthenticationSession) async {
         error = nil
         phase = .signingIn
+        browser.session = webAuthentication
+        defer { browser.session = nil }
         do {
             _ = try await authenticator.signIn()
             phase = .signedIn

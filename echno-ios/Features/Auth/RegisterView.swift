@@ -18,6 +18,10 @@ struct RegisterView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dismiss) private var dismiss
     @Environment(AuthSession.self) private var session
+    /// Called when the account exists. The presenter signs the new user in
+    /// once this sheet has gone — not from here, because the hosted login
+    /// presents over the window of the view that asks for it.
+    var onRegistered: () -> Void = {}
     @State private var form = RegistrationForm()
     @State private var failure: String?
     @FocusState private var focused: RegistrationField?
@@ -266,11 +270,10 @@ struct RegisterView: View {
             do {
                 try await session.register(form.draft)
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
-                // Registration creates the identity but not a session. Hand
-                // straight to the hosted sign-in, as echno-web does, so a new
-                // user is not left at a form wondering whether it worked.
+                // Registration creates the identity but not a session; the
+                // sign-in screen starts one once this sheet is gone.
+                onRegistered()
                 dismiss()
-                await session.signIn()
             } catch RegistrationError.invalidDraft(let fieldErrors) {
                 // The service validated too and disagreed with the form. Show
                 // what it found rather than a generic failure.
