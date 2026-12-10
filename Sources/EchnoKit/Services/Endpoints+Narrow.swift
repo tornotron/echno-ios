@@ -12,6 +12,33 @@ import EchnoAPI
 //
 // The generated `Client` already has all of these methods, so conformance is
 // declaration-only. Tests implement one or two methods instead of hundreds.
+//
+// ## Mobile or web controller
+//
+// This file is where that choice is made: each protocol names the generated
+// operation it calls, and each operation belongs to one controller. Every
+// choice is pinned to its path by a test reading openapi.json
+// (`UserEndpointTests`), because a regeneration can rename operations and
+// nothing else would notice.
+//
+// Call `/web` unless a module's mobile controller is cleared. 20 mobile
+// controllers (168 endpoints) authorize with `hasAuthority('<resource>:<scope>')`,
+// a claim only a Keycloak RPT carries and a PKCE token does not, so they answer
+// this app with 403; and 73 operations exist only on web. Cleared, as of the
+// gap analysis in `local-docs/backend-mobile-api-gaps.md` — re-check against
+// the backend before porting:
+//
+// - attendance, attendance-regularizations, attendance-settings,
+//   shift-timings, movement-records, project/{projectId}/wbs.
+// - Migrated but with caveats: leave-requests, leave-balances and
+//   leave-policies differ in path shape from their web twins (§4.3), so port
+//   against one and stay there; `/api/v1/user` is not tenant-exempt the way
+//   `/api/v1/user/web` is (§2), which breaks multi-org bootstrap;
+//   purchase-orders and purchase-order-items each miss an endpoint the app
+//   will want.
+//
+// This used to be an `Endpoints` enum that claimed to make the decision, but
+// nothing called it — editing it changed nothing (audit F-15).
 
 /// The operations ``RegistrationService`` calls.
 public protocol RegistrationEndpoint: Sendable {
