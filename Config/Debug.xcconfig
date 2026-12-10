@@ -1,0 +1,8 @@
+// Debug: run from Xcode, against staging.
+//
+// To point at something else — a backend on this Mac, say — copy
+// Local.xcconfig.example to Local.xcconfig and set the values there. It is
+// gitignored, read last, and only by Debug.
+
+#include "Environments/Staging.xcconfig"
+#include? "Local.xcconfig"

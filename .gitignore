@@ -15,3 +15,6 @@ local-docs/
 # Smoke-test credentials. Sourced by hand before running the live suite; never
 # committed. See `Tests/EchnoKitTests/LiveSmokeTests.swift`.
 .env.smoke
+
+# Per-developer overrides of the Debug build settings — see Config/Local.xcconfig.example.
+Config/Local.xcconfig
