@@ -1,0 +1,145 @@
+name: Pull request
+
+# The working agreement — every commit builds, its tests pass, and the committed
+# OpenAPI client is not stale — checked on every PR instead of left to memory
+# (audit F-12). `CI` at the bottom is the one check to require on `development`:
+# it fails if any job above it did.
+#
+# Runs on push to `development` too, so the branch itself shows whether the
+# rebased commits that landed are green.
+
+on:
+  pull_request:
+    branches: [development]
+  push:
+    branches: [development]
+
+permissions:
+  contents: read
+
+# A newer push to the same PR makes the running checks moot.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The exact Xcode the project is developed with (27.0, 27A266a), not the
+  # image's default. A toolchain that differs from the developers' can pass or
+  # fail for reasons that have nothing to do with the change.
+  DEVELOPER_DIR: /Applications/Xcode_27.app/Contents/Developer
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Cache packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build
+          key: spm-${{ runner.os }}-xcode-27.0-${{ hashFiles('Package.resolved') }}
+
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+
+      # The suite runs on macOS: EchnoKit is Foundation-only, so it needs no
+      # simulator. --force-resolved-versions fails rather than resolving past
+      # the committed Package.resolved (audit F-11).
+      - name: Test
+        run: swift test --force-resolved-versions
+
+  build:
+    name: Build (${{ matrix.configuration }})
+    runs-on: xcode-27
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each configuration reads its own ECHNO_* values, and a missing one
+        # stops the app at launch — so each is built, not just Debug.
+        configuration: [Debug, Staging, Release]
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Cache packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build/xcode-packages
+          key: xcode-packages-xcode-27.0-${{ hashFiles('echno-ios.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      # A generic destination resolves without a device, so it cannot fail for
+      # a reason that has nothing to do with the code (see CLAUDE.md, exit 70).
+      # Signing is off: a simulator build needs none, and the runner has no
+      # account to sign with.
+      - name: Build
+        run: >
+          xcodebuild build
+          -project echno-ios.xcodeproj
+          -scheme echno-ios
+          -configuration ${{ matrix.configuration }}
+          -destination 'generic/platform=iOS Simulator'
+          -clonedSourcePackagesDirPath .build/xcode-packages
+          -disableAutomaticPackageResolution
+          CODE_SIGNING_ALLOWED=NO
+
+  openapi:
+    name: Generated client is current
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The stamp names the backend commit the client was generated from. The
+      # check runs against that commit, not the backend's latest: it proves the
+      # committed client is exactly what the pinned generator makes from the
+      # document it claims to come from. Being behind the backend is a decision
+      # (see draft PR #21), not a failure.
+      - name: Read the stamp
+        id: stamp
+        run: |
+          commit="$(awk '$1 == "commit" { print $2 }' Sources/EchnoAPI/openapi.source)"
+          if [[ ! "$commit" =~ ^[0-9a-f]{40}$ ]] || grep -q "uncommitted" Sources/EchnoAPI/openapi.source; then
+            echo "::error file=Sources/EchnoAPI/openapi.source::The stamp must name a full, committed echno-backend SHA. Re-run Scripts/sync-openapi.sh from a clean backend checkout."
+            exit 1
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Check out echno-backend at that commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: tornotron/echno-backend
+          ref: ${{ steps.stamp.outputs.commit }}
+          path: echno-backend
+          sparse-checkout: docs/openapi.json
+          sparse-checkout-cone-mode: false
+
+      - name: Cache packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build
+          key: spm-${{ runner.os }}-xcode-27.0-${{ hashFiles('Package.resolved') }}
+
+      - name: Check
+        run: Scripts/sync-openapi.sh --check echno-backend
+
+  ci:
+    name: CI
+    if: always()
+    needs: [test, build, openapi]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # `if: always()` runs this even when a job above failed, so that a
+      # failure reports here instead of leaving the required check pending.
+      # A skipped or cancelled job counts as not passing.
+      - name: Every job passed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: |
+          echo "Results: ${{ join(needs.*.result, ', ') }}"
+          exit 1
