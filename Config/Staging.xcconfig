@@ -1,0 +1,5 @@
+// Staging: an optimised build against staging. The configuration the scheme
+// archives with, and so the one TestFlight builds come from, until a
+// production deployment exists.
+
+#include "Environments/Staging.xcconfig"

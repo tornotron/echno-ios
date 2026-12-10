@@ -190,9 +190,12 @@ struct SignInView: View {
         }
     }
 
-    /// Gives support something to quote back.
+    /// Gives support something to quote back, and says which environment a
+    /// build talks to unless it is production — so a staging build can never
+    /// be mistaken for the real thing.
     private var version: some View {
-        Text("Echno for iOS \(Bundle.main.displayVersion)")
+        let environment = EchnoConfiguration.environment.label.map { " · \($0)" } ?? ""
+        return Text("Echno for iOS \(Bundle.main.displayVersion)\(environment)")
             .font(.footnote)
             .monospacedDigit()
             .foregroundStyle(Echno.tagline)

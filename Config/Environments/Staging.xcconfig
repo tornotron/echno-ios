@@ -1,0 +1,12 @@
+// The IITM staging deployment: backend.echno.in, and the echno-realm on
+// auth.echno.in. echno-android's staging flavour points at the same pair.
+//
+// `//` starts a comment in an xcconfig, so each URL is written with an empty
+// `$()` between the slashes; it expands to `https://…`.
+
+ECHNO_ENVIRONMENT = Staging
+ECHNO_API_BASE_URL = https:/$()/backend.echno.in
+ECHNO_KEYCLOAK_ISSUER = https:/$()/auth.echno.in/realms/echno-realm
+ECHNO_KEYCLOAK_CLIENT_ID = echno-ios-client
+ECHNO_OAUTH_REDIRECT_URI = com.tornotron.echno-ios:/$()/oauth/callback
+ECHNO_WEB_CONSOLE_URL = https:/$()/ui.echno.in

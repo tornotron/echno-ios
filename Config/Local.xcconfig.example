@@ -1,0 +1,17 @@
+// Copy to Local.xcconfig (gitignored) to point Debug builds somewhere else.
+// Anything set here overrides Environments/Staging.xcconfig.
+//
+// `//` starts a comment in an xcconfig, so write URLs as `http:/$()/…`.
+//
+// A backend on this Mac, as in echno-backend's docker setup. Plain http is
+// accepted only for localhost and 127.0.0.1 (BuildEnvironment refuses it for
+// any other host). App Transport Security also blocks plain http by default:
+// to use these values, NSAppTransportSecurity / NSAllowsLocalNetworking has to
+// be allowed for Debug as well, which this project does not do yet.
+//
+// The Keycloak realm needs echno-ios-client registered with this redirect URI;
+// see local-docs/keycloak-setup.md.
+
+ECHNO_ENVIRONMENT = Local
+ECHNO_API_BASE_URL = http:/$()/localhost:8080
+ECHNO_KEYCLOAK_ISSUER = http:/$()/localhost:8180/realms/echno-realm
