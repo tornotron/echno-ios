@@ -272,6 +272,53 @@ struct AccessTokenTests {
     }
 }
 
+@Suite("Renewing a refused token")
+struct RefusedTokenTests {
+
+    @Test("A refused token is refreshed, though the clock calls it valid")
+    func refusedTokenIsRefreshed() async throws {
+        let endpoint = StubTokenEndpoint()
+        let auth = makeAuthenticator(endpoint: endpoint, store: EphemeralTokenStore(tokens: .stub(accessToken: "cached")))
+
+        #expect(try await auth.accessToken(replacing: "cached") == "refreshed")
+        #expect(await endpoint.refreshCount == 1)
+    }
+
+    @Test("A token already replaced is handed back without another refresh")
+    func replacedTokenIsReused() async throws {
+        // Several requests refused with the same token each ask to replace
+        // it. The first refresh answers them all; the rest find the newer
+        // token. Refreshing for each would rotate the refresh token over and
+        // over for one refusal.
+        let endpoint = StubTokenEndpoint()
+        let auth = makeAuthenticator(endpoint: endpoint, store: EphemeralTokenStore(tokens: .stub(accessToken: "newer")))
+
+        #expect(try await auth.accessToken(replacing: "older") == "newer")
+        #expect(await endpoint.refreshCount == 0)
+    }
+
+    @Test("Concurrent requests refused with one token trigger exactly one refresh")
+    func concurrentRefusalsRefreshOnce() async throws {
+        let endpoint = StubTokenEndpoint()
+        await endpoint.setRefreshDelay(.milliseconds(50))
+        let auth = makeAuthenticator(endpoint: endpoint, store: EphemeralTokenStore(tokens: .stub(accessToken: "cached")))
+
+        let tokens = try await withThrowingTaskGroup(of: String.self) { group in
+            for _ in 0..<10 { group.addTask { try await auth.accessToken(replacing: "cached") } }
+            return try await group.reduce(into: [String]()) { $0.append($1) }
+        }
+
+        #expect(tokens == Array(repeating: "refreshed", count: 10))
+        #expect(await endpoint.refreshCount == 1)
+    }
+
+    @Test("With no session left, renewal says the session has ended")
+    func noSessionToRenew() async {
+        let auth = makeAuthenticator(store: EphemeralTokenStore())
+        await #expect(throws: AuthError.sessionExpired) { _ = try await auth.accessToken(replacing: "cached") }
+    }
+}
+
 /// Everything the authenticator announced while `work` ran.
 ///
 /// The stream ends when the authenticator does, so releasing it after `work`
@@ -620,12 +667,18 @@ struct SignOutTests {
 private actor StubAuthenticator: AuthenticationService {
     var token: Result<String, any Error> = .success("token-abc")
     private(set) var tokenRequests = 0
+    private(set) var renewals: [String] = []
 
     func signIn() async throws -> TokenSet { .stub() }
     func signOut() async throws {}
 
     func validAccessToken() async throws -> String {
         tokenRequests += 1
+        return try token.get()
+    }
+
+    func accessToken(replacing refused: String) async throws -> String {
+        renewals.append(refused)
         return try token.get()
     }
 
@@ -642,6 +695,15 @@ struct SessionCredentialsTests {
 
         #expect(try await credentials.accessToken() == "token-abc")
         #expect(await authenticator.tokenRequests == 1)
+    }
+
+    @Test("A refused token is reported to the authenticator, which owns renewal")
+    func forwardsRefusal() async throws {
+        let authenticator = StubAuthenticator()
+        let credentials = SessionCredentials(authenticator: authenticator)
+
+        _ = try await credentials.accessToken(replacing: "refused")
+        #expect(await authenticator.renewals == ["refused"])
     }
 
     @Test("An expired session propagates rather than yielding an empty token")

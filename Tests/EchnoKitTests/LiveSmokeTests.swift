@@ -227,6 +227,8 @@ private struct SmokeCredentials: APICredentialProvider {
     let organizationID: Int64?
 
     func accessToken() async throws -> String { token }
+    /// No refresh loop here, so nothing to renew to: the same token again.
+    func accessToken(replacing refused: String) async throws -> String { token }
     func currentOrganizationID() async -> Int64? { organizationID }
 }
 

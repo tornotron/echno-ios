@@ -13,6 +13,13 @@ public protocol APICredentialProvider: Sendable {
     /// call site instead of as a confusing 401 further down.
     func accessToken() async throws -> String
 
+    /// A token to retry with, after the server answered 401 to `refused`.
+    ///
+    /// Asked at most once per request. Throws when there is nothing to renew
+    /// to — and ``AuthError/sessionExpired`` when the session is over, which
+    /// the caller passes on rather than retrying.
+    func accessToken(replacing refused: String) async throws -> String
+
     /// The organization the caller is acting in, sent as `X-Organization-Id`.
     ///
     /// `nil` only during bootstrap, before an organization has been chosen.
@@ -26,6 +33,10 @@ public struct AnonymousCredentials: APICredentialProvider {
     public init() {}
 
     public func accessToken() async throws -> String {
+        throw APIError(message: "Not signed in", status: 401)
+    }
+
+    public func accessToken(replacing refused: String) async throws -> String {
         throw APIError(message: "Not signed in", status: 401)
     }
 

@@ -115,6 +115,25 @@ public actor KeycloakAuthenticator: AuthenticationService {
         return try await refresh(using: tokens).accessToken
     }
 
+    /// A replacement for a token the server refused before it expired.
+    ///
+    /// The local expiry is a guess: a device clock that is wrong, or a session
+    /// ended elsewhere, makes a token the server refuses look valid here, and
+    /// ``validAccessToken()`` would keep handing it back (audit F-06).
+    ///
+    /// Comparing with the token held is what keeps this to one refresh. Ten
+    /// requests refused together each ask; the first refreshes, and the rest
+    /// either join that refresh or find the newer token already saved.
+    public func accessToken(replacing refused: String) async throws -> String {
+        guard let tokens = try await store.load() else {
+            throw AuthError.sessionExpired
+        }
+        if tokens.accessToken != refused, !tokens.isExpired() {
+            return tokens.accessToken
+        }
+        return try await refresh(using: tokens).accessToken
+    }
+
     /// A newly issued access token, whatever lifetime the held one has left.
     ///
     /// For the case where the token is still valid and has become *wrong*.
