@@ -258,10 +258,16 @@ public actor KeycloakAuthenticator: AuthenticationService {
         return Data(bytes).base64URLEncodedString()
     }
 
+    /// Whether a refresh failure proves the grant is dead.
+    ///
+    /// Only ``AuthError/sessionExpired``, which the endpoint produces for
+    /// `invalid_grant` alone. A response that is not a token response
+    /// (``AuthError/malformedTokenResponse``) used to count too, but a captive
+    /// portal or a proxy answering with a 200 HTML page says nothing about the
+    /// grant — it signed people out for walking into a hotel lobby (audit
+    /// F-05). Like any other transient failure it now keeps the session for
+    /// the next attempt.
     private static func isTerminal(_ error: any Error) -> Bool {
-        if let authError = error as? AuthError {
-            return authError == .sessionExpired || authError == .malformedTokenResponse
-        }
-        return false
+        (error as? AuthError) == .sessionExpired
     }
 }

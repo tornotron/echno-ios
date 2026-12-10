@@ -258,6 +258,21 @@ struct AccessTokenTests {
         #expect(try await store.load() == nil)
     }
 
+    @Test("A response that is not a token response leaves the stored session intact")
+    func malformedResponseKeepsSession() async throws {
+        // F-05: a captive portal or a proxy answering a refresh with a 200
+        // HTML page is not the identity provider saying the grant is dead —
+        // it is the network being in the way. Clearing on it signed people
+        // out for walking into a hotel lobby. Only invalid_grant ends a
+        // session.
+        let endpoint = StubTokenEndpoint(refreshResult: .failure(AuthError.malformedTokenResponse))
+        let store = EphemeralTokenStore(tokens: .expired())
+        let auth = makeAuthenticator(endpoint: endpoint, store: store)
+
+        await #expect(throws: AuthError.malformedTokenResponse) { _ = try await auth.validAccessToken() }
+        #expect(try await store.load() != nil)
+    }
+
     @Test("With no session at all the caller is told to sign in")
     func noSession() async throws {
         let auth = makeAuthenticator(store: EphemeralTokenStore())
@@ -380,6 +395,15 @@ struct SessionEventTests {
         // Offline is not signed out. Announcing it would throw a user on a
         // site with no signal back to a sign-in page that cannot load either.
         let endpoint = StubTokenEndpoint(refreshResult: .failure(URLError(.notConnectedToInternet)))
+        let events = await announcedEvents(endpoint: endpoint, store: EphemeralTokenStore(tokens: .expired())) {
+            _ = try? await $0.validAccessToken()
+        }
+        #expect(events.isEmpty)
+    }
+
+    @Test("A response that is not a token response announces nothing")
+    func malformedResponseIsSilent() async {
+        let endpoint = StubTokenEndpoint(refreshResult: .failure(AuthError.malformedTokenResponse))
         let events = await announcedEvents(endpoint: endpoint, store: EphemeralTokenStore(tokens: .expired())) {
             _ = try? await $0.validAccessToken()
         }
