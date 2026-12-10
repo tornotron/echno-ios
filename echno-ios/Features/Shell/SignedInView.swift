@@ -10,7 +10,6 @@ import EchnoKit
 struct SignedInView: View {
 
     @Environment(AuthSession.self) private var session
-    @State private var isJoining = false
 
     var body: some View {
         Group {
@@ -31,16 +30,11 @@ struct SignedInView: View {
                     .toolbar { SignOutButton() }
                 }
             case .join, .choose:
-                OrganizationPickerView(isJoining: $isJoining)
+                OrganizationPickerView()
             case .ready:
                 MainShell()
             }
         }
-        // Here rather than on the picker, so the sheet outlives the gate
-        // opening behind it: a successful join swaps the picker for the app,
-        // and the sheet has to stay to say how it went. Nothing to do on
-        // dismissal — the adopted organization is what opened the gate.
-        .sheet(isPresented: $isJoining) { JoinOrganizationSheet() }
         // The session owns the stores; publishing them here lets each screen
         // depend on the data it needs rather than reaching through the session.
         .environment(session.users)

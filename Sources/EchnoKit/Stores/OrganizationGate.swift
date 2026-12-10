@@ -13,7 +13,8 @@ public enum OrganizationGate: Equatable, Sendable {
     case loading
     /// Either could not be loaded, and nothing is chosen to fall back on.
     case failed
-    /// Loaded, and a member of nothing: join with an invite code.
+    /// Loaded, and a member of nothing: waiting for an invitation to be
+    /// accepted, which the backend links on the next profile load.
     case join
     /// Loaded, in several, and none chosen.
     case choose
