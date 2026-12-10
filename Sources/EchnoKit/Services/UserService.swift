@@ -40,9 +40,9 @@ public actor UserService {
     /// 400 for anyone belonging to more than one organization — which is every
     /// bootstrap. See `backend-mobile-api-gaps.md` §2.
     public func currentUser() async throws -> User {
-        let output: Operations.getCurrentUser.Output
+        let output: Operations.UserControllerWeb_getCurrentUser.Output
         do {
-            output = try await client.getCurrentUser(.init())
+            output = try await client.UserControllerWeb_getCurrentUser(.init())
         } catch {
             throw APIError.from(error)
         }
@@ -144,7 +144,7 @@ public actor UserService {
 //
 // Deliberately not implemented. `PATCH /api/v1/user/web/{id}` takes a
 // multipart body, and the document describes it in a way the generator cannot
-// model: `Operations.partialUpdateAUser_1.Input` has no `body` property at all,
+// model: `Operations.UserControllerWeb_partialUpdateAUser.Input` has no `body` property at all,
 // so calling the generated operation would send an empty request and silently
 // change nothing.
 //

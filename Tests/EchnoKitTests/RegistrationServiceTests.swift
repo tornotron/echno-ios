@@ -11,20 +11,20 @@ import EchnoAPI
 /// generator config cannot break this test.
 private final class StubAPI: RegistrationEndpoint, @unchecked Sendable {
     private let lock = NSLock()
-    private var received: Operations.registerUser.Input?
-    private let output: @Sendable () throws -> Operations.registerUser.Output
+    private var received: Operations.AuthController_registerUser.Input?
+    private let output: @Sendable () throws -> Operations.AuthController_registerUser.Output
 
-    init(output: @escaping @Sendable () throws -> Operations.registerUser.Output) {
+    init(output: @escaping @Sendable () throws -> Operations.AuthController_registerUser.Output) {
         self.output = output
     }
 
-    var lastInput: Operations.registerUser.Input? {
+    var lastInput: Operations.AuthController_registerUser.Input? {
         lock.withLock { received }
     }
 
-    func registerUser(
-        _ input: Operations.registerUser.Input
-    ) async throws -> Operations.registerUser.Output {
+    func AuthController_registerUser(
+        _ input: Operations.AuthController_registerUser.Input
+    ) async throws -> Operations.AuthController_registerUser.Output {
         // withLock rather than lock()/unlock(): the latter is unavailable from
         // an async context, because a suspension while holding it would deadlock.
         lock.withLock { received = input }

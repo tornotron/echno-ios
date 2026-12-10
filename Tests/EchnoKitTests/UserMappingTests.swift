@@ -101,15 +101,15 @@ struct UserMappingTests {
 @Suite("User endpoint selection")
 struct UserEndpointTests {
 
-    // The generated operation names do not say which controller family they
-    // belong to, and the _1 suffix follows document order rather than the /web
-    // split. These assertions are read off openapi.json; if a regeneration
-    // reorders the document and swaps the suffixes, this fails instead of the
-    // app silently calling the wrong controller.
+    // The backend now names operations `<Controller>_<method>`, so the web
+    // family reads as `UserControllerWeb_…`. It did not always: the old names
+    // carried a `_1` suffix that followed document order rather than the /web
+    // split. These stay read off openapi.json, so a rename or a reshuffle
+    // fails here instead of the app silently calling the wrong controller.
     @Test("The operations the user service calls are the /web ones", arguments: [
-        ("getCurrentUser", "/api/v1/user/web"),
-        ("partialUpdateAUser_1", "/api/v1/user/web/{id}"),
-        ("readAllOrganizationsForCurrentUser_1", "/api/v1/user/web/{userId}/organizations")
+        ("UserControllerWeb_getCurrentUser", "/api/v1/user/web"),
+        ("UserControllerWeb_partialUpdateAUser", "/api/v1/user/web/{id}"),
+        ("UserControllerWeb_readAllOrganizationsForCurrentUser", "/api/v1/user/web/{userId}/organizations")
     ])
     func operationsTargetWebControllers(operationID: String, path: String) throws {
         let document = try OpenAPIDocumentFixture.load()
@@ -122,8 +122,8 @@ struct UserEndpointTests {
         // mobile twin /api/v1/user is tenant-scoped, so it answers 400 for a
         // user in more than one organization — which is every bootstrap.
         let document = try OpenAPIDocumentFixture.load()
-        #expect(document.path(forOperation: "getCurrentUser") == "/api/v1/user/web")
-        #expect(document.path(forOperation: "readAnUser") == "/api/v1/user")
+        #expect(document.path(forOperation: "UserControllerWeb_getCurrentUser") == "/api/v1/user/web")
+        #expect(document.path(forOperation: "UserController_readAnUser") == "/api/v1/user")
     }
 }
 

@@ -24,9 +24,9 @@ public actor OrganizationService {
     /// - Throws: ``APIError``, with the status preserved so a failure can be
     ///   told apart from an empty membership list.
     public func organizations(forUser userID: Int64) async throws -> [Organization] {
-        let output: Operations.readAllOrganizationsForCurrentUser_1.Output
+        let output: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output
         do {
-            output = try await client.readAllOrganizationsForCurrentUser_1(
+            output = try await client.UserControllerWeb_readAllOrganizationsForCurrentUser(
                 .init(path: .init(userId: userID))
             )
         } catch {

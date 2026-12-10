@@ -4,10 +4,10 @@ import Foundation
 /// itself, not just against generated Swift.
 ///
 /// The generated code cannot answer "which HTTP path does this operation hit?" —
-/// that lives only in the document. Since the generator's `_1` suffixes follow
-/// document order rather than the `/web` split, that question needs asking
-/// directly, or a regeneration could quietly point the app at a different
-/// controller family.
+/// that lives only in the document. The backend renames operations, and a
+/// rename changes nothing on the wire, so that question needs asking directly
+/// or a regeneration could quietly point the app at a different controller
+/// family — or leave a token exemption naming an operation that is gone.
 enum OpenAPIDocumentFixture {
 
     struct Document {

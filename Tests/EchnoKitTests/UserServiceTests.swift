@@ -12,10 +12,10 @@ private final class StubUserEndpoint: UserEndpoint, @unchecked Sendable {
     private let lock = NSLock()
     private var _currentUserCalls = 0
 
-    var currentUserResult: @Sendable () throws -> Operations.getCurrentUser.Output
+    var currentUserResult: @Sendable () throws -> Operations.UserControllerWeb_getCurrentUser.Output
 
     init(
-        currentUser: @escaping @Sendable () throws -> Operations.getCurrentUser.Output
+        currentUser: @escaping @Sendable () throws -> Operations.UserControllerWeb_getCurrentUser.Output
             = { .ok(.init(body: .any(HTTPBody(StubUserEndpoint.encoded(StubUserEndpoint.user()))))) },
     ) {
         self.currentUserResult = currentUser
@@ -39,24 +39,24 @@ private final class StubUserEndpoint: UserEndpoint, @unchecked Sendable {
 
     var currentUserCalls: Int { lock.withLock { _currentUserCalls } }
 
-    func getCurrentUser(
-        _ input: Operations.getCurrentUser.Input
-    ) async throws -> Operations.getCurrentUser.Output {
+    func UserControllerWeb_getCurrentUser(
+        _ input: Operations.UserControllerWeb_getCurrentUser.Input
+    ) async throws -> Operations.UserControllerWeb_getCurrentUser.Output {
         lock.withLock { _currentUserCalls += 1 }
         return try currentUserResult()
     }
 
-    func partialUpdateAUser_1(
-        _ input: Operations.partialUpdateAUser_1.Input
-    ) async throws -> Operations.partialUpdateAUser_1.Output {
+    func UserControllerWeb_partialUpdateAUser(
+        _ input: Operations.UserControllerWeb_partialUpdateAUser.Input
+    ) async throws -> Operations.UserControllerWeb_partialUpdateAUser.Output {
         // Unreachable: the generated Input carries no body, so the operation
         // cannot send an update. Tracked as backend ask #20.
         .undocumented(statusCode: 501, .init())
     }
 
-    func readAllOrganizationsForCurrentUser_1(
-        _ input: Operations.readAllOrganizationsForCurrentUser_1.Input
-    ) async throws -> Operations.readAllOrganizationsForCurrentUser_1.Output {
+    func UserControllerWeb_readAllOrganizationsForCurrentUser(
+        _ input: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input
+    ) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output {
         .undocumented(statusCode: 501, .init())
     }
 }
@@ -92,7 +92,7 @@ struct UserServiceTests {
         // screen then said "Could not load your profile" whether the server was
         // down, the account lacked access, or the record did not exist — and
         // nothing anywhere said which.
-        let cases: [(Operations.getCurrentUser.Output, Int)] = [
+        let cases: [(Operations.UserControllerWeb_getCurrentUser.Output, Int)] = [
             (.unauthorized(.init(body: .any(HTTPBody("")))), 401),
             (.forbidden(.init(body: .any(HTTPBody("")))), 403),
             (.notFound(.init(body: .any(HTTPBody("")))), 404),
