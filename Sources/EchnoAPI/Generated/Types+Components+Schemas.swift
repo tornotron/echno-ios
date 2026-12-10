@@ -498,133 +498,6 @@ extension Components {
                 case updatedAt
             }
         }
-        /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto`.
-        public struct InviteCodeGenerationDto: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/department`.
-            public var department: Swift.String
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/designation`.
-            public var designation: Swift.String
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/email`.
-            public var email: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/employeeId`.
-            public var employeeId: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/employeeName`.
-            public var employeeName: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/managerId`.
-            public var managerId: Swift.Int64?
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/maxUses`.
-            public var maxUses: Swift.Int32?
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/phone`.
-            public var phone: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/salary`.
-            public var salary: Swift.Double?
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/shiftTimingId`.
-            public var shiftTimingId: Swift.Int64?
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/status`.
-            public var status: Swift.String
-            /// - Remark: Generated from `#/components/schemas/InviteCodeGenerationDto/validityDays`.
-            public var validityDays: Swift.Int32?
-            /// Creates a new `InviteCodeGenerationDto`.
-            ///
-            /// - Parameters:
-            ///   - department:
-            ///   - designation:
-            ///   - email:
-            ///   - employeeId:
-            ///   - employeeName:
-            ///   - managerId:
-            ///   - maxUses:
-            ///   - phone:
-            ///   - salary:
-            ///   - shiftTimingId:
-            ///   - status:
-            ///   - validityDays:
-            public init(
-                department: Swift.String,
-                designation: Swift.String,
-                email: Swift.String? = nil,
-                employeeId: Swift.String? = nil,
-                employeeName: Swift.String? = nil,
-                managerId: Swift.Int64? = nil,
-                maxUses: Swift.Int32? = nil,
-                phone: Swift.String? = nil,
-                salary: Swift.Double? = nil,
-                shiftTimingId: Swift.Int64? = nil,
-                status: Swift.String,
-                validityDays: Swift.Int32? = nil
-            ) {
-                self.department = department
-                self.designation = designation
-                self.email = email
-                self.employeeId = employeeId
-                self.employeeName = employeeName
-                self.managerId = managerId
-                self.maxUses = maxUses
-                self.phone = phone
-                self.salary = salary
-                self.shiftTimingId = shiftTimingId
-                self.status = status
-                self.validityDays = validityDays
-            }
-            public enum CodingKeys: String, CodingKey {
-                case department
-                case designation
-                case email
-                case employeeId
-                case employeeName
-                case managerId
-                case maxUses
-                case phone
-                case salary
-                case shiftTimingId
-                case status
-                case validityDays
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/InviteCodePatchDto`.
-        public struct InviteCodePatchDto: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/InviteCodePatchDto/currentUses`.
-            public var currentUses: Swift.Int32?
-            /// - Remark: Generated from `#/components/schemas/InviteCodePatchDto/isActive`.
-            public var isActive: Swift.Bool?
-            /// - Remark: Generated from `#/components/schemas/InviteCodePatchDto/maxUses`.
-            public var maxUses: Swift.Int32?
-            /// Creates a new `InviteCodePatchDto`.
-            ///
-            /// - Parameters:
-            ///   - currentUses:
-            ///   - isActive:
-            ///   - maxUses:
-            public init(
-                currentUses: Swift.Int32? = nil,
-                isActive: Swift.Bool? = nil,
-                maxUses: Swift.Int32? = nil
-            ) {
-                self.currentUses = currentUses
-                self.isActive = isActive
-                self.maxUses = maxUses
-            }
-            public enum CodingKeys: String, CodingKey {
-                case currentUses
-                case isActive
-                case maxUses
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/InviteCodeValidationDto`.
-        public struct InviteCodeValidationDto: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/InviteCodeValidationDto/code`.
-            public var code: Swift.String
-            /// Creates a new `InviteCodeValidationDto`.
-            ///
-            /// - Parameters:
-            ///   - code:
-            public init(code: Swift.String) {
-                self.code = code
-            }
-            public enum CodingKeys: String, CodingKey {
-                case code
-            }
-        }
         /// - Remark: Generated from `#/components/schemas/IssueCommentDto`.
         public struct IssueCommentDto: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/IssueCommentDto/authorId`.
@@ -680,6 +553,10 @@ extension Components {
             public var assignedToName: Swift.String?
             /// - Remark: Generated from `#/components/schemas/IssueDto/attachments`.
             public var attachments: [Components.Schemas.AttachmentDto]?
+            /// - Remark: Generated from `#/components/schemas/IssueDto/categoryId`.
+            public var categoryId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/IssueDto/categoryName`.
+            public var categoryName: Swift.String?
             /// - Remark: Generated from `#/components/schemas/IssueDto/createdAt`.
             public var createdAt: Foundation.Date?
             /// - Remark: Generated from `#/components/schemas/IssueDto/createdById`.
@@ -701,6 +578,10 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/IssueDto/priority`.
             public var priority: Components.Schemas.IssueDto.priorityPayload?
+            /// - Remark: Generated from `#/components/schemas/IssueDto/projectId`.
+            public var projectId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/IssueDto/projectName`.
+            public var projectName: Swift.String?
             /// - Remark: Generated from `#/components/schemas/IssueDto/status`.
             @frozen public enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case open = "open"
@@ -744,6 +625,8 @@ extension Components {
             ///   - assignedToId:
             ///   - assignedToName:
             ///   - attachments:
+            ///   - categoryId:
+            ///   - categoryName:
             ///   - createdAt:
             ///   - createdById:
             ///   - createdByName:
@@ -751,6 +634,8 @@ extension Components {
             ///   - id:
             ///   - issueComments:
             ///   - priority:
+            ///   - projectId:
+            ///   - projectName:
             ///   - status:
             ///   - taskId:
             ///   - taskName:
@@ -761,6 +646,8 @@ extension Components {
                 assignedToId: Swift.Int64? = nil,
                 assignedToName: Swift.String? = nil,
                 attachments: [Components.Schemas.AttachmentDto]? = nil,
+                categoryId: Swift.Int64? = nil,
+                categoryName: Swift.String? = nil,
                 createdAt: Foundation.Date? = nil,
                 createdById: Swift.Int64? = nil,
                 createdByName: Swift.String? = nil,
@@ -768,6 +655,8 @@ extension Components {
                 id: Swift.Int64? = nil,
                 issueComments: [Components.Schemas.IssueCommentDto]? = nil,
                 priority: Components.Schemas.IssueDto.priorityPayload? = nil,
+                projectId: Swift.Int64? = nil,
+                projectName: Swift.String? = nil,
                 status: Components.Schemas.IssueDto.statusPayload? = nil,
                 taskId: Swift.Int64? = nil,
                 taskName: Swift.String? = nil,
@@ -778,6 +667,8 @@ extension Components {
                 self.assignedToId = assignedToId
                 self.assignedToName = assignedToName
                 self.attachments = attachments
+                self.categoryId = categoryId
+                self.categoryName = categoryName
                 self.createdAt = createdAt
                 self.createdById = createdById
                 self.createdByName = createdByName
@@ -785,6 +676,8 @@ extension Components {
                 self.id = id
                 self.issueComments = issueComments
                 self.priority = priority
+                self.projectId = projectId
+                self.projectName = projectName
                 self.status = status
                 self.taskId = taskId
                 self.taskName = taskName
@@ -796,6 +689,8 @@ extension Components {
                 case assignedToId
                 case assignedToName
                 case attachments
+                case categoryId
+                case categoryName
                 case createdAt
                 case createdById
                 case createdByName
@@ -803,6 +698,8 @@ extension Components {
                 case id
                 case issueComments
                 case priority
+                case projectId
+                case projectName
                 case status
                 case taskId
                 case taskName
@@ -906,6 +803,130 @@ extension Components {
                 case projects
             }
         }
+        /// - Remark: Generated from `#/components/schemas/PageUserDto`.
+        public struct PageUserDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PageUserDto/content`.
+            public var content: [Components.Schemas.UserDto]?
+            /// - Remark: Generated from `#/components/schemas/PageUserDto/empty`.
+            public var empty: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageUserDto/first`.
+            public var first: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageUserDto/last`.
+            public var last: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageUserDto/number`.
+            public var number: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageUserDto/numberOfElements`.
+            public var numberOfElements: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageUserDto/pageable`.
+            public var pageable: Components.Schemas.PageableObject?
+            /// - Remark: Generated from `#/components/schemas/PageUserDto/size`.
+            public var size: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageUserDto/sort`.
+            public var sort: Components.Schemas.SortObject?
+            /// - Remark: Generated from `#/components/schemas/PageUserDto/totalElements`.
+            public var totalElements: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PageUserDto/totalPages`.
+            public var totalPages: Swift.Int32?
+            /// Creates a new `PageUserDto`.
+            ///
+            /// - Parameters:
+            ///   - content:
+            ///   - empty:
+            ///   - first:
+            ///   - last:
+            ///   - number:
+            ///   - numberOfElements:
+            ///   - pageable:
+            ///   - size:
+            ///   - sort:
+            ///   - totalElements:
+            ///   - totalPages:
+            public init(
+                content: [Components.Schemas.UserDto]? = nil,
+                empty: Swift.Bool? = nil,
+                first: Swift.Bool? = nil,
+                last: Swift.Bool? = nil,
+                number: Swift.Int32? = nil,
+                numberOfElements: Swift.Int32? = nil,
+                pageable: Components.Schemas.PageableObject? = nil,
+                size: Swift.Int32? = nil,
+                sort: Components.Schemas.SortObject? = nil,
+                totalElements: Swift.Int64? = nil,
+                totalPages: Swift.Int32? = nil
+            ) {
+                self.content = content
+                self.empty = empty
+                self.first = first
+                self.last = last
+                self.number = number
+                self.numberOfElements = numberOfElements
+                self.pageable = pageable
+                self.size = size
+                self.sort = sort
+                self.totalElements = totalElements
+                self.totalPages = totalPages
+            }
+            public enum CodingKeys: String, CodingKey {
+                case content
+                case empty
+                case first
+                case last
+                case number
+                case numberOfElements
+                case pageable
+                case size
+                case sort
+                case totalElements
+                case totalPages
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PageableObject`.
+        public struct PageableObject: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PageableObject/offset`.
+            public var offset: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PageableObject/pageNumber`.
+            public var pageNumber: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageableObject/pageSize`.
+            public var pageSize: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageableObject/paged`.
+            public var paged: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageableObject/sort`.
+            public var sort: Components.Schemas.SortObject?
+            /// - Remark: Generated from `#/components/schemas/PageableObject/unpaged`.
+            public var unpaged: Swift.Bool?
+            /// Creates a new `PageableObject`.
+            ///
+            /// - Parameters:
+            ///   - offset:
+            ///   - pageNumber:
+            ///   - pageSize:
+            ///   - paged:
+            ///   - sort:
+            ///   - unpaged:
+            public init(
+                offset: Swift.Int64? = nil,
+                pageNumber: Swift.Int32? = nil,
+                pageSize: Swift.Int32? = nil,
+                paged: Swift.Bool? = nil,
+                sort: Components.Schemas.SortObject? = nil,
+                unpaged: Swift.Bool? = nil
+            ) {
+                self.offset = offset
+                self.pageNumber = pageNumber
+                self.pageSize = pageSize
+                self.paged = paged
+                self.sort = sort
+                self.unpaged = unpaged
+            }
+            public enum CodingKeys: String, CodingKey {
+                case offset
+                case pageNumber
+                case pageSize
+                case paged
+                case sort
+                case unpaged
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/ProblemDetail`.
         public struct ProblemDetail: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ProblemDetail/detail`.
@@ -979,6 +1000,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ProjectDto/attachments`.
             public var attachments: [Components.Schemas.AttachmentDto]?
+            /// True when a system admin marked the project completed by hand while some of its tasks were not complete. False for a project that completed because every task did, and for any project that is not completed.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectDto/completedManually`.
+            public var completedManually: Swift.Bool?
             /// Creation timestamp.
             ///
             /// - Remark: Generated from `#/components/schemas/ProjectDto/createdAt`.
@@ -1092,6 +1117,7 @@ extension Components {
             ///
             /// - Parameters:
             ///   - attachments: Files attached to the project.
+            ///   - completedManually: True when a system admin marked the project completed by hand while some of its tasks were not complete. False for a project that completed because every task did, and for any project that is not completed.
             ///   - createdAt: Creation timestamp.
             ///   - createdBy: Id of the user who created the project. Null on projects created before this was recorded.
             ///   - customerId: Finance customer the project is billed to. Null when no client is set.
@@ -1115,6 +1141,7 @@ extension Components {
             ///   - updatedBy: Id of the user who last wrote the project.
             public init(
                 attachments: [Components.Schemas.AttachmentDto]? = nil,
+                completedManually: Swift.Bool? = nil,
                 createdAt: Foundation.Date? = nil,
                 createdBy: Swift.Int64? = nil,
                 customerId: Swift.String? = nil,
@@ -1138,6 +1165,7 @@ extension Components {
                 updatedBy: Swift.Int64? = nil
             ) {
                 self.attachments = attachments
+                self.completedManually = completedManually
                 self.createdAt = createdAt
                 self.createdBy = createdBy
                 self.customerId = customerId
@@ -1162,6 +1190,7 @@ extension Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case attachments
+                case completedManually
                 case createdAt
                 case createdBy
                 case customerId
@@ -1183,77 +1212,6 @@ extension Components {
                 case tasks
                 case updatedAt
                 case updatedBy
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/ProjectInviteCodeDto`.
-        public struct ProjectInviteCodeDto: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ProjectInviteCodeDto/active`.
-            public var active: Swift.Bool?
-            /// - Remark: Generated from `#/components/schemas/ProjectInviteCodeDto/code`.
-            public var code: Swift.Int32?
-            /// - Remark: Generated from `#/components/schemas/ProjectInviteCodeDto/currentUses`.
-            public var currentUses: Swift.Int32?
-            /// - Remark: Generated from `#/components/schemas/ProjectInviteCodeDto/employeeDetails`.
-            public struct employeeDetailsPayload: Codable, Hashable, Sendable {
-                /// A container of undocumented properties.
-                public var additionalProperties: [String: OpenAPIRuntime.OpenAPIObjectContainer]
-                /// Creates a new `employeeDetailsPayload`.
-                ///
-                /// - Parameters:
-                ///   - additionalProperties: A container of undocumented properties.
-                public init(additionalProperties: [String: OpenAPIRuntime.OpenAPIObjectContainer] = .init()) {
-                    self.additionalProperties = additionalProperties
-                }
-                public init(from decoder: any Swift.Decoder) throws {
-                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
-                }
-                public func encode(to encoder: any Swift.Encoder) throws {
-                    try encoder.encodeAdditionalProperties(additionalProperties)
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/ProjectInviteCodeDto/employeeDetails`.
-            public var employeeDetails: Components.Schemas.ProjectInviteCodeDto.employeeDetailsPayload?
-            /// - Remark: Generated from `#/components/schemas/ProjectInviteCodeDto/expiryDate`.
-            public var expiryDate: Foundation.Date?
-            /// - Remark: Generated from `#/components/schemas/ProjectInviteCodeDto/id`.
-            public var id: Swift.Int64?
-            /// - Remark: Generated from `#/components/schemas/ProjectInviteCodeDto/maxUses`.
-            public var maxUses: Swift.Int32?
-            /// Creates a new `ProjectInviteCodeDto`.
-            ///
-            /// - Parameters:
-            ///   - active:
-            ///   - code:
-            ///   - currentUses:
-            ///   - employeeDetails:
-            ///   - expiryDate:
-            ///   - id:
-            ///   - maxUses:
-            public init(
-                active: Swift.Bool? = nil,
-                code: Swift.Int32? = nil,
-                currentUses: Swift.Int32? = nil,
-                employeeDetails: Components.Schemas.ProjectInviteCodeDto.employeeDetailsPayload? = nil,
-                expiryDate: Foundation.Date? = nil,
-                id: Swift.Int64? = nil,
-                maxUses: Swift.Int32? = nil
-            ) {
-                self.active = active
-                self.code = code
-                self.currentUses = currentUses
-                self.employeeDetails = employeeDetails
-                self.expiryDate = expiryDate
-                self.id = id
-                self.maxUses = maxUses
-            }
-            public enum CodingKeys: String, CodingKey {
-                case active
-                case code
-                case currentUses
-                case employeeDetails
-                case expiryDate
-                case id
-                case maxUses
             }
         }
         /// A named work shift with its timing windows and work-hour thresholds.
@@ -1363,6 +1321,35 @@ extension Components {
                 case shiftName
                 case startTime
                 case updatedAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SortObject`.
+        public struct SortObject: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SortObject/empty`.
+            public var empty: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/SortObject/sorted`.
+            public var sorted: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/SortObject/unsorted`.
+            public var unsorted: Swift.Bool?
+            /// Creates a new `SortObject`.
+            ///
+            /// - Parameters:
+            ///   - empty:
+            ///   - sorted:
+            ///   - unsorted:
+            public init(
+                empty: Swift.Bool? = nil,
+                sorted: Swift.Bool? = nil,
+                unsorted: Swift.Bool? = nil
+            ) {
+                self.empty = empty
+                self.sorted = sorted
+                self.unsorted = unsorted
+            }
+            public enum CodingKeys: String, CodingKey {
+                case empty
+                case sorted
+                case unsorted
             }
         }
         /// - Remark: Generated from `#/components/schemas/SubscriptionErrorResponse`.
@@ -1489,6 +1476,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TaskDto/status`.
             public var status: Components.Schemas.TaskDto.statusPayload?
+            /// Sub-category within the work category, or null when none was given.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TaskDto/subCategory`.
+            public var subCategory: Swift.String?
             /// Free-text tags applied to the task.
             ///
             /// - Remark: Generated from `#/components/schemas/TaskDto/tags`.
@@ -1517,6 +1508,7 @@ extension Components {
             ///   - projectId: Id of the project the task belongs to.
             ///   - startDate: Planned start of the task.
             ///   - status: Current task status.
+            ///   - subCategory: Sub-category within the work category, or null when none was given.
             ///   - tags: Free-text tags applied to the task.
             ///   - title: Short task title.
             ///   - updatedAt: Timestamp of the last update.
@@ -1534,6 +1526,7 @@ extension Components {
                 projectId: Swift.Int64? = nil,
                 startDate: Foundation.Date? = nil,
                 status: Components.Schemas.TaskDto.statusPayload? = nil,
+                subCategory: Swift.String? = nil,
                 tags: [Swift.String]? = nil,
                 title: Swift.String? = nil,
                 updatedAt: Foundation.Date? = nil
@@ -1551,6 +1544,7 @@ extension Components {
                 self.projectId = projectId
                 self.startDate = startDate
                 self.status = status
+                self.subCategory = subCategory
                 self.tags = tags
                 self.title = title
                 self.updatedAt = updatedAt
@@ -1569,6 +1563,7 @@ extension Components {
                 case projectId
                 case startDate
                 case status
+                case subCategory
                 case tags
                 case title
                 case updatedAt
@@ -1745,7 +1740,7 @@ extension Components {
         /// - Remark: Generated from `#/components/schemas/UserRegistrationDto`.
         public struct UserRegistrationDto: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/UserRegistrationDto/acceptTerms`.
-            public var acceptTerms: Swift.Bool?
+            public var acceptTerms: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/UserRegistrationDto/dateOfBirth`.
             public var dateOfBirth: Foundation.Date
             /// - Remark: Generated from `#/components/schemas/UserRegistrationDto/defaultOrganizationId`.
@@ -1778,7 +1773,7 @@ extension Components {
             ///   - role:
             ///   - userName:
             public init(
-                acceptTerms: Swift.Bool? = nil,
+                acceptTerms: Swift.Bool,
                 dateOfBirth: Foundation.Date,
                 defaultOrganizationId: Swift.Int64? = nil,
                 email: Swift.String,

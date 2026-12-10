@@ -48,9 +48,9 @@ public struct RegistrationService: Sendable {
             throw RegistrationError.invalidDraft(errors)
         }
 
-        let output: Operations.registerUser.Output
+        let output: Operations.AuthController_registerUser.Output
         do {
-            output = try await client.registerUser(.init(body: .json(try Self.dto(from: draft))))
+            output = try await client.AuthController_registerUser(.init(body: .json(try Self.dto(from: draft))))
         } catch {
             throw RegistrationError.failed(APIError.from(error).message)
         }

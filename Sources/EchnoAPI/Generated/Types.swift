@@ -13,235 +13,141 @@ public import struct Foundation.Date
 public protocol APIProtocol: Sendable {
     /// Register a new user
     ///
-    /// Creates a Keycloak identity and a user record from the given registration details. Open to unauthenticated callers.
+    /// Creates a Keycloak identity and a user record from the given registration details. Open to unauthenticated callers. Answers only where the identity provider takes self-registration; elsewhere people arrive by invitation and this is 404.
     ///
     /// - Remark: HTTP `POST /api/v1/auth/register`.
-    /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)`.
-    func registerUser(_ input: Operations.registerUser.Input) async throws -> Operations.registerUser.Output
-    /// Generate an invite code
-    ///
-    /// Generates a new invite code for the organization named in the path, which must be the organization the caller's session is scoped to.
-    ///
-    /// - Remark: HTTP `POST /api/v1/invitation/web/generateCode/organizationId/{organizationId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)`.
-    func createInviteCode(_ input: Operations.createInviteCode.Input) async throws -> Operations.createInviteCode.Output
-    /// List invite codes for an organization
-    ///
-    /// Returns every invite code generated for the organization named in the path, which must be the organization the caller's session is scoped to.
-    ///
-    /// - Remark: HTTP `GET /api/v1/invitation/web/organizationId/{organizationId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)`.
-    func readAllInviteCodes(_ input: Operations.readAllInviteCodes.Input) async throws -> Operations.readAllInviteCodes.Output
-    /// Validate and use an invite code
-    ///
-    /// Validates the supplied invite code and joins the user to the organization it grants access to. Attempts are limited: one is charged before the code is looked up and given back when the code is accepted, so a successful redemption costs nothing and repeated wrong codes are answered with 429 and a Retry-After header.
-    ///
-    /// - Remark: HTTP `POST /api/v1/invitation/web/validate/userId/{userId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)`.
-    func validateInviteCode(_ input: Operations.validateInviteCode.Input) async throws -> Operations.validateInviteCode.Output
-    /// Update an invite code
-    ///
-    /// Applies a partial update to an invite code, adjusting its usage limit, current usage count or active state.
-    ///
-    /// - Remark: HTTP `PATCH /api/v1/invitation/web/{inviteCodeId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)`.
-    func patchInviteCode(_ input: Operations.patchInviteCode.Input) async throws -> Operations.patchInviteCode.Output
+    /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)`.
+    func AuthController_registerUser(_ input: Operations.AuthController_registerUser.Input) async throws -> Operations.AuthController_registerUser.Output
     /// Get the current user
     ///
-    /// Resolves the caller's user record from the subject claim of their access token.
+    /// Resolves the caller's user record from the subject claim of their access token. Needs no X-Organization-Id, and ignores one if sent: it answers before the caller has picked an organization, whether they belong to none, one or several.
     ///
     /// - Remark: HTTP `GET /api/v1/user`.
-    /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)`.
-    func readAnUser(_ input: Operations.readAnUser.Input) async throws -> Operations.readAnUser.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)`.
+    func UserController_readAnUser(_ input: Operations.UserController_readAnUser.Input) async throws -> Operations.UserController_readAnUser.Output
     /// List users
     ///
     /// Returns a single page of user accounts. The pageNo and pageSize parameters control paging; only the page content is returned, without paging metadata.
     ///
     /// - Remark: HTTP `GET /api/v1/user/all`.
-    /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)`.
-    func readAllUsers_1(_ input: Operations.readAllUsers_1.Input) async throws -> Operations.readAllUsers_1.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)`.
+    func UserController_readAllUsers(_ input: Operations.UserController_readAllUsers.Input) async throws -> Operations.UserController_readAllUsers.Output
     /// Batch update users
     ///
     /// Applies partial updates to several users in one call. Each entry names a user id and the map of fields to change on that user.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/batch`.
-    /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)`.
-    func batchUpdateUsers_1(_ input: Operations.batchUpdateUsers_1.Input) async throws -> Operations.batchUpdateUsers_1.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)`.
+    func UserController_batchUpdateUsers(_ input: Operations.UserController_batchUpdateUsers.Input) async throws -> Operations.UserController_batchUpdateUsers.Output
     /// Get the current user
     ///
-    /// Resolves the caller's user record from their Keycloak identity.
+    /// Resolves the caller's user record from their identity provider account. This is the first call an app makes after sign-in, and it is where an accepted invitation becomes an employee: the account is linked only when the provider says this account accepted it and its verified address is exactly the invited one.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)`.
-    func getCurrentUser(_ input: Operations.getCurrentUser.Input) async throws -> Operations.getCurrentUser.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)`.
+    func UserControllerWeb_getCurrentUser(_ input: Operations.UserControllerWeb_getCurrentUser.Input) async throws -> Operations.UserControllerWeb_getCurrentUser.Output
     /// List users
     ///
     /// Returns a single page of user accounts. The pageNo and pageSize parameters control paging; only the page content is returned, without paging metadata.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/all`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)`.
-    func readAllUsers(_ input: Operations.readAllUsers.Input) async throws -> Operations.readAllUsers.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)`.
+    func UserControllerWeb_readAllUsers(_ input: Operations.UserControllerWeb_readAllUsers.Input) async throws -> Operations.UserControllerWeb_readAllUsers.Output
     /// Batch update users
     ///
     /// Applies partial updates to several users in one call. Each entry names a user id and the map of fields to change on that user.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/web/batch`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)`.
-    func batchUpdateUsers(_ input: Operations.batchUpdateUsers.Input) async throws -> Operations.batchUpdateUsers.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)`.
+    func UserControllerWeb_batchUpdateUsers(_ input: Operations.UserControllerWeb_batchUpdateUsers.Input) async throws -> Operations.UserControllerWeb_batchUpdateUsers.Output
     /// List the current user's employee records
     ///
     /// Returns every employee record linked to the caller's user account, across the organizations they belong to.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/employees`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)`.
-    func getEmployeesForCurrentUser(_ input: Operations.getEmployeesForCurrentUser.Input) async throws -> Operations.getEmployeesForCurrentUser.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)`.
+    func UserControllerWeb_getEmployeesForCurrentUser(_ input: Operations.UserControllerWeb_getEmployeesForCurrentUser.Input) async throws -> Operations.UserControllerWeb_getEmployeesForCurrentUser.Output
     /// Partially update a user
     ///
     /// Applies field updates from a multipart request. The data part carries the changed fields as JSON, and the optional profilePicture and cv parts replace those files. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/web/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)`.
-    func partialUpdateAUser_1(_ input: Operations.partialUpdateAUser_1.Input) async throws -> Operations.partialUpdateAUser_1.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)`.
+    func UserControllerWeb_partialUpdateAUser(_ input: Operations.UserControllerWeb_partialUpdateAUser.Input) async throws -> Operations.UserControllerWeb_partialUpdateAUser.Output
     /// Delete a user
     ///
     /// Deletes the user account with the given id.
     ///
     /// - Remark: HTTP `DELETE /api/v1/user/web/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)`.
-    func deleteAnUser_1(_ input: Operations.deleteAnUser_1.Input) async throws -> Operations.deleteAnUser_1.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)`.
+    func UserControllerWeb_deleteAnUser(_ input: Operations.UserControllerWeb_deleteAnUser.Input) async throws -> Operations.UserControllerWeb_deleteAnUser.Output
     /// List a user's organizations
     ///
     /// Returns every organization the given user belongs to. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/{userId}/organizations`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)`.
-    func readAllOrganizationsForCurrentUser_1(_ input: Operations.readAllOrganizationsForCurrentUser_1.Input) async throws -> Operations.readAllOrganizationsForCurrentUser_1.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)`.
+    func UserControllerWeb_readAllOrganizationsForCurrentUser(_ input: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output
     /// Partially update a user
     ///
     /// Applies the given field updates to the user with the given id. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)`.
-    func partialUpdateAUser(_ input: Operations.partialUpdateAUser.Input) async throws -> Operations.partialUpdateAUser.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)`.
+    func UserController_partialUpdateAUser(_ input: Operations.UserController_partialUpdateAUser.Input) async throws -> Operations.UserController_partialUpdateAUser.Output
     /// Delete a user
     ///
     /// Deletes the user account with the given id.
     ///
     /// - Remark: HTTP `DELETE /api/v1/user/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)`.
-    func deleteAnUser(_ input: Operations.deleteAnUser.Input) async throws -> Operations.deleteAnUser.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)`.
+    func UserController_deleteAnUser(_ input: Operations.UserController_deleteAnUser.Input) async throws -> Operations.UserController_deleteAnUser.Output
     /// List a user's organizations
     ///
     /// Returns every organization the given user belongs to. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `GET /api/v1/user/{userId}/organizations`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)`.
-    func readAllOrganizationsForCurrentUser(_ input: Operations.readAllOrganizationsForCurrentUser.Input) async throws -> Operations.readAllOrganizationsForCurrentUser.Output
+    /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)`.
+    func UserController_readAllOrganizationsForCurrentUser(_ input: Operations.UserController_readAllOrganizationsForCurrentUser.Input) async throws -> Operations.UserController_readAllOrganizationsForCurrentUser.Output
 }
 
 /// Convenience overloads for operation inputs.
 extension APIProtocol {
     /// Register a new user
     ///
-    /// Creates a Keycloak identity and a user record from the given registration details. Open to unauthenticated callers.
+    /// Creates a Keycloak identity and a user record from the given registration details. Open to unauthenticated callers. Answers only where the identity provider takes self-registration; elsewhere people arrive by invitation and this is 404.
     ///
     /// - Remark: HTTP `POST /api/v1/auth/register`.
-    /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)`.
-    public func registerUser(
-        headers: Operations.registerUser.Input.Headers = .init(),
-        body: Operations.registerUser.Input.Body
-    ) async throws -> Operations.registerUser.Output {
-        try await registerUser(Operations.registerUser.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Generate an invite code
-    ///
-    /// Generates a new invite code for the organization named in the path, which must be the organization the caller's session is scoped to.
-    ///
-    /// - Remark: HTTP `POST /api/v1/invitation/web/generateCode/organizationId/{organizationId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)`.
-    public func createInviteCode(
-        path: Operations.createInviteCode.Input.Path,
-        headers: Operations.createInviteCode.Input.Headers = .init(),
-        body: Operations.createInviteCode.Input.Body
-    ) async throws -> Operations.createInviteCode.Output {
-        try await createInviteCode(Operations.createInviteCode.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// List invite codes for an organization
-    ///
-    /// Returns every invite code generated for the organization named in the path, which must be the organization the caller's session is scoped to.
-    ///
-    /// - Remark: HTTP `GET /api/v1/invitation/web/organizationId/{organizationId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)`.
-    public func readAllInviteCodes(
-        path: Operations.readAllInviteCodes.Input.Path,
-        headers: Operations.readAllInviteCodes.Input.Headers = .init()
-    ) async throws -> Operations.readAllInviteCodes.Output {
-        try await readAllInviteCodes(Operations.readAllInviteCodes.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Validate and use an invite code
-    ///
-    /// Validates the supplied invite code and joins the user to the organization it grants access to. Attempts are limited: one is charged before the code is looked up and given back when the code is accepted, so a successful redemption costs nothing and repeated wrong codes are answered with 429 and a Retry-After header.
-    ///
-    /// - Remark: HTTP `POST /api/v1/invitation/web/validate/userId/{userId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)`.
-    public func validateInviteCode(
-        path: Operations.validateInviteCode.Input.Path,
-        headers: Operations.validateInviteCode.Input.Headers = .init(),
-        body: Operations.validateInviteCode.Input.Body
-    ) async throws -> Operations.validateInviteCode.Output {
-        try await validateInviteCode(Operations.validateInviteCode.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Update an invite code
-    ///
-    /// Applies a partial update to an invite code, adjusting its usage limit, current usage count or active state.
-    ///
-    /// - Remark: HTTP `PATCH /api/v1/invitation/web/{inviteCodeId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)`.
-    public func patchInviteCode(
-        path: Operations.patchInviteCode.Input.Path,
-        headers: Operations.patchInviteCode.Input.Headers = .init(),
-        body: Operations.patchInviteCode.Input.Body
-    ) async throws -> Operations.patchInviteCode.Output {
-        try await patchInviteCode(Operations.patchInviteCode.Input(
-            path: path,
+    /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)`.
+    public func AuthController_registerUser(
+        headers: Operations.AuthController_registerUser.Input.Headers = .init(),
+        body: Operations.AuthController_registerUser.Input.Body
+    ) async throws -> Operations.AuthController_registerUser.Output {
+        try await AuthController_registerUser(Operations.AuthController_registerUser.Input(
             headers: headers,
             body: body
         ))
     }
     /// Get the current user
     ///
-    /// Resolves the caller's user record from the subject claim of their access token.
+    /// Resolves the caller's user record from the subject claim of their access token. Needs no X-Organization-Id, and ignores one if sent: it answers before the caller has picked an organization, whether they belong to none, one or several.
     ///
     /// - Remark: HTTP `GET /api/v1/user`.
-    /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)`.
-    public func readAnUser(headers: Operations.readAnUser.Input.Headers = .init()) async throws -> Operations.readAnUser.Output {
-        try await readAnUser(Operations.readAnUser.Input(headers: headers))
+    /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)`.
+    public func UserController_readAnUser(headers: Operations.UserController_readAnUser.Input.Headers = .init()) async throws -> Operations.UserController_readAnUser.Output {
+        try await UserController_readAnUser(Operations.UserController_readAnUser.Input(headers: headers))
     }
     /// List users
     ///
     /// Returns a single page of user accounts. The pageNo and pageSize parameters control paging; only the page content is returned, without paging metadata.
     ///
     /// - Remark: HTTP `GET /api/v1/user/all`.
-    /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)`.
-    public func readAllUsers_1(
-        query: Operations.readAllUsers_1.Input.Query = .init(),
-        headers: Operations.readAllUsers_1.Input.Headers = .init()
-    ) async throws -> Operations.readAllUsers_1.Output {
-        try await readAllUsers_1(Operations.readAllUsers_1.Input(
+    /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)`.
+    public func UserController_readAllUsers(
+        query: Operations.UserController_readAllUsers.Input.Query = .init(),
+        headers: Operations.UserController_readAllUsers.Input.Headers = .init()
+    ) async throws -> Operations.UserController_readAllUsers.Output {
+        try await UserController_readAllUsers(Operations.UserController_readAllUsers.Input(
             query: query,
             headers: headers
         ))
@@ -251,36 +157,36 @@ extension APIProtocol {
     /// Applies partial updates to several users in one call. Each entry names a user id and the map of fields to change on that user.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/batch`.
-    /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)`.
-    public func batchUpdateUsers_1(
-        headers: Operations.batchUpdateUsers_1.Input.Headers = .init(),
-        body: Operations.batchUpdateUsers_1.Input.Body
-    ) async throws -> Operations.batchUpdateUsers_1.Output {
-        try await batchUpdateUsers_1(Operations.batchUpdateUsers_1.Input(
+    /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)`.
+    public func UserController_batchUpdateUsers(
+        headers: Operations.UserController_batchUpdateUsers.Input.Headers = .init(),
+        body: Operations.UserController_batchUpdateUsers.Input.Body
+    ) async throws -> Operations.UserController_batchUpdateUsers.Output {
+        try await UserController_batchUpdateUsers(Operations.UserController_batchUpdateUsers.Input(
             headers: headers,
             body: body
         ))
     }
     /// Get the current user
     ///
-    /// Resolves the caller's user record from their Keycloak identity.
+    /// Resolves the caller's user record from their identity provider account. This is the first call an app makes after sign-in, and it is where an accepted invitation becomes an employee: the account is linked only when the provider says this account accepted it and its verified address is exactly the invited one.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)`.
-    public func getCurrentUser(headers: Operations.getCurrentUser.Input.Headers = .init()) async throws -> Operations.getCurrentUser.Output {
-        try await getCurrentUser(Operations.getCurrentUser.Input(headers: headers))
+    /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)`.
+    public func UserControllerWeb_getCurrentUser(headers: Operations.UserControllerWeb_getCurrentUser.Input.Headers = .init()) async throws -> Operations.UserControllerWeb_getCurrentUser.Output {
+        try await UserControllerWeb_getCurrentUser(Operations.UserControllerWeb_getCurrentUser.Input(headers: headers))
     }
     /// List users
     ///
     /// Returns a single page of user accounts. The pageNo and pageSize parameters control paging; only the page content is returned, without paging metadata.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/all`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)`.
-    public func readAllUsers(
-        query: Operations.readAllUsers.Input.Query = .init(),
-        headers: Operations.readAllUsers.Input.Headers = .init()
-    ) async throws -> Operations.readAllUsers.Output {
-        try await readAllUsers(Operations.readAllUsers.Input(
+    /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)`.
+    public func UserControllerWeb_readAllUsers(
+        query: Operations.UserControllerWeb_readAllUsers.Input.Query = .init(),
+        headers: Operations.UserControllerWeb_readAllUsers.Input.Headers = .init()
+    ) async throws -> Operations.UserControllerWeb_readAllUsers.Output {
+        try await UserControllerWeb_readAllUsers(Operations.UserControllerWeb_readAllUsers.Input(
             query: query,
             headers: headers
         ))
@@ -290,12 +196,12 @@ extension APIProtocol {
     /// Applies partial updates to several users in one call. Each entry names a user id and the map of fields to change on that user.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/web/batch`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)`.
-    public func batchUpdateUsers(
-        headers: Operations.batchUpdateUsers.Input.Headers = .init(),
-        body: Operations.batchUpdateUsers.Input.Body
-    ) async throws -> Operations.batchUpdateUsers.Output {
-        try await batchUpdateUsers(Operations.batchUpdateUsers.Input(
+    /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)`.
+    public func UserControllerWeb_batchUpdateUsers(
+        headers: Operations.UserControllerWeb_batchUpdateUsers.Input.Headers = .init(),
+        body: Operations.UserControllerWeb_batchUpdateUsers.Input.Body
+    ) async throws -> Operations.UserControllerWeb_batchUpdateUsers.Output {
+        try await UserControllerWeb_batchUpdateUsers(Operations.UserControllerWeb_batchUpdateUsers.Input(
             headers: headers,
             body: body
         ))
@@ -305,21 +211,21 @@ extension APIProtocol {
     /// Returns every employee record linked to the caller's user account, across the organizations they belong to.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/employees`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)`.
-    public func getEmployeesForCurrentUser(headers: Operations.getEmployeesForCurrentUser.Input.Headers = .init()) async throws -> Operations.getEmployeesForCurrentUser.Output {
-        try await getEmployeesForCurrentUser(Operations.getEmployeesForCurrentUser.Input(headers: headers))
+    /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)`.
+    public func UserControllerWeb_getEmployeesForCurrentUser(headers: Operations.UserControllerWeb_getEmployeesForCurrentUser.Input.Headers = .init()) async throws -> Operations.UserControllerWeb_getEmployeesForCurrentUser.Output {
+        try await UserControllerWeb_getEmployeesForCurrentUser(Operations.UserControllerWeb_getEmployeesForCurrentUser.Input(headers: headers))
     }
     /// Partially update a user
     ///
     /// Applies field updates from a multipart request. The data part carries the changed fields as JSON, and the optional profilePicture and cv parts replace those files. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/web/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)`.
-    public func partialUpdateAUser_1(
-        path: Operations.partialUpdateAUser_1.Input.Path,
-        headers: Operations.partialUpdateAUser_1.Input.Headers = .init()
-    ) async throws -> Operations.partialUpdateAUser_1.Output {
-        try await partialUpdateAUser_1(Operations.partialUpdateAUser_1.Input(
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)`.
+    public func UserControllerWeb_partialUpdateAUser(
+        path: Operations.UserControllerWeb_partialUpdateAUser.Input.Path,
+        headers: Operations.UserControllerWeb_partialUpdateAUser.Input.Headers = .init()
+    ) async throws -> Operations.UserControllerWeb_partialUpdateAUser.Output {
+        try await UserControllerWeb_partialUpdateAUser(Operations.UserControllerWeb_partialUpdateAUser.Input(
             path: path,
             headers: headers
         ))
@@ -329,12 +235,12 @@ extension APIProtocol {
     /// Deletes the user account with the given id.
     ///
     /// - Remark: HTTP `DELETE /api/v1/user/web/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)`.
-    public func deleteAnUser_1(
-        path: Operations.deleteAnUser_1.Input.Path,
-        headers: Operations.deleteAnUser_1.Input.Headers = .init()
-    ) async throws -> Operations.deleteAnUser_1.Output {
-        try await deleteAnUser_1(Operations.deleteAnUser_1.Input(
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)`.
+    public func UserControllerWeb_deleteAnUser(
+        path: Operations.UserControllerWeb_deleteAnUser.Input.Path,
+        headers: Operations.UserControllerWeb_deleteAnUser.Input.Headers = .init()
+    ) async throws -> Operations.UserControllerWeb_deleteAnUser.Output {
+        try await UserControllerWeb_deleteAnUser(Operations.UserControllerWeb_deleteAnUser.Input(
             path: path,
             headers: headers
         ))
@@ -344,12 +250,12 @@ extension APIProtocol {
     /// Returns every organization the given user belongs to. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/{userId}/organizations`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)`.
-    public func readAllOrganizationsForCurrentUser_1(
-        path: Operations.readAllOrganizationsForCurrentUser_1.Input.Path,
-        headers: Operations.readAllOrganizationsForCurrentUser_1.Input.Headers = .init()
-    ) async throws -> Operations.readAllOrganizationsForCurrentUser_1.Output {
-        try await readAllOrganizationsForCurrentUser_1(Operations.readAllOrganizationsForCurrentUser_1.Input(
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)`.
+    public func UserControllerWeb_readAllOrganizationsForCurrentUser(
+        path: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input.Path,
+        headers: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input.Headers = .init()
+    ) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output {
+        try await UserControllerWeb_readAllOrganizationsForCurrentUser(Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input(
             path: path,
             headers: headers
         ))
@@ -359,13 +265,13 @@ extension APIProtocol {
     /// Applies the given field updates to the user with the given id. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)`.
-    public func partialUpdateAUser(
-        path: Operations.partialUpdateAUser.Input.Path,
-        headers: Operations.partialUpdateAUser.Input.Headers = .init(),
-        body: Operations.partialUpdateAUser.Input.Body
-    ) async throws -> Operations.partialUpdateAUser.Output {
-        try await partialUpdateAUser(Operations.partialUpdateAUser.Input(
+    /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)`.
+    public func UserController_partialUpdateAUser(
+        path: Operations.UserController_partialUpdateAUser.Input.Path,
+        headers: Operations.UserController_partialUpdateAUser.Input.Headers = .init(),
+        body: Operations.UserController_partialUpdateAUser.Input.Body
+    ) async throws -> Operations.UserController_partialUpdateAUser.Output {
+        try await UserController_partialUpdateAUser(Operations.UserController_partialUpdateAUser.Input(
             path: path,
             headers: headers,
             body: body
@@ -376,12 +282,12 @@ extension APIProtocol {
     /// Deletes the user account with the given id.
     ///
     /// - Remark: HTTP `DELETE /api/v1/user/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)`.
-    public func deleteAnUser(
-        path: Operations.deleteAnUser.Input.Path,
-        headers: Operations.deleteAnUser.Input.Headers = .init()
-    ) async throws -> Operations.deleteAnUser.Output {
-        try await deleteAnUser(Operations.deleteAnUser.Input(
+    /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)`.
+    public func UserController_deleteAnUser(
+        path: Operations.UserController_deleteAnUser.Input.Path,
+        headers: Operations.UserController_deleteAnUser.Input.Headers = .init()
+    ) async throws -> Operations.UserController_deleteAnUser.Output {
+        try await UserController_deleteAnUser(Operations.UserController_deleteAnUser.Input(
             path: path,
             headers: headers
         ))
@@ -391,12 +297,12 @@ extension APIProtocol {
     /// Returns every organization the given user belongs to. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `GET /api/v1/user/{userId}/organizations`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)`.
-    public func readAllOrganizationsForCurrentUser(
-        path: Operations.readAllOrganizationsForCurrentUser.Input.Path,
-        headers: Operations.readAllOrganizationsForCurrentUser.Input.Headers = .init()
-    ) async throws -> Operations.readAllOrganizationsForCurrentUser.Output {
-        try await readAllOrganizationsForCurrentUser(Operations.readAllOrganizationsForCurrentUser.Input(
+    /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)`.
+    public func UserController_readAllOrganizationsForCurrentUser(
+        path: Operations.UserController_readAllOrganizationsForCurrentUser.Input.Path,
+        headers: Operations.UserController_readAllOrganizationsForCurrentUser.Input.Headers = .init()
+    ) async throws -> Operations.UserController_readAllOrganizationsForCurrentUser.Output {
+        try await UserController_readAllOrganizationsForCurrentUser(Operations.UserController_readAllOrganizationsForCurrentUser.Input(
             path: path,
             headers: headers
         ))

@@ -42,9 +42,9 @@ import EchnoAPI
 
 /// The operations ``RegistrationService`` calls.
 public protocol RegistrationEndpoint: Sendable {
-    func registerUser(
-        _ input: Operations.registerUser.Input
-    ) async throws -> Operations.registerUser.Output
+    func AuthController_registerUser(
+        _ input: Operations.AuthController_registerUser.Input
+    ) async throws -> Operations.AuthController_registerUser.Output
 }
 
 /// The operations ``UserService`` calls.
@@ -54,23 +54,22 @@ public protocol RegistrationEndpoint: Sendable {
 /// the mobile twin `GET /api/v1/user` answers 400 for anyone who belongs to
 /// more than one organization — see `backend-mobile-api-gaps.md` §2.
 ///
-/// Note the generated names do not tell you which controller family an
-/// operation belongs to: `readAllUsers` is web while `readAllUsers_1` is
-/// mobile, yet `deleteAnUser` is mobile and `deleteAnUser_1` is web. The `_1`
-/// suffix follows document order, not the `/web` split. `UserEndpointTests`
-/// pins each one to its path so a regeneration cannot quietly swap them.
+/// The generated names now say which controller an operation belongs to —
+/// `UserControllerWeb_` here, `UserController_` for the mobile twins. They
+/// once did not, and the backend may rename them again, so
+/// `UserEndpointTests` still pins each one to its path.
 public protocol UserEndpoint: Sendable {
-    func getCurrentUser(
-        _ input: Operations.getCurrentUser.Input
-    ) async throws -> Operations.getCurrentUser.Output
+    func UserControllerWeb_getCurrentUser(
+        _ input: Operations.UserControllerWeb_getCurrentUser.Input
+    ) async throws -> Operations.UserControllerWeb_getCurrentUser.Output
 
-    func partialUpdateAUser_1(
-        _ input: Operations.partialUpdateAUser_1.Input
-    ) async throws -> Operations.partialUpdateAUser_1.Output
+    func UserControllerWeb_partialUpdateAUser(
+        _ input: Operations.UserControllerWeb_partialUpdateAUser.Input
+    ) async throws -> Operations.UserControllerWeb_partialUpdateAUser.Output
 
-    func readAllOrganizationsForCurrentUser_1(
-        _ input: Operations.readAllOrganizationsForCurrentUser_1.Input
-    ) async throws -> Operations.readAllOrganizationsForCurrentUser_1.Output
+    func UserControllerWeb_readAllOrganizationsForCurrentUser(
+        _ input: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input
+    ) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output
 }
 
 /// What ``OrganizationService`` calls.
@@ -86,9 +85,9 @@ public protocol UserEndpoint: Sendable {
 /// organization service depends on the one operation it calls, and a later
 /// addition to the user module cannot break its test doubles.
 public protocol OrganizationEndpoint: Sendable {
-    func readAllOrganizationsForCurrentUser_1(
-        _ input: Operations.readAllOrganizationsForCurrentUser_1.Input
-    ) async throws -> Operations.readAllOrganizationsForCurrentUser_1.Output
+    func UserControllerWeb_readAllOrganizationsForCurrentUser(
+        _ input: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input
+    ) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output
 }
 
 extension Client: RegistrationEndpoint, UserEndpoint, OrganizationEndpoint {}

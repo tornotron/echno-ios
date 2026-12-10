@@ -95,7 +95,7 @@ struct AuthenticationMiddlewareTests {
         // Credentials that would throw if consulted, proving the exemption is
         // checked before the token is requested rather than after.
         let request = try #require(
-            await send(operationID: "registerUser", credentials: FailingCredentials())
+            await send(operationID: "AuthController_registerUser", credentials: FailingCredentials())
         )
         #expect(request.headerFields[.authorization] == nil)
         #expect(request.headerFields[.xOrganizationID] == nil)
@@ -103,7 +103,7 @@ struct AuthenticationMiddlewareTests {
 
     @Test(
         "Every exempt operation is one the contract still has, at the path that is open to all",
-        arguments: [("registerUser", "/api/v1/auth/register")]
+        arguments: [("AuthController_registerUser", "/api/v1/auth/register")]
     )
     func exemptionsMatchTheContract(operationID: String, path: String) throws {
         // The exemption is keyed by operationId, and the backend renames them:
@@ -128,7 +128,7 @@ struct AuthenticationMiddlewareTests {
     @Test("No tenant header when no organization is selected yet")
     func omitsTenantDuringBootstrap() async throws {
         let credentials = StubCredentials(organizationID: nil)
-        let request = try #require(await send(operationID: "getCurrentUser", credentials: credentials))
+        let request = try #require(await send(operationID: "UserControllerWeb_getCurrentUser", credentials: credentials))
         #expect(request.headerFields[.authorization] == "Bearer test-token")
         #expect(request.headerFields[.xOrganizationID] == nil)
     }
@@ -195,7 +195,7 @@ struct UnauthorizedRetryTests {
     private func send(
         answering statuses: [Int],
         credentials: any APICredentialProvider = RenewingCredentials(),
-        operationID: String = "getCurrentUser",
+        operationID: String = "UserControllerWeb_getCurrentUser",
         body: HTTPBody? = nil
     ) async throws -> Outcome {
         let transport = ScriptedTransport(statuses)
@@ -278,7 +278,7 @@ struct UnauthorizedRetryTests {
         let outcome = try await send(
             answering: [401, 200],
             credentials: FailingCredentials(),
-            operationID: "registerUser"
+            operationID: "AuthController_registerUser"
         )
         #expect(outcome.status == 401)
         #expect(await outcome.transport.tokens == [nil])
@@ -320,7 +320,7 @@ struct GeneratedClientTests {
             transport: transport
         )
 
-        _ = try? await client.registerUser(
+        _ = try? await client.AuthController_registerUser(
             .init(
                 body: .json(
                     // Parameter order is the generator's: alphabetical, with the

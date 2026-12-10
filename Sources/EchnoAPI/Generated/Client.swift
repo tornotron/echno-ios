@@ -40,14 +40,14 @@ public struct Client: APIProtocol {
     }
     /// Register a new user
     ///
-    /// Creates a Keycloak identity and a user record from the given registration details. Open to unauthenticated callers.
+    /// Creates a Keycloak identity and a user record from the given registration details. Open to unauthenticated callers. Answers only where the identity provider takes self-registration; elsewhere people arrive by invitation and this is 404.
     ///
     /// - Remark: HTTP `POST /api/v1/auth/register`.
-    /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)`.
-    public func registerUser(_ input: Operations.registerUser.Input) async throws -> Operations.registerUser.Output {
+    /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)`.
+    public func AuthController_registerUser(_ input: Operations.AuthController_registerUser.Input) async throws -> Operations.AuthController_registerUser.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.registerUser.id,
+            forOperation: Operations.AuthController_registerUser.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/auth/register",
@@ -77,7 +77,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 201:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.registerUser.Output.Created.Body
+                    let body: Operations.AuthController_registerUser.Output.Created.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -99,7 +99,7 @@ public struct Client: APIProtocol {
                     return .created(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.registerUser.Output.BadRequest.Body
+                    let body: Operations.AuthController_registerUser.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -121,7 +121,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.registerUser.Output.Code402.Body
+                    let body: Operations.AuthController_registerUser.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -143,7 +143,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.registerUser.Output.Forbidden.Body
+                    let body: Operations.AuthController_registerUser.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -165,7 +165,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.registerUser.Output.NotFound.Body
+                    let body: Operations.AuthController_registerUser.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -187,7 +187,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.registerUser.Output.Conflict.Body
+                    let body: Operations.AuthController_registerUser.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -209,7 +209,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.registerUser.Output.UnprocessableContent.Body
+                    let body: Operations.AuthController_registerUser.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -231,7 +231,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.registerUser.Output.InternalServerError.Body
+                    let body: Operations.AuthController_registerUser.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -253,1016 +253,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.registerUser.Output.BadGateway.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .badGateway(.init(body: body))
-                default:
-                    return .undocumented(
-                        statusCode: response.status.code,
-                        .init(
-                            headerFields: response.headerFields,
-                            body: responseBody
-                        )
-                    )
-                }
-            }
-        )
-    }
-    /// Generate an invite code
-    ///
-    /// Generates a new invite code for the organization named in the path, which must be the organization the caller's session is scoped to.
-    ///
-    /// - Remark: HTTP `POST /api/v1/invitation/web/generateCode/organizationId/{organizationId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)`.
-    public func createInviteCode(_ input: Operations.createInviteCode.Input) async throws -> Operations.createInviteCode.Output {
-        try await client.send(
-            input: input,
-            forOperation: Operations.createInviteCode.id,
-            serializer: { input in
-                let path = try converter.renderedPath(
-                    template: "/api/v1/invitation/web/generateCode/organizationId/{}",
-                    parameters: [
-                        input.path.organizationId
-                    ]
-                )
-                var request: HTTPTypes.HTTPRequest = .init(
-                    soar_path: path,
-                    method: .post
-                )
-                suppressMutabilityWarning(&request)
-                converter.setAcceptHeader(
-                    in: &request.headerFields,
-                    contentTypes: input.headers.accept
-                )
-                let body: OpenAPIRuntime.HTTPBody?
-                switch input.body {
-                case let .json(value):
-                    body = try converter.setRequiredRequestBodyAsJSON(
-                        value,
-                        headerFields: &request.headerFields,
-                        contentType: "application/json; charset=utf-8"
-                    )
-                }
-                return (request, body)
-            },
-            deserializer: { response, responseBody in
-                switch response.status.code {
-                case 201:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.createInviteCode.Output.Created.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .created(.init(body: body))
-                case 400:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.createInviteCode.Output.BadRequest.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .badRequest(.init(body: body))
-                case 402:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.createInviteCode.Output.Code402.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .code402(.init(body: body))
-                case 403:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.createInviteCode.Output.Forbidden.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .forbidden(.init(body: body))
-                case 404:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.createInviteCode.Output.NotFound.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .notFound(.init(body: body))
-                case 409:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.createInviteCode.Output.Conflict.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .conflict(.init(body: body))
-                case 422:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.createInviteCode.Output.UnprocessableContent.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .unprocessableContent(.init(body: body))
-                case 500:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.createInviteCode.Output.InternalServerError.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .internalServerError(.init(body: body))
-                case 502:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.createInviteCode.Output.BadGateway.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .badGateway(.init(body: body))
-                default:
-                    return .undocumented(
-                        statusCode: response.status.code,
-                        .init(
-                            headerFields: response.headerFields,
-                            body: responseBody
-                        )
-                    )
-                }
-            }
-        )
-    }
-    /// List invite codes for an organization
-    ///
-    /// Returns every invite code generated for the organization named in the path, which must be the organization the caller's session is scoped to.
-    ///
-    /// - Remark: HTTP `GET /api/v1/invitation/web/organizationId/{organizationId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)`.
-    public func readAllInviteCodes(_ input: Operations.readAllInviteCodes.Input) async throws -> Operations.readAllInviteCodes.Output {
-        try await client.send(
-            input: input,
-            forOperation: Operations.readAllInviteCodes.id,
-            serializer: { input in
-                let path = try converter.renderedPath(
-                    template: "/api/v1/invitation/web/organizationId/{}",
-                    parameters: [
-                        input.path.organizationId
-                    ]
-                )
-                var request: HTTPTypes.HTTPRequest = .init(
-                    soar_path: path,
-                    method: .get
-                )
-                suppressMutabilityWarning(&request)
-                converter.setAcceptHeader(
-                    in: &request.headerFields,
-                    contentTypes: input.headers.accept
-                )
-                return (request, nil)
-            },
-            deserializer: { response, responseBody in
-                switch response.status.code {
-                case 200:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllInviteCodes.Output.Ok.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .ok(.init(body: body))
-                case 400:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllInviteCodes.Output.BadRequest.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .badRequest(.init(body: body))
-                case 402:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllInviteCodes.Output.Code402.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .code402(.init(body: body))
-                case 403:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllInviteCodes.Output.Forbidden.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .forbidden(.init(body: body))
-                case 404:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllInviteCodes.Output.NotFound.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .notFound(.init(body: body))
-                case 409:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllInviteCodes.Output.Conflict.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .conflict(.init(body: body))
-                case 422:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllInviteCodes.Output.UnprocessableContent.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .unprocessableContent(.init(body: body))
-                case 500:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllInviteCodes.Output.InternalServerError.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .internalServerError(.init(body: body))
-                case 502:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllInviteCodes.Output.BadGateway.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .badGateway(.init(body: body))
-                default:
-                    return .undocumented(
-                        statusCode: response.status.code,
-                        .init(
-                            headerFields: response.headerFields,
-                            body: responseBody
-                        )
-                    )
-                }
-            }
-        )
-    }
-    /// Validate and use an invite code
-    ///
-    /// Validates the supplied invite code and joins the user to the organization it grants access to. Attempts are limited: one is charged before the code is looked up and given back when the code is accepted, so a successful redemption costs nothing and repeated wrong codes are answered with 429 and a Retry-After header.
-    ///
-    /// - Remark: HTTP `POST /api/v1/invitation/web/validate/userId/{userId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)`.
-    public func validateInviteCode(_ input: Operations.validateInviteCode.Input) async throws -> Operations.validateInviteCode.Output {
-        try await client.send(
-            input: input,
-            forOperation: Operations.validateInviteCode.id,
-            serializer: { input in
-                let path = try converter.renderedPath(
-                    template: "/api/v1/invitation/web/validate/userId/{}",
-                    parameters: [
-                        input.path.userId
-                    ]
-                )
-                var request: HTTPTypes.HTTPRequest = .init(
-                    soar_path: path,
-                    method: .post
-                )
-                suppressMutabilityWarning(&request)
-                converter.setAcceptHeader(
-                    in: &request.headerFields,
-                    contentTypes: input.headers.accept
-                )
-                let body: OpenAPIRuntime.HTTPBody?
-                switch input.body {
-                case let .json(value):
-                    body = try converter.setRequiredRequestBodyAsJSON(
-                        value,
-                        headerFields: &request.headerFields,
-                        contentType: "application/json; charset=utf-8"
-                    )
-                }
-                return (request, body)
-            },
-            deserializer: { response, responseBody in
-                switch response.status.code {
-                case 200:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.validateInviteCode.Output.Ok.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .ok(.init(body: body))
-                case 400:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.validateInviteCode.Output.BadRequest.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .badRequest(.init(body: body))
-                case 402:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.validateInviteCode.Output.Code402.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .code402(.init(body: body))
-                case 403:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.validateInviteCode.Output.Forbidden.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .forbidden(.init(body: body))
-                case 404:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.validateInviteCode.Output.NotFound.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .notFound(.init(body: body))
-                case 409:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.validateInviteCode.Output.Conflict.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .conflict(.init(body: body))
-                case 422:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.validateInviteCode.Output.UnprocessableContent.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .unprocessableContent(.init(body: body))
-                case 429:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.validateInviteCode.Output.TooManyRequests.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .tooManyRequests(.init(body: body))
-                case 500:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.validateInviteCode.Output.InternalServerError.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .internalServerError(.init(body: body))
-                case 502:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.validateInviteCode.Output.BadGateway.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .badGateway(.init(body: body))
-                default:
-                    return .undocumented(
-                        statusCode: response.status.code,
-                        .init(
-                            headerFields: response.headerFields,
-                            body: responseBody
-                        )
-                    )
-                }
-            }
-        )
-    }
-    /// Update an invite code
-    ///
-    /// Applies a partial update to an invite code, adjusting its usage limit, current usage count or active state.
-    ///
-    /// - Remark: HTTP `PATCH /api/v1/invitation/web/{inviteCodeId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)`.
-    public func patchInviteCode(_ input: Operations.patchInviteCode.Input) async throws -> Operations.patchInviteCode.Output {
-        try await client.send(
-            input: input,
-            forOperation: Operations.patchInviteCode.id,
-            serializer: { input in
-                let path = try converter.renderedPath(
-                    template: "/api/v1/invitation/web/{}",
-                    parameters: [
-                        input.path.inviteCodeId
-                    ]
-                )
-                var request: HTTPTypes.HTTPRequest = .init(
-                    soar_path: path,
-                    method: .patch
-                )
-                suppressMutabilityWarning(&request)
-                converter.setAcceptHeader(
-                    in: &request.headerFields,
-                    contentTypes: input.headers.accept
-                )
-                let body: OpenAPIRuntime.HTTPBody?
-                switch input.body {
-                case let .json(value):
-                    body = try converter.setRequiredRequestBodyAsJSON(
-                        value,
-                        headerFields: &request.headerFields,
-                        contentType: "application/json; charset=utf-8"
-                    )
-                }
-                return (request, body)
-            },
-            deserializer: { response, responseBody in
-                switch response.status.code {
-                case 200:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.patchInviteCode.Output.Ok.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .ok(.init(body: body))
-                case 400:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.patchInviteCode.Output.BadRequest.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .badRequest(.init(body: body))
-                case 402:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.patchInviteCode.Output.Code402.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .code402(.init(body: body))
-                case 403:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.patchInviteCode.Output.Forbidden.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .forbidden(.init(body: body))
-                case 404:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.patchInviteCode.Output.NotFound.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .notFound(.init(body: body))
-                case 409:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.patchInviteCode.Output.Conflict.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .conflict(.init(body: body))
-                case 422:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.patchInviteCode.Output.UnprocessableContent.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .unprocessableContent(.init(body: body))
-                case 500:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.patchInviteCode.Output.InternalServerError.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "*/*"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "*/*":
-                        body = try converter.getResponseBodyAsBinary(
-                            OpenAPIRuntime.HTTPBody.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .any(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .internalServerError(.init(body: body))
-                case 502:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.patchInviteCode.Output.BadGateway.Body
+                    let body: Operations.AuthController_registerUser.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1296,14 +287,14 @@ public struct Client: APIProtocol {
     }
     /// Get the current user
     ///
-    /// Resolves the caller's user record from the subject claim of their access token.
+    /// Resolves the caller's user record from the subject claim of their access token. Needs no X-Organization-Id, and ignores one if sent: it answers before the caller has picked an organization, whether they belong to none, one or several.
     ///
     /// - Remark: HTTP `GET /api/v1/user`.
-    /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)`.
-    public func readAnUser(_ input: Operations.readAnUser.Input) async throws -> Operations.readAnUser.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)`.
+    public func UserController_readAnUser(_ input: Operations.UserController_readAnUser.Input) async throws -> Operations.UserController_readAnUser.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.readAnUser.id,
+            forOperation: Operations.UserController_readAnUser.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user",
@@ -1324,7 +315,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAnUser.Output.Ok.Body
+                    let body: Operations.UserController_readAnUser.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1346,7 +337,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAnUser.Output.BadRequest.Body
+                    let body: Operations.UserController_readAnUser.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1368,7 +359,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 401:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAnUser.Output.Unauthorized.Body
+                    let body: Operations.UserController_readAnUser.Output.Unauthorized.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1390,7 +381,7 @@ public struct Client: APIProtocol {
                     return .unauthorized(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAnUser.Output.Code402.Body
+                    let body: Operations.UserController_readAnUser.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1412,7 +403,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAnUser.Output.Forbidden.Body
+                    let body: Operations.UserController_readAnUser.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1434,7 +425,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAnUser.Output.NotFound.Body
+                    let body: Operations.UserController_readAnUser.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1456,7 +447,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAnUser.Output.Conflict.Body
+                    let body: Operations.UserController_readAnUser.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1478,7 +469,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAnUser.Output.UnprocessableContent.Body
+                    let body: Operations.UserController_readAnUser.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1500,7 +491,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAnUser.Output.InternalServerError.Body
+                    let body: Operations.UserController_readAnUser.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1522,7 +513,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAnUser.Output.BadGateway.Body
+                    let body: Operations.UserController_readAnUser.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1559,11 +550,11 @@ public struct Client: APIProtocol {
     /// Returns a single page of user accounts. The pageNo and pageSize parameters control paging; only the page content is returned, without paging metadata.
     ///
     /// - Remark: HTTP `GET /api/v1/user/all`.
-    /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)`.
-    public func readAllUsers_1(_ input: Operations.readAllUsers_1.Input) async throws -> Operations.readAllUsers_1.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)`.
+    public func UserController_readAllUsers(_ input: Operations.UserController_readAllUsers.Input) async throws -> Operations.UserController_readAllUsers.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.readAllUsers_1.id,
+            forOperation: Operations.UserController_readAllUsers.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/all",
@@ -1598,7 +589,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers_1.Output.Ok.Body
+                    let body: Operations.UserController_readAllUsers.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1620,7 +611,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers_1.Output.BadRequest.Body
+                    let body: Operations.UserController_readAllUsers.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1642,7 +633,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers_1.Output.Code402.Body
+                    let body: Operations.UserController_readAllUsers.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1664,7 +655,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers_1.Output.Forbidden.Body
+                    let body: Operations.UserController_readAllUsers.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1686,7 +677,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers_1.Output.NotFound.Body
+                    let body: Operations.UserController_readAllUsers.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1708,7 +699,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers_1.Output.Conflict.Body
+                    let body: Operations.UserController_readAllUsers.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1730,7 +721,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers_1.Output.UnprocessableContent.Body
+                    let body: Operations.UserController_readAllUsers.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1752,7 +743,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers_1.Output.InternalServerError.Body
+                    let body: Operations.UserController_readAllUsers.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1774,7 +765,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers_1.Output.BadGateway.Body
+                    let body: Operations.UserController_readAllUsers.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1811,11 +802,11 @@ public struct Client: APIProtocol {
     /// Applies partial updates to several users in one call. Each entry names a user id and the map of fields to change on that user.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/batch`.
-    /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)`.
-    public func batchUpdateUsers_1(_ input: Operations.batchUpdateUsers_1.Input) async throws -> Operations.batchUpdateUsers_1.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)`.
+    public func UserController_batchUpdateUsers(_ input: Operations.UserController_batchUpdateUsers.Input) async throws -> Operations.UserController_batchUpdateUsers.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.batchUpdateUsers_1.id,
+            forOperation: Operations.UserController_batchUpdateUsers.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/batch",
@@ -1845,7 +836,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers_1.Output.Ok.Body
+                    let body: Operations.UserController_batchUpdateUsers.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1867,7 +858,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers_1.Output.BadRequest.Body
+                    let body: Operations.UserController_batchUpdateUsers.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1889,7 +880,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers_1.Output.Code402.Body
+                    let body: Operations.UserController_batchUpdateUsers.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1911,7 +902,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers_1.Output.Forbidden.Body
+                    let body: Operations.UserController_batchUpdateUsers.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1933,7 +924,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers_1.Output.NotFound.Body
+                    let body: Operations.UserController_batchUpdateUsers.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1955,7 +946,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers_1.Output.Conflict.Body
+                    let body: Operations.UserController_batchUpdateUsers.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1977,7 +968,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers_1.Output.UnprocessableContent.Body
+                    let body: Operations.UserController_batchUpdateUsers.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -1999,7 +990,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers_1.Output.InternalServerError.Body
+                    let body: Operations.UserController_batchUpdateUsers.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2021,7 +1012,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers_1.Output.BadGateway.Body
+                    let body: Operations.UserController_batchUpdateUsers.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2055,14 +1046,14 @@ public struct Client: APIProtocol {
     }
     /// Get the current user
     ///
-    /// Resolves the caller's user record from their Keycloak identity.
+    /// Resolves the caller's user record from their identity provider account. This is the first call an app makes after sign-in, and it is where an accepted invitation becomes an employee: the account is linked only when the provider says this account accepted it and its verified address is exactly the invited one.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)`.
-    public func getCurrentUser(_ input: Operations.getCurrentUser.Input) async throws -> Operations.getCurrentUser.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)`.
+    public func UserControllerWeb_getCurrentUser(_ input: Operations.UserControllerWeb_getCurrentUser.Input) async throws -> Operations.UserControllerWeb_getCurrentUser.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.getCurrentUser.id,
+            forOperation: Operations.UserControllerWeb_getCurrentUser.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/web",
@@ -2083,7 +1074,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getCurrentUser.Output.Ok.Body
+                    let body: Operations.UserControllerWeb_getCurrentUser.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2105,7 +1096,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getCurrentUser.Output.BadRequest.Body
+                    let body: Operations.UserControllerWeb_getCurrentUser.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2127,7 +1118,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 401:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getCurrentUser.Output.Unauthorized.Body
+                    let body: Operations.UserControllerWeb_getCurrentUser.Output.Unauthorized.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2149,7 +1140,7 @@ public struct Client: APIProtocol {
                     return .unauthorized(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getCurrentUser.Output.Code402.Body
+                    let body: Operations.UserControllerWeb_getCurrentUser.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2171,7 +1162,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getCurrentUser.Output.Forbidden.Body
+                    let body: Operations.UserControllerWeb_getCurrentUser.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2193,7 +1184,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getCurrentUser.Output.NotFound.Body
+                    let body: Operations.UserControllerWeb_getCurrentUser.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2215,7 +1206,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getCurrentUser.Output.Conflict.Body
+                    let body: Operations.UserControllerWeb_getCurrentUser.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2237,7 +1228,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getCurrentUser.Output.UnprocessableContent.Body
+                    let body: Operations.UserControllerWeb_getCurrentUser.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2259,7 +1250,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getCurrentUser.Output.InternalServerError.Body
+                    let body: Operations.UserControllerWeb_getCurrentUser.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2281,7 +1272,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getCurrentUser.Output.BadGateway.Body
+                    let body: Operations.UserControllerWeb_getCurrentUser.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2318,11 +1309,11 @@ public struct Client: APIProtocol {
     /// Returns a single page of user accounts. The pageNo and pageSize parameters control paging; only the page content is returned, without paging metadata.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/all`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)`.
-    public func readAllUsers(_ input: Operations.readAllUsers.Input) async throws -> Operations.readAllUsers.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)`.
+    public func UserControllerWeb_readAllUsers(_ input: Operations.UserControllerWeb_readAllUsers.Input) async throws -> Operations.UserControllerWeb_readAllUsers.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.readAllUsers.id,
+            forOperation: Operations.UserControllerWeb_readAllUsers.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/web/all",
@@ -2357,7 +1348,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers.Output.Ok.Body
+                    let body: Operations.UserControllerWeb_readAllUsers.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2379,7 +1370,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers.Output.BadRequest.Body
+                    let body: Operations.UserControllerWeb_readAllUsers.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2401,7 +1392,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers.Output.Code402.Body
+                    let body: Operations.UserControllerWeb_readAllUsers.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2423,7 +1414,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers.Output.Forbidden.Body
+                    let body: Operations.UserControllerWeb_readAllUsers.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2445,7 +1436,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers.Output.NotFound.Body
+                    let body: Operations.UserControllerWeb_readAllUsers.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2467,7 +1458,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers.Output.Conflict.Body
+                    let body: Operations.UserControllerWeb_readAllUsers.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2489,7 +1480,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers.Output.UnprocessableContent.Body
+                    let body: Operations.UserControllerWeb_readAllUsers.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2511,7 +1502,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers.Output.InternalServerError.Body
+                    let body: Operations.UserControllerWeb_readAllUsers.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2533,7 +1524,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllUsers.Output.BadGateway.Body
+                    let body: Operations.UserControllerWeb_readAllUsers.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2570,11 +1561,11 @@ public struct Client: APIProtocol {
     /// Applies partial updates to several users in one call. Each entry names a user id and the map of fields to change on that user.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/web/batch`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)`.
-    public func batchUpdateUsers(_ input: Operations.batchUpdateUsers.Input) async throws -> Operations.batchUpdateUsers.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)`.
+    public func UserControllerWeb_batchUpdateUsers(_ input: Operations.UserControllerWeb_batchUpdateUsers.Input) async throws -> Operations.UserControllerWeb_batchUpdateUsers.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.batchUpdateUsers.id,
+            forOperation: Operations.UserControllerWeb_batchUpdateUsers.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/web/batch",
@@ -2604,7 +1595,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers.Output.Ok.Body
+                    let body: Operations.UserControllerWeb_batchUpdateUsers.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2626,7 +1617,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers.Output.BadRequest.Body
+                    let body: Operations.UserControllerWeb_batchUpdateUsers.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2648,7 +1639,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers.Output.Code402.Body
+                    let body: Operations.UserControllerWeb_batchUpdateUsers.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2670,7 +1661,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers.Output.Forbidden.Body
+                    let body: Operations.UserControllerWeb_batchUpdateUsers.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2692,7 +1683,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers.Output.NotFound.Body
+                    let body: Operations.UserControllerWeb_batchUpdateUsers.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2714,7 +1705,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers.Output.Conflict.Body
+                    let body: Operations.UserControllerWeb_batchUpdateUsers.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2736,7 +1727,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers.Output.UnprocessableContent.Body
+                    let body: Operations.UserControllerWeb_batchUpdateUsers.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2758,7 +1749,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers.Output.InternalServerError.Body
+                    let body: Operations.UserControllerWeb_batchUpdateUsers.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2780,7 +1771,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.batchUpdateUsers.Output.BadGateway.Body
+                    let body: Operations.UserControllerWeb_batchUpdateUsers.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2817,11 +1808,11 @@ public struct Client: APIProtocol {
     /// Returns every employee record linked to the caller's user account, across the organizations they belong to.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/employees`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)`.
-    public func getEmployeesForCurrentUser(_ input: Operations.getEmployeesForCurrentUser.Input) async throws -> Operations.getEmployeesForCurrentUser.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)`.
+    public func UserControllerWeb_getEmployeesForCurrentUser(_ input: Operations.UserControllerWeb_getEmployeesForCurrentUser.Input) async throws -> Operations.UserControllerWeb_getEmployeesForCurrentUser.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.getEmployeesForCurrentUser.id,
+            forOperation: Operations.UserControllerWeb_getEmployeesForCurrentUser.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/web/employees",
@@ -2842,7 +1833,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getEmployeesForCurrentUser.Output.Ok.Body
+                    let body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2864,7 +1855,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getEmployeesForCurrentUser.Output.BadRequest.Body
+                    let body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2886,7 +1877,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 401:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getEmployeesForCurrentUser.Output.Unauthorized.Body
+                    let body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Unauthorized.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2908,7 +1899,7 @@ public struct Client: APIProtocol {
                     return .unauthorized(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getEmployeesForCurrentUser.Output.Code402.Body
+                    let body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2930,7 +1921,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getEmployeesForCurrentUser.Output.Forbidden.Body
+                    let body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2952,7 +1943,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getEmployeesForCurrentUser.Output.NotFound.Body
+                    let body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2974,7 +1965,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getEmployeesForCurrentUser.Output.Conflict.Body
+                    let body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -2996,7 +1987,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getEmployeesForCurrentUser.Output.UnprocessableContent.Body
+                    let body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3018,7 +2009,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getEmployeesForCurrentUser.Output.InternalServerError.Body
+                    let body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3040,7 +2031,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.getEmployeesForCurrentUser.Output.BadGateway.Body
+                    let body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3077,11 +2068,11 @@ public struct Client: APIProtocol {
     /// Applies field updates from a multipart request. The data part carries the changed fields as JSON, and the optional profilePicture and cv parts replace those files. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/web/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)`.
-    public func partialUpdateAUser_1(_ input: Operations.partialUpdateAUser_1.Input) async throws -> Operations.partialUpdateAUser_1.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)`.
+    public func UserControllerWeb_partialUpdateAUser(_ input: Operations.UserControllerWeb_partialUpdateAUser.Input) async throws -> Operations.UserControllerWeb_partialUpdateAUser.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.partialUpdateAUser_1.id,
+            forOperation: Operations.UserControllerWeb_partialUpdateAUser.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/web/{}",
@@ -3104,7 +2095,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser_1.Output.Ok.Body
+                    let body: Operations.UserControllerWeb_partialUpdateAUser.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3126,7 +2117,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser_1.Output.BadRequest.Body
+                    let body: Operations.UserControllerWeb_partialUpdateAUser.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3148,7 +2139,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser_1.Output.Code402.Body
+                    let body: Operations.UserControllerWeb_partialUpdateAUser.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3170,7 +2161,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser_1.Output.Forbidden.Body
+                    let body: Operations.UserControllerWeb_partialUpdateAUser.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3192,7 +2183,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser_1.Output.NotFound.Body
+                    let body: Operations.UserControllerWeb_partialUpdateAUser.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3214,7 +2205,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser_1.Output.Conflict.Body
+                    let body: Operations.UserControllerWeb_partialUpdateAUser.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3236,7 +2227,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser_1.Output.UnprocessableContent.Body
+                    let body: Operations.UserControllerWeb_partialUpdateAUser.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3258,7 +2249,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser_1.Output.InternalServerError.Body
+                    let body: Operations.UserControllerWeb_partialUpdateAUser.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3280,7 +2271,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser_1.Output.BadGateway.Body
+                    let body: Operations.UserControllerWeb_partialUpdateAUser.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3317,11 +2308,11 @@ public struct Client: APIProtocol {
     /// Deletes the user account with the given id.
     ///
     /// - Remark: HTTP `DELETE /api/v1/user/web/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)`.
-    public func deleteAnUser_1(_ input: Operations.deleteAnUser_1.Input) async throws -> Operations.deleteAnUser_1.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)`.
+    public func UserControllerWeb_deleteAnUser(_ input: Operations.UserControllerWeb_deleteAnUser.Input) async throws -> Operations.UserControllerWeb_deleteAnUser.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.deleteAnUser_1.id,
+            forOperation: Operations.UserControllerWeb_deleteAnUser.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/web/{}",
@@ -3344,7 +2335,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser_1.Output.Ok.Body
+                    let body: Operations.UserControllerWeb_deleteAnUser.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3366,7 +2357,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser_1.Output.BadRequest.Body
+                    let body: Operations.UserControllerWeb_deleteAnUser.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3388,7 +2379,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser_1.Output.Code402.Body
+                    let body: Operations.UserControllerWeb_deleteAnUser.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3410,7 +2401,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser_1.Output.Forbidden.Body
+                    let body: Operations.UserControllerWeb_deleteAnUser.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3432,7 +2423,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser_1.Output.NotFound.Body
+                    let body: Operations.UserControllerWeb_deleteAnUser.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3454,7 +2445,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser_1.Output.Conflict.Body
+                    let body: Operations.UserControllerWeb_deleteAnUser.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3476,7 +2467,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser_1.Output.UnprocessableContent.Body
+                    let body: Operations.UserControllerWeb_deleteAnUser.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3498,7 +2489,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser_1.Output.InternalServerError.Body
+                    let body: Operations.UserControllerWeb_deleteAnUser.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3520,7 +2511,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser_1.Output.BadGateway.Body
+                    let body: Operations.UserControllerWeb_deleteAnUser.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3557,11 +2548,11 @@ public struct Client: APIProtocol {
     /// Returns every organization the given user belongs to. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/{userId}/organizations`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)`.
-    public func readAllOrganizationsForCurrentUser_1(_ input: Operations.readAllOrganizationsForCurrentUser_1.Input) async throws -> Operations.readAllOrganizationsForCurrentUser_1.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)`.
+    public func UserControllerWeb_readAllOrganizationsForCurrentUser(_ input: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.readAllOrganizationsForCurrentUser_1.id,
+            forOperation: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/web/{}/organizations",
@@ -3584,7 +2575,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser_1.Output.Ok.Body
+                    let body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3606,7 +2597,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser_1.Output.BadRequest.Body
+                    let body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3628,7 +2619,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser_1.Output.Code402.Body
+                    let body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3650,7 +2641,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser_1.Output.Forbidden.Body
+                    let body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3672,7 +2663,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser_1.Output.NotFound.Body
+                    let body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3694,7 +2685,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser_1.Output.Conflict.Body
+                    let body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3716,7 +2707,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser_1.Output.UnprocessableContent.Body
+                    let body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3738,7 +2729,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser_1.Output.InternalServerError.Body
+                    let body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3760,7 +2751,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser_1.Output.BadGateway.Body
+                    let body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3797,11 +2788,11 @@ public struct Client: APIProtocol {
     /// Applies the given field updates to the user with the given id. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)`.
-    public func partialUpdateAUser(_ input: Operations.partialUpdateAUser.Input) async throws -> Operations.partialUpdateAUser.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)`.
+    public func UserController_partialUpdateAUser(_ input: Operations.UserController_partialUpdateAUser.Input) async throws -> Operations.UserController_partialUpdateAUser.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.partialUpdateAUser.id,
+            forOperation: Operations.UserController_partialUpdateAUser.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/{}",
@@ -3833,7 +2824,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser.Output.Ok.Body
+                    let body: Operations.UserController_partialUpdateAUser.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3855,7 +2846,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser.Output.BadRequest.Body
+                    let body: Operations.UserController_partialUpdateAUser.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3877,7 +2868,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser.Output.Code402.Body
+                    let body: Operations.UserController_partialUpdateAUser.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3899,7 +2890,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser.Output.Forbidden.Body
+                    let body: Operations.UserController_partialUpdateAUser.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3921,7 +2912,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser.Output.NotFound.Body
+                    let body: Operations.UserController_partialUpdateAUser.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3943,7 +2934,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser.Output.Conflict.Body
+                    let body: Operations.UserController_partialUpdateAUser.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3965,7 +2956,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser.Output.UnprocessableContent.Body
+                    let body: Operations.UserController_partialUpdateAUser.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -3987,7 +2978,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser.Output.InternalServerError.Body
+                    let body: Operations.UserController_partialUpdateAUser.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4009,7 +3000,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.partialUpdateAUser.Output.BadGateway.Body
+                    let body: Operations.UserController_partialUpdateAUser.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4046,11 +3037,11 @@ public struct Client: APIProtocol {
     /// Deletes the user account with the given id.
     ///
     /// - Remark: HTTP `DELETE /api/v1/user/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)`.
-    public func deleteAnUser(_ input: Operations.deleteAnUser.Input) async throws -> Operations.deleteAnUser.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)`.
+    public func UserController_deleteAnUser(_ input: Operations.UserController_deleteAnUser.Input) async throws -> Operations.UserController_deleteAnUser.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.deleteAnUser.id,
+            forOperation: Operations.UserController_deleteAnUser.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/{}",
@@ -4073,7 +3064,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser.Output.Ok.Body
+                    let body: Operations.UserController_deleteAnUser.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4095,7 +3086,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser.Output.BadRequest.Body
+                    let body: Operations.UserController_deleteAnUser.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4117,7 +3108,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser.Output.Code402.Body
+                    let body: Operations.UserController_deleteAnUser.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4139,7 +3130,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser.Output.Forbidden.Body
+                    let body: Operations.UserController_deleteAnUser.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4161,7 +3152,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser.Output.NotFound.Body
+                    let body: Operations.UserController_deleteAnUser.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4183,7 +3174,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser.Output.Conflict.Body
+                    let body: Operations.UserController_deleteAnUser.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4205,7 +3196,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser.Output.UnprocessableContent.Body
+                    let body: Operations.UserController_deleteAnUser.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4227,7 +3218,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser.Output.InternalServerError.Body
+                    let body: Operations.UserController_deleteAnUser.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4249,7 +3240,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.deleteAnUser.Output.BadGateway.Body
+                    let body: Operations.UserController_deleteAnUser.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4286,11 +3277,11 @@ public struct Client: APIProtocol {
     /// Returns every organization the given user belongs to. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `GET /api/v1/user/{userId}/organizations`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)`.
-    public func readAllOrganizationsForCurrentUser(_ input: Operations.readAllOrganizationsForCurrentUser.Input) async throws -> Operations.readAllOrganizationsForCurrentUser.Output {
+    /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)`.
+    public func UserController_readAllOrganizationsForCurrentUser(_ input: Operations.UserController_readAllOrganizationsForCurrentUser.Input) async throws -> Operations.UserController_readAllOrganizationsForCurrentUser.Output {
         try await client.send(
             input: input,
-            forOperation: Operations.readAllOrganizationsForCurrentUser.id,
+            forOperation: Operations.UserController_readAllOrganizationsForCurrentUser.id,
             serializer: { input in
                 let path = try converter.renderedPath(
                     template: "/api/v1/user/{}/organizations",
@@ -4313,7 +3304,7 @@ public struct Client: APIProtocol {
                 switch response.status.code {
                 case 200:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser.Output.Ok.Body
+                    let body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Ok.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4335,7 +3326,7 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 400:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser.Output.BadRequest.Body
+                    let body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.BadRequest.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4357,7 +3348,7 @@ public struct Client: APIProtocol {
                     return .badRequest(.init(body: body))
                 case 402:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser.Output.Code402.Body
+                    let body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Code402.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4379,7 +3370,7 @@ public struct Client: APIProtocol {
                     return .code402(.init(body: body))
                 case 403:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser.Output.Forbidden.Body
+                    let body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Forbidden.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4401,7 +3392,7 @@ public struct Client: APIProtocol {
                     return .forbidden(.init(body: body))
                 case 404:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser.Output.NotFound.Body
+                    let body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.NotFound.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4423,7 +3414,7 @@ public struct Client: APIProtocol {
                     return .notFound(.init(body: body))
                 case 409:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser.Output.Conflict.Body
+                    let body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Conflict.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4445,7 +3436,7 @@ public struct Client: APIProtocol {
                     return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser.Output.UnprocessableContent.Body
+                    let body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4467,7 +3458,7 @@ public struct Client: APIProtocol {
                     return .unprocessableContent(.init(body: body))
                 case 500:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser.Output.InternalServerError.Body
+                    let body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.InternalServerError.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [
@@ -4489,7 +3480,7 @@ public struct Client: APIProtocol {
                     return .internalServerError(.init(body: body))
                 case 502:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.readAllOrganizationsForCurrentUser.Output.BadGateway.Body
+                    let body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.BadGateway.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [

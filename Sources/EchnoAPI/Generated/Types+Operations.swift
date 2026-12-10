@@ -13,39 +13,39 @@ public import struct Foundation.Date
 public enum Operations {
     /// Register a new user
     ///
-    /// Creates a Keycloak identity and a user record from the given registration details. Open to unauthenticated callers.
+    /// Creates a Keycloak identity and a user record from the given registration details. Open to unauthenticated callers. Answers only where the identity provider takes self-registration; elsewhere people arrive by invitation and this is 404.
     ///
     /// - Remark: HTTP `POST /api/v1/auth/register`.
-    /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)`.
-    public enum registerUser {
-        public static let id: Swift.String = "registerUser"
+    /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)`.
+    public enum AuthController_registerUser {
+        public static let id: Swift.String = "AuthController_registerUser"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/auth/register/POST/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.registerUser.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AuthController_registerUser.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.registerUser.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AuthController_registerUser.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.registerUser.Input.Headers
+            public var headers: Operations.AuthController_registerUser.Input.Headers
             /// - Remark: Generated from `#/paths/api/v1/auth/register/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
                 /// - Remark: Generated from `#/paths/api/v1/auth/register/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.UserRegistrationDto)
             }
-            public var body: Operations.registerUser.Input.Body
+            public var body: Operations.AuthController_registerUser.Input.Body
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
             ///   - body:
             public init(
-                headers: Operations.registerUser.Input.Headers = .init(),
-                body: Operations.registerUser.Input.Body
+                headers: Operations.AuthController_registerUser.Input.Headers = .init(),
+                body: Operations.AuthController_registerUser.Input.Body
             ) {
                 self.headers = headers
                 self.body = body
@@ -71,26 +71,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.registerUser.Output.Created.Body
+                public var body: Operations.AuthController_registerUser.Output.Created.Body
                 /// Creates a new `Created`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.registerUser.Output.Created.Body) {
+                public init(body: Operations.AuthController_registerUser.Output.Created.Body) {
                     self.body = body
                 }
             }
             /// User registered
             ///
-            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
-            case created(Operations.registerUser.Output.Created)
+            case created(Operations.AuthController_registerUser.Output.Created)
             /// The associated value of the enum case if `self` is `.created`.
             ///
             /// - Throws: An error if `self` is not `.created`.
             /// - SeeAlso: `.created`.
-            public var created: Operations.registerUser.Output.Created {
+            public var created: Operations.AuthController_registerUser.Output.Created {
                 get throws {
                     switch self {
                     case let .created(response):
@@ -122,26 +122,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.registerUser.Output.BadRequest.Body
+                public var body: Operations.AuthController_registerUser.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.registerUser.Output.BadRequest.Body) {
+                public init(body: Operations.AuthController_registerUser.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
-            /// A field failed validation, or the username/email is already taken
+            /// A field failed validation, including acceptTerms not being true. errors names each field that failed.
             ///
-            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.registerUser.Output.BadRequest)
+            case badRequest(Operations.AuthController_registerUser.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.registerUser.Output.BadRequest {
+            public var badRequest: Operations.AuthController_registerUser.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -173,26 +173,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.registerUser.Output.Code402.Body
+                public var body: Operations.AuthController_registerUser.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.registerUser.Output.Code402.Body) {
+                public init(body: Operations.AuthController_registerUser.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.registerUser.Output.Code402)
+            case code402(Operations.AuthController_registerUser.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.registerUser.Output.Code402 {
+            public var code402: Operations.AuthController_registerUser.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -224,26 +224,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.registerUser.Output.Forbidden.Body
+                public var body: Operations.AuthController_registerUser.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.registerUser.Output.Forbidden.Body) {
+                public init(body: Operations.AuthController_registerUser.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
             /// Forbidden
             ///
-            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.registerUser.Output.Forbidden)
+            case forbidden(Operations.AuthController_registerUser.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.registerUser.Output.Forbidden {
+            public var forbidden: Operations.AuthController_registerUser.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -275,26 +275,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.registerUser.Output.NotFound.Body
+                public var body: Operations.AuthController_registerUser.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.registerUser.Output.NotFound.Body) {
+                public init(body: Operations.AuthController_registerUser.Output.NotFound.Body) {
                     self.body = body
                 }
             }
-            /// Not Found
+            /// This stack's identity provider takes no self-registration
             ///
-            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.registerUser.Output.NotFound)
+            case notFound(Operations.AuthController_registerUser.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.registerUser.Output.NotFound {
+            public var notFound: Operations.AuthController_registerUser.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -326,26 +326,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.registerUser.Output.Conflict.Body
+                public var body: Operations.AuthController_registerUser.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.registerUser.Output.Conflict.Body) {
+                public init(body: Operations.AuthController_registerUser.Output.Conflict.Body) {
                     self.body = body
                 }
             }
-            /// Conflict
+            /// The username or the email is already taken. errors names the field: errors.userName or errors.email.
             ///
-            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.registerUser.Output.Conflict)
+            case conflict(Operations.AuthController_registerUser.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.registerUser.Output.Conflict {
+            public var conflict: Operations.AuthController_registerUser.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -377,26 +377,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.registerUser.Output.UnprocessableContent.Body
+                public var body: Operations.AuthController_registerUser.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.registerUser.Output.UnprocessableContent.Body) {
+                public init(body: Operations.AuthController_registerUser.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.registerUser.Output.UnprocessableContent)
+            case unprocessableContent(Operations.AuthController_registerUser.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.registerUser.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.AuthController_registerUser.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -428,26 +428,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.registerUser.Output.InternalServerError.Body
+                public var body: Operations.AuthController_registerUser.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.registerUser.Output.InternalServerError.Body) {
+                public init(body: Operations.AuthController_registerUser.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.registerUser.Output.InternalServerError)
+            case internalServerError(Operations.AuthController_registerUser.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.registerUser.Output.InternalServerError {
+            public var internalServerError: Operations.AuthController_registerUser.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -479,2256 +479,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.registerUser.Output.BadGateway.Body
+                public var body: Operations.AuthController_registerUser.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.registerUser.Output.BadGateway.Body) {
+                public init(body: Operations.AuthController_registerUser.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(registerUser)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.registerUser.Output.BadGateway)
+            case badGateway(Operations.AuthController_registerUser.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.registerUser.Output.BadGateway {
-                get throws {
-                    switch self {
-                    case let .badGateway(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badGateway",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        @frozen public enum AcceptableContentType: AcceptableProtocol {
-            case any
-            case other(Swift.String)
-            public init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "*/*":
-                    self = .any
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            public var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .any:
-                    return "*/*"
-                }
-            }
-            public static var allCases: [Self] {
-                [
-                    .any
-                ]
-            }
-        }
-    }
-    /// Generate an invite code
-    ///
-    /// Generates a new invite code for the organization named in the path, which must be the organization the caller's session is scoped to.
-    ///
-    /// - Remark: HTTP `POST /api/v1/invitation/web/generateCode/organizationId/{organizationId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)`.
-    public enum createInviteCode {
-        public static let id: Swift.String = "createInviteCode"
-        public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/path`.
-            public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/path/organizationId`.
-                public var organizationId: Swift.Int64
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - organizationId:
-                public init(organizationId: Swift.Int64) {
-                    self.organizationId = organizationId
-                }
-            }
-            public var path: Operations.createInviteCode.Input.Path
-            /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/header`.
-            public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.createInviteCode.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.createInviteCode.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            public var headers: Operations.createInviteCode.Input.Headers
-            /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/requestBody`.
-            @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/requestBody/content/application\/json`.
-                case json(Components.Schemas.InviteCodeGenerationDto)
-            }
-            public var body: Operations.createInviteCode.Input.Body
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            ///   - body:
-            public init(
-                path: Operations.createInviteCode.Input.Path,
-                headers: Operations.createInviteCode.Input.Headers = .init(),
-                body: Operations.createInviteCode.Input.Body
-            ) {
-                self.path = path
-                self.headers = headers
-                self.body = body
-            }
-        }
-        @frozen public enum Output: Sendable, Hashable {
-            public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/201/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/201/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.createInviteCode.Output.Created.Body
-                /// Creates a new `Created`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.createInviteCode.Output.Created.Body) {
-                    self.body = body
-                }
-            }
-            /// Invite code created
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)/responses/201`.
-            ///
-            /// HTTP response code: `201 created`.
-            case created(Operations.createInviteCode.Output.Created)
-            /// The associated value of the enum case if `self` is `.created`.
-            ///
-            /// - Throws: An error if `self` is not `.created`.
-            /// - SeeAlso: `.created`.
-            public var created: Operations.createInviteCode.Output.Created {
-                get throws {
-                    switch self {
-                    case let .created(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "created",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/400/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/400/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.createInviteCode.Output.BadRequest.Body
-                /// Creates a new `BadRequest`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.createInviteCode.Output.BadRequest.Body) {
-                    self.body = body
-                }
-            }
-            /// A field failed validation
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.createInviteCode.Output.BadRequest)
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.createInviteCode.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Code402: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/402/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/402/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.createInviteCode.Output.Code402.Body
-                /// Creates a new `Code402`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.createInviteCode.Output.Code402.Body) {
-                    self.body = body
-                }
-            }
-            /// Payment Required
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)/responses/402`.
-            ///
-            /// HTTP response code: `402 code402`.
-            case code402(Operations.createInviteCode.Output.Code402)
-            /// The associated value of the enum case if `self` is `.code402`.
-            ///
-            /// - Throws: An error if `self` is not `.code402`.
-            /// - SeeAlso: `.code402`.
-            public var code402: Operations.createInviteCode.Output.Code402 {
-                get throws {
-                    switch self {
-                    case let .code402(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "code402",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Forbidden: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/403/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/403/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.createInviteCode.Output.Forbidden.Body
-                /// Creates a new `Forbidden`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.createInviteCode.Output.Forbidden.Body) {
-                    self.body = body
-                }
-            }
-            /// Caller lacks the required role in the current tenant, or named an organization that is not it
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)/responses/403`.
-            ///
-            /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.createInviteCode.Output.Forbidden)
-            /// The associated value of the enum case if `self` is `.forbidden`.
-            ///
-            /// - Throws: An error if `self` is not `.forbidden`.
-            /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.createInviteCode.Output.Forbidden {
-                get throws {
-                    switch self {
-                    case let .forbidden(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "forbidden",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/404/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/404/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.createInviteCode.Output.NotFound.Body
-                /// Creates a new `NotFound`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.createInviteCode.Output.NotFound.Body) {
-                    self.body = body
-                }
-            }
-            /// No organization with the given id
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)/responses/404`.
-            ///
-            /// HTTP response code: `404 notFound`.
-            case notFound(Operations.createInviteCode.Output.NotFound)
-            /// The associated value of the enum case if `self` is `.notFound`.
-            ///
-            /// - Throws: An error if `self` is not `.notFound`.
-            /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.createInviteCode.Output.NotFound {
-                get throws {
-                    switch self {
-                    case let .notFound(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/409/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/409/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.createInviteCode.Output.Conflict.Body
-                /// Creates a new `Conflict`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.createInviteCode.Output.Conflict.Body) {
-                    self.body = body
-                }
-            }
-            /// Conflict
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)/responses/409`.
-            ///
-            /// HTTP response code: `409 conflict`.
-            case conflict(Operations.createInviteCode.Output.Conflict)
-            /// The associated value of the enum case if `self` is `.conflict`.
-            ///
-            /// - Throws: An error if `self` is not `.conflict`.
-            /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.createInviteCode.Output.Conflict {
-                get throws {
-                    switch self {
-                    case let .conflict(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "conflict",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/422/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/422/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.createInviteCode.Output.UnprocessableContent.Body
-                /// Creates a new `UnprocessableContent`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.createInviteCode.Output.UnprocessableContent.Body) {
-                    self.body = body
-                }
-            }
-            /// Unprocessable Entity
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)/responses/422`.
-            ///
-            /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.createInviteCode.Output.UnprocessableContent)
-            /// The associated value of the enum case if `self` is `.unprocessableContent`.
-            ///
-            /// - Throws: An error if `self` is not `.unprocessableContent`.
-            /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.createInviteCode.Output.UnprocessableContent {
-                get throws {
-                    switch self {
-                    case let .unprocessableContent(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unprocessableContent",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct InternalServerError: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/500/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/500/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.createInviteCode.Output.InternalServerError.Body
-                /// Creates a new `InternalServerError`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.createInviteCode.Output.InternalServerError.Body) {
-                    self.body = body
-                }
-            }
-            /// Internal Server Error
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)/responses/500`.
-            ///
-            /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.createInviteCode.Output.InternalServerError)
-            /// The associated value of the enum case if `self` is `.internalServerError`.
-            ///
-            /// - Throws: An error if `self` is not `.internalServerError`.
-            /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.createInviteCode.Output.InternalServerError {
-                get throws {
-                    switch self {
-                    case let .internalServerError(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "internalServerError",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/502/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/generateCode/organizationId/{organizationId}/POST/responses/502/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.createInviteCode.Output.BadGateway.Body
-                /// Creates a new `BadGateway`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.createInviteCode.Output.BadGateway.Body) {
-                    self.body = body
-                }
-            }
-            /// Bad Gateway
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/generateCode/organizationId/{organizationId}/post(createInviteCode)/responses/502`.
-            ///
-            /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.createInviteCode.Output.BadGateway)
-            /// The associated value of the enum case if `self` is `.badGateway`.
-            ///
-            /// - Throws: An error if `self` is not `.badGateway`.
-            /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.createInviteCode.Output.BadGateway {
-                get throws {
-                    switch self {
-                    case let .badGateway(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badGateway",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        @frozen public enum AcceptableContentType: AcceptableProtocol {
-            case any
-            case other(Swift.String)
-            public init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "*/*":
-                    self = .any
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            public var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .any:
-                    return "*/*"
-                }
-            }
-            public static var allCases: [Self] {
-                [
-                    .any
-                ]
-            }
-        }
-    }
-    /// List invite codes for an organization
-    ///
-    /// Returns every invite code generated for the organization named in the path, which must be the organization the caller's session is scoped to.
-    ///
-    /// - Remark: HTTP `GET /api/v1/invitation/web/organizationId/{organizationId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)`.
-    public enum readAllInviteCodes {
-        public static let id: Swift.String = "readAllInviteCodes"
-        public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/path`.
-            public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/path/organizationId`.
-                public var organizationId: Swift.Int64
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - organizationId:
-                public init(organizationId: Swift.Int64) {
-                    self.organizationId = organizationId
-                }
-            }
-            public var path: Operations.readAllInviteCodes.Input.Path
-            /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/header`.
-            public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAllInviteCodes.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAllInviteCodes.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            public var headers: Operations.readAllInviteCodes.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            public init(
-                path: Operations.readAllInviteCodes.Input.Path,
-                headers: Operations.readAllInviteCodes.Input.Headers = .init()
-            ) {
-                self.path = path
-                self.headers = headers
-            }
-        }
-        @frozen public enum Output: Sendable, Hashable {
-            public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/200/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/200/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.readAllInviteCodes.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.readAllInviteCodes.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            /// Invite codes returned
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.readAllInviteCodes.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            public var ok: Operations.readAllInviteCodes.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/400/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/400/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.readAllInviteCodes.Output.BadRequest.Body
-                /// Creates a new `BadRequest`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.readAllInviteCodes.Output.BadRequest.Body) {
-                    self.body = body
-                }
-            }
-            /// Bad Request
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.readAllInviteCodes.Output.BadRequest)
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.readAllInviteCodes.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Code402: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/402/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/402/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.readAllInviteCodes.Output.Code402.Body
-                /// Creates a new `Code402`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.readAllInviteCodes.Output.Code402.Body) {
-                    self.body = body
-                }
-            }
-            /// Payment Required
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)/responses/402`.
-            ///
-            /// HTTP response code: `402 code402`.
-            case code402(Operations.readAllInviteCodes.Output.Code402)
-            /// The associated value of the enum case if `self` is `.code402`.
-            ///
-            /// - Throws: An error if `self` is not `.code402`.
-            /// - SeeAlso: `.code402`.
-            public var code402: Operations.readAllInviteCodes.Output.Code402 {
-                get throws {
-                    switch self {
-                    case let .code402(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "code402",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Forbidden: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/403/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/403/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.readAllInviteCodes.Output.Forbidden.Body
-                /// Creates a new `Forbidden`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.readAllInviteCodes.Output.Forbidden.Body) {
-                    self.body = body
-                }
-            }
-            /// Caller lacks the required role in the current tenant, or named an organization that is not it
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)/responses/403`.
-            ///
-            /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.readAllInviteCodes.Output.Forbidden)
-            /// The associated value of the enum case if `self` is `.forbidden`.
-            ///
-            /// - Throws: An error if `self` is not `.forbidden`.
-            /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.readAllInviteCodes.Output.Forbidden {
-                get throws {
-                    switch self {
-                    case let .forbidden(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "forbidden",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/404/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/404/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.readAllInviteCodes.Output.NotFound.Body
-                /// Creates a new `NotFound`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.readAllInviteCodes.Output.NotFound.Body) {
-                    self.body = body
-                }
-            }
-            /// Not Found
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)/responses/404`.
-            ///
-            /// HTTP response code: `404 notFound`.
-            case notFound(Operations.readAllInviteCodes.Output.NotFound)
-            /// The associated value of the enum case if `self` is `.notFound`.
-            ///
-            /// - Throws: An error if `self` is not `.notFound`.
-            /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.readAllInviteCodes.Output.NotFound {
-                get throws {
-                    switch self {
-                    case let .notFound(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/409/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/409/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.readAllInviteCodes.Output.Conflict.Body
-                /// Creates a new `Conflict`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.readAllInviteCodes.Output.Conflict.Body) {
-                    self.body = body
-                }
-            }
-            /// Conflict
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)/responses/409`.
-            ///
-            /// HTTP response code: `409 conflict`.
-            case conflict(Operations.readAllInviteCodes.Output.Conflict)
-            /// The associated value of the enum case if `self` is `.conflict`.
-            ///
-            /// - Throws: An error if `self` is not `.conflict`.
-            /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.readAllInviteCodes.Output.Conflict {
-                get throws {
-                    switch self {
-                    case let .conflict(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "conflict",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/422/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/422/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.readAllInviteCodes.Output.UnprocessableContent.Body
-                /// Creates a new `UnprocessableContent`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.readAllInviteCodes.Output.UnprocessableContent.Body) {
-                    self.body = body
-                }
-            }
-            /// Unprocessable Entity
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)/responses/422`.
-            ///
-            /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.readAllInviteCodes.Output.UnprocessableContent)
-            /// The associated value of the enum case if `self` is `.unprocessableContent`.
-            ///
-            /// - Throws: An error if `self` is not `.unprocessableContent`.
-            /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.readAllInviteCodes.Output.UnprocessableContent {
-                get throws {
-                    switch self {
-                    case let .unprocessableContent(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unprocessableContent",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct InternalServerError: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/500/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/500/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.readAllInviteCodes.Output.InternalServerError.Body
-                /// Creates a new `InternalServerError`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.readAllInviteCodes.Output.InternalServerError.Body) {
-                    self.body = body
-                }
-            }
-            /// Internal Server Error
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)/responses/500`.
-            ///
-            /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.readAllInviteCodes.Output.InternalServerError)
-            /// The associated value of the enum case if `self` is `.internalServerError`.
-            ///
-            /// - Throws: An error if `self` is not `.internalServerError`.
-            /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.readAllInviteCodes.Output.InternalServerError {
-                get throws {
-                    switch self {
-                    case let .internalServerError(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "internalServerError",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/502/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/organizationId/{organizationId}/GET/responses/502/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.readAllInviteCodes.Output.BadGateway.Body
-                /// Creates a new `BadGateway`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.readAllInviteCodes.Output.BadGateway.Body) {
-                    self.body = body
-                }
-            }
-            /// Bad Gateway
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/organizationId/{organizationId}/get(readAllInviteCodes)/responses/502`.
-            ///
-            /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.readAllInviteCodes.Output.BadGateway)
-            /// The associated value of the enum case if `self` is `.badGateway`.
-            ///
-            /// - Throws: An error if `self` is not `.badGateway`.
-            /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.readAllInviteCodes.Output.BadGateway {
-                get throws {
-                    switch self {
-                    case let .badGateway(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badGateway",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        @frozen public enum AcceptableContentType: AcceptableProtocol {
-            case any
-            case other(Swift.String)
-            public init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "*/*":
-                    self = .any
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            public var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .any:
-                    return "*/*"
-                }
-            }
-            public static var allCases: [Self] {
-                [
-                    .any
-                ]
-            }
-        }
-    }
-    /// Validate and use an invite code
-    ///
-    /// Validates the supplied invite code and joins the user to the organization it grants access to. Attempts are limited: one is charged before the code is looked up and given back when the code is accepted, so a successful redemption costs nothing and repeated wrong codes are answered with 429 and a Retry-After header.
-    ///
-    /// - Remark: HTTP `POST /api/v1/invitation/web/validate/userId/{userId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)`.
-    public enum validateInviteCode {
-        public static let id: Swift.String = "validateInviteCode"
-        public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/path`.
-            public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/path/userId`.
-                public var userId: Swift.Int64
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - userId:
-                public init(userId: Swift.Int64) {
-                    self.userId = userId
-                }
-            }
-            public var path: Operations.validateInviteCode.Input.Path
-            /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/header`.
-            public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.validateInviteCode.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.validateInviteCode.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            public var headers: Operations.validateInviteCode.Input.Headers
-            /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/requestBody`.
-            @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/requestBody/content/application\/json`.
-                case json(Components.Schemas.InviteCodeValidationDto)
-            }
-            public var body: Operations.validateInviteCode.Input.Body
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            ///   - body:
-            public init(
-                path: Operations.validateInviteCode.Input.Path,
-                headers: Operations.validateInviteCode.Input.Headers = .init(),
-                body: Operations.validateInviteCode.Input.Body
-            ) {
-                self.path = path
-                self.headers = headers
-                self.body = body
-            }
-        }
-        @frozen public enum Output: Sendable, Hashable {
-            public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/200/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/200/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.validateInviteCode.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.validateInviteCode.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            /// Invite code accepted and organization joined
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.validateInviteCode.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            public var ok: Operations.validateInviteCode.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/400/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/400/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.validateInviteCode.Output.BadRequest.Body
-                /// Creates a new `BadRequest`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.validateInviteCode.Output.BadRequest.Body) {
-                    self.body = body
-                }
-            }
-            /// A field failed validation or the code is invalid or expired
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.validateInviteCode.Output.BadRequest)
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.validateInviteCode.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Code402: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/402/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/402/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.validateInviteCode.Output.Code402.Body
-                /// Creates a new `Code402`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.validateInviteCode.Output.Code402.Body) {
-                    self.body = body
-                }
-            }
-            /// Payment Required
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)/responses/402`.
-            ///
-            /// HTTP response code: `402 code402`.
-            case code402(Operations.validateInviteCode.Output.Code402)
-            /// The associated value of the enum case if `self` is `.code402`.
-            ///
-            /// - Throws: An error if `self` is not `.code402`.
-            /// - SeeAlso: `.code402`.
-            public var code402: Operations.validateInviteCode.Output.Code402 {
-                get throws {
-                    switch self {
-                    case let .code402(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "code402",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Forbidden: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/403/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/403/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.validateInviteCode.Output.Forbidden.Body
-                /// Creates a new `Forbidden`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.validateInviteCode.Output.Forbidden.Body) {
-                    self.body = body
-                }
-            }
-            /// Caller is neither the target user nor a role holder in the current tenant
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)/responses/403`.
-            ///
-            /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.validateInviteCode.Output.Forbidden)
-            /// The associated value of the enum case if `self` is `.forbidden`.
-            ///
-            /// - Throws: An error if `self` is not `.forbidden`.
-            /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.validateInviteCode.Output.Forbidden {
-                get throws {
-                    switch self {
-                    case let .forbidden(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "forbidden",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/404/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/404/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.validateInviteCode.Output.NotFound.Body
-                /// Creates a new `NotFound`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.validateInviteCode.Output.NotFound.Body) {
-                    self.body = body
-                }
-            }
-            /// No user with the given id
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)/responses/404`.
-            ///
-            /// HTTP response code: `404 notFound`.
-            case notFound(Operations.validateInviteCode.Output.NotFound)
-            /// The associated value of the enum case if `self` is `.notFound`.
-            ///
-            /// - Throws: An error if `self` is not `.notFound`.
-            /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.validateInviteCode.Output.NotFound {
-                get throws {
-                    switch self {
-                    case let .notFound(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/409/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/409/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.validateInviteCode.Output.Conflict.Body
-                /// Creates a new `Conflict`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.validateInviteCode.Output.Conflict.Body) {
-                    self.body = body
-                }
-            }
-            /// Conflict
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)/responses/409`.
-            ///
-            /// HTTP response code: `409 conflict`.
-            case conflict(Operations.validateInviteCode.Output.Conflict)
-            /// The associated value of the enum case if `self` is `.conflict`.
-            ///
-            /// - Throws: An error if `self` is not `.conflict`.
-            /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.validateInviteCode.Output.Conflict {
-                get throws {
-                    switch self {
-                    case let .conflict(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "conflict",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/422/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/422/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.validateInviteCode.Output.UnprocessableContent.Body
-                /// Creates a new `UnprocessableContent`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.validateInviteCode.Output.UnprocessableContent.Body) {
-                    self.body = body
-                }
-            }
-            /// Unprocessable Entity
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)/responses/422`.
-            ///
-            /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.validateInviteCode.Output.UnprocessableContent)
-            /// The associated value of the enum case if `self` is `.unprocessableContent`.
-            ///
-            /// - Throws: An error if `self` is not `.unprocessableContent`.
-            /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.validateInviteCode.Output.UnprocessableContent {
-                get throws {
-                    switch self {
-                    case let .unprocessableContent(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unprocessableContent",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct TooManyRequests: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/429/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/429/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.validateInviteCode.Output.TooManyRequests.Body
-                /// Creates a new `TooManyRequests`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.validateInviteCode.Output.TooManyRequests.Body) {
-                    self.body = body
-                }
-            }
-            /// The attempt allowance is spent; Retry-After says when it refills
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)/responses/429`.
-            ///
-            /// HTTP response code: `429 tooManyRequests`.
-            case tooManyRequests(Operations.validateInviteCode.Output.TooManyRequests)
-            /// The associated value of the enum case if `self` is `.tooManyRequests`.
-            ///
-            /// - Throws: An error if `self` is not `.tooManyRequests`.
-            /// - SeeAlso: `.tooManyRequests`.
-            public var tooManyRequests: Operations.validateInviteCode.Output.TooManyRequests {
-                get throws {
-                    switch self {
-                    case let .tooManyRequests(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "tooManyRequests",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct InternalServerError: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/500/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/500/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.validateInviteCode.Output.InternalServerError.Body
-                /// Creates a new `InternalServerError`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.validateInviteCode.Output.InternalServerError.Body) {
-                    self.body = body
-                }
-            }
-            /// Internal Server Error
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)/responses/500`.
-            ///
-            /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.validateInviteCode.Output.InternalServerError)
-            /// The associated value of the enum case if `self` is `.internalServerError`.
-            ///
-            /// - Throws: An error if `self` is not `.internalServerError`.
-            /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.validateInviteCode.Output.InternalServerError {
-                get throws {
-                    switch self {
-                    case let .internalServerError(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "internalServerError",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/502/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/validate/userId/{userId}/POST/responses/502/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.validateInviteCode.Output.BadGateway.Body
-                /// Creates a new `BadGateway`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.validateInviteCode.Output.BadGateway.Body) {
-                    self.body = body
-                }
-            }
-            /// Bad Gateway
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/validate/userId/{userId}/post(validateInviteCode)/responses/502`.
-            ///
-            /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.validateInviteCode.Output.BadGateway)
-            /// The associated value of the enum case if `self` is `.badGateway`.
-            ///
-            /// - Throws: An error if `self` is not `.badGateway`.
-            /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.validateInviteCode.Output.BadGateway {
-                get throws {
-                    switch self {
-                    case let .badGateway(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badGateway",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        @frozen public enum AcceptableContentType: AcceptableProtocol {
-            case any
-            case other(Swift.String)
-            public init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "*/*":
-                    self = .any
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            public var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .any:
-                    return "*/*"
-                }
-            }
-            public static var allCases: [Self] {
-                [
-                    .any
-                ]
-            }
-        }
-    }
-    /// Update an invite code
-    ///
-    /// Applies a partial update to an invite code, adjusting its usage limit, current usage count or active state.
-    ///
-    /// - Remark: HTTP `PATCH /api/v1/invitation/web/{inviteCodeId}`.
-    /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)`.
-    public enum patchInviteCode {
-        public static let id: Swift.String = "patchInviteCode"
-        public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/path`.
-            public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/path/inviteCodeId`.
-                public var inviteCodeId: Swift.Int64
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - inviteCodeId:
-                public init(inviteCodeId: Swift.Int64) {
-                    self.inviteCodeId = inviteCodeId
-                }
-            }
-            public var path: Operations.patchInviteCode.Input.Path
-            /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/header`.
-            public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.patchInviteCode.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.patchInviteCode.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            public var headers: Operations.patchInviteCode.Input.Headers
-            /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/requestBody`.
-            @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/requestBody/content/application\/json`.
-                case json(Components.Schemas.InviteCodePatchDto)
-            }
-            public var body: Operations.patchInviteCode.Input.Body
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            ///   - body:
-            public init(
-                path: Operations.patchInviteCode.Input.Path,
-                headers: Operations.patchInviteCode.Input.Headers = .init(),
-                body: Operations.patchInviteCode.Input.Body
-            ) {
-                self.path = path
-                self.headers = headers
-                self.body = body
-            }
-        }
-        @frozen public enum Output: Sendable, Hashable {
-            public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/200/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/200/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.patchInviteCode.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.patchInviteCode.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            /// Invite code updated
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.patchInviteCode.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            public var ok: Operations.patchInviteCode.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/400/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/400/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.patchInviteCode.Output.BadRequest.Body
-                /// Creates a new `BadRequest`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.patchInviteCode.Output.BadRequest.Body) {
-                    self.body = body
-                }
-            }
-            /// A field failed validation
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.patchInviteCode.Output.BadRequest)
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.patchInviteCode.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Code402: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/402/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/402/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.patchInviteCode.Output.Code402.Body
-                /// Creates a new `Code402`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.patchInviteCode.Output.Code402.Body) {
-                    self.body = body
-                }
-            }
-            /// Payment Required
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)/responses/402`.
-            ///
-            /// HTTP response code: `402 code402`.
-            case code402(Operations.patchInviteCode.Output.Code402)
-            /// The associated value of the enum case if `self` is `.code402`.
-            ///
-            /// - Throws: An error if `self` is not `.code402`.
-            /// - SeeAlso: `.code402`.
-            public var code402: Operations.patchInviteCode.Output.Code402 {
-                get throws {
-                    switch self {
-                    case let .code402(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "code402",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Forbidden: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/403/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/403/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.patchInviteCode.Output.Forbidden.Body
-                /// Creates a new `Forbidden`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.patchInviteCode.Output.Forbidden.Body) {
-                    self.body = body
-                }
-            }
-            /// Caller lacks the required role in the current tenant
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)/responses/403`.
-            ///
-            /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.patchInviteCode.Output.Forbidden)
-            /// The associated value of the enum case if `self` is `.forbidden`.
-            ///
-            /// - Throws: An error if `self` is not `.forbidden`.
-            /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.patchInviteCode.Output.Forbidden {
-                get throws {
-                    switch self {
-                    case let .forbidden(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "forbidden",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/404/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/404/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.patchInviteCode.Output.NotFound.Body
-                /// Creates a new `NotFound`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.patchInviteCode.Output.NotFound.Body) {
-                    self.body = body
-                }
-            }
-            /// No invite code with the given id
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)/responses/404`.
-            ///
-            /// HTTP response code: `404 notFound`.
-            case notFound(Operations.patchInviteCode.Output.NotFound)
-            /// The associated value of the enum case if `self` is `.notFound`.
-            ///
-            /// - Throws: An error if `self` is not `.notFound`.
-            /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.patchInviteCode.Output.NotFound {
-                get throws {
-                    switch self {
-                    case let .notFound(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/409/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/409/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.patchInviteCode.Output.Conflict.Body
-                /// Creates a new `Conflict`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.patchInviteCode.Output.Conflict.Body) {
-                    self.body = body
-                }
-            }
-            /// Conflict
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)/responses/409`.
-            ///
-            /// HTTP response code: `409 conflict`.
-            case conflict(Operations.patchInviteCode.Output.Conflict)
-            /// The associated value of the enum case if `self` is `.conflict`.
-            ///
-            /// - Throws: An error if `self` is not `.conflict`.
-            /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.patchInviteCode.Output.Conflict {
-                get throws {
-                    switch self {
-                    case let .conflict(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "conflict",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/422/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/422/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.patchInviteCode.Output.UnprocessableContent.Body
-                /// Creates a new `UnprocessableContent`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.patchInviteCode.Output.UnprocessableContent.Body) {
-                    self.body = body
-                }
-            }
-            /// Unprocessable Entity
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)/responses/422`.
-            ///
-            /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.patchInviteCode.Output.UnprocessableContent)
-            /// The associated value of the enum case if `self` is `.unprocessableContent`.
-            ///
-            /// - Throws: An error if `self` is not `.unprocessableContent`.
-            /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.patchInviteCode.Output.UnprocessableContent {
-                get throws {
-                    switch self {
-                    case let .unprocessableContent(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unprocessableContent",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct InternalServerError: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/500/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/500/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.patchInviteCode.Output.InternalServerError.Body
-                /// Creates a new `InternalServerError`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.patchInviteCode.Output.InternalServerError.Body) {
-                    self.body = body
-                }
-            }
-            /// Internal Server Error
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)/responses/500`.
-            ///
-            /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.patchInviteCode.Output.InternalServerError)
-            /// The associated value of the enum case if `self` is `.internalServerError`.
-            ///
-            /// - Throws: An error if `self` is not `.internalServerError`.
-            /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.patchInviteCode.Output.InternalServerError {
-                get throws {
-                    switch self {
-                    case let .internalServerError(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "internalServerError",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/502/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/v1/invitation/web/{inviteCodeId}/PATCH/responses/502/content/*\/*`.
-                    case any(OpenAPIRuntime.HTTPBody)
-                    /// The associated value of the enum case if `self` is `.any`.
-                    ///
-                    /// - Throws: An error if `self` is not `.any`.
-                    /// - SeeAlso: `.any`.
-                    public var any: OpenAPIRuntime.HTTPBody {
-                        get throws {
-                            switch self {
-                            case let .any(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.patchInviteCode.Output.BadGateway.Body
-                /// Creates a new `BadGateway`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.patchInviteCode.Output.BadGateway.Body) {
-                    self.body = body
-                }
-            }
-            /// Bad Gateway
-            ///
-            /// - Remark: Generated from `#/paths//api/v1/invitation/web/{inviteCodeId}/patch(patchInviteCode)/responses/502`.
-            ///
-            /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.patchInviteCode.Output.BadGateway)
-            /// The associated value of the enum case if `self` is `.badGateway`.
-            ///
-            /// - Throws: An error if `self` is not `.badGateway`.
-            /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.patchInviteCode.Output.BadGateway {
+            public var badGateway: Operations.AuthController_registerUser.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -2774,30 +544,30 @@ public enum Operations {
     }
     /// Get the current user
     ///
-    /// Resolves the caller's user record from the subject claim of their access token.
+    /// Resolves the caller's user record from the subject claim of their access token. Needs no X-Organization-Id, and ignores one if sent: it answers before the caller has picked an organization, whether they belong to none, one or several.
     ///
     /// - Remark: HTTP `GET /api/v1/user`.
-    /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)`.
-    public enum readAnUser {
-        public static let id: Swift.String = "readAnUser"
+    /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)`.
+    public enum UserController_readAnUser {
+        public static let id: Swift.String = "UserController_readAnUser"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAnUser.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_readAnUser.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAnUser.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_readAnUser.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.readAnUser.Input.Headers
+            public var headers: Operations.UserController_readAnUser.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
-            public init(headers: Operations.readAnUser.Input.Headers = .init()) {
+            public init(headers: Operations.UserController_readAnUser.Input.Headers = .init()) {
                 self.headers = headers
             }
         }
@@ -2821,26 +591,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAnUser.Output.Ok.Body
+                public var body: Operations.UserController_readAnUser.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAnUser.Output.Ok.Body) {
+                public init(body: Operations.UserController_readAnUser.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// User returned
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.readAnUser.Output.Ok)
+            case ok(Operations.UserController_readAnUser.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.readAnUser.Output.Ok {
+            public var ok: Operations.UserController_readAnUser.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -2872,26 +642,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAnUser.Output.BadRequest.Body
+                public var body: Operations.UserController_readAnUser.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAnUser.Output.BadRequest.Body) {
+                public init(body: Operations.UserController_readAnUser.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// Bad Request
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.readAnUser.Output.BadRequest)
+            case badRequest(Operations.UserController_readAnUser.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.readAnUser.Output.BadRequest {
+            public var badRequest: Operations.UserController_readAnUser.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -2923,26 +693,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAnUser.Output.Unauthorized.Body
+                public var body: Operations.UserController_readAnUser.Output.Unauthorized.Body
                 /// Creates a new `Unauthorized`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAnUser.Output.Unauthorized.Body) {
+                public init(body: Operations.UserController_readAnUser.Output.Unauthorized.Body) {
                     self.body = body
                 }
             }
             /// Caller is not authenticated
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)/responses/401`.
+            /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)/responses/401`.
             ///
             /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.readAnUser.Output.Unauthorized)
+            case unauthorized(Operations.UserController_readAnUser.Output.Unauthorized)
             /// The associated value of the enum case if `self` is `.unauthorized`.
             ///
             /// - Throws: An error if `self` is not `.unauthorized`.
             /// - SeeAlso: `.unauthorized`.
-            public var unauthorized: Operations.readAnUser.Output.Unauthorized {
+            public var unauthorized: Operations.UserController_readAnUser.Output.Unauthorized {
                 get throws {
                     switch self {
                     case let .unauthorized(response):
@@ -2974,26 +744,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAnUser.Output.Code402.Body
+                public var body: Operations.UserController_readAnUser.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAnUser.Output.Code402.Body) {
+                public init(body: Operations.UserController_readAnUser.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.readAnUser.Output.Code402)
+            case code402(Operations.UserController_readAnUser.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.readAnUser.Output.Code402 {
+            public var code402: Operations.UserController_readAnUser.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -3025,26 +795,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAnUser.Output.Forbidden.Body
+                public var body: Operations.UserController_readAnUser.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAnUser.Output.Forbidden.Body) {
+                public init(body: Operations.UserController_readAnUser.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
             /// Forbidden
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.readAnUser.Output.Forbidden)
+            case forbidden(Operations.UserController_readAnUser.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.readAnUser.Output.Forbidden {
+            public var forbidden: Operations.UserController_readAnUser.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -3076,26 +846,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAnUser.Output.NotFound.Body
+                public var body: Operations.UserController_readAnUser.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAnUser.Output.NotFound.Body) {
+                public init(body: Operations.UserController_readAnUser.Output.NotFound.Body) {
                     self.body = body
                 }
             }
             /// No user matches the token subject
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.readAnUser.Output.NotFound)
+            case notFound(Operations.UserController_readAnUser.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.readAnUser.Output.NotFound {
+            public var notFound: Operations.UserController_readAnUser.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -3127,26 +897,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAnUser.Output.Conflict.Body
+                public var body: Operations.UserController_readAnUser.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAnUser.Output.Conflict.Body) {
+                public init(body: Operations.UserController_readAnUser.Output.Conflict.Body) {
                     self.body = body
                 }
             }
             /// Conflict
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.readAnUser.Output.Conflict)
+            case conflict(Operations.UserController_readAnUser.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.readAnUser.Output.Conflict {
+            public var conflict: Operations.UserController_readAnUser.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -3178,26 +948,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAnUser.Output.UnprocessableContent.Body
+                public var body: Operations.UserController_readAnUser.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAnUser.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserController_readAnUser.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.readAnUser.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserController_readAnUser.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.readAnUser.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserController_readAnUser.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -3229,26 +999,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAnUser.Output.InternalServerError.Body
+                public var body: Operations.UserController_readAnUser.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAnUser.Output.InternalServerError.Body) {
+                public init(body: Operations.UserController_readAnUser.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.readAnUser.Output.InternalServerError)
+            case internalServerError(Operations.UserController_readAnUser.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.readAnUser.Output.InternalServerError {
+            public var internalServerError: Operations.UserController_readAnUser.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -3280,26 +1050,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAnUser.Output.BadGateway.Body
+                public var body: Operations.UserController_readAnUser.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAnUser.Output.BadGateway.Body) {
+                public init(body: Operations.UserController_readAnUser.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/get(readAnUser)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.readAnUser.Output.BadGateway)
+            case badGateway(Operations.UserController_readAnUser.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.readAnUser.Output.BadGateway {
+            public var badGateway: Operations.UserController_readAnUser.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -3348,9 +1118,9 @@ public enum Operations {
     /// Returns a single page of user accounts. The pageNo and pageSize parameters control paging; only the page content is returned, without paging metadata.
     ///
     /// - Remark: HTTP `GET /api/v1/user/all`.
-    /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)`.
-    public enum readAllUsers_1 {
-        public static let id: Swift.String = "readAllUsers_1"
+    /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)`.
+    public enum UserController_readAllUsers {
+        public static let id: Swift.String = "UserController_readAllUsers"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/all/GET/query`.
             public struct Query: Sendable, Hashable {
@@ -3375,27 +1145,27 @@ public enum Operations {
                     self.pageSize = pageSize
                 }
             }
-            public var query: Operations.readAllUsers_1.Input.Query
+            public var query: Operations.UserController_readAllUsers.Input.Query
             /// - Remark: Generated from `#/paths/api/v1/user/all/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAllUsers_1.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_readAllUsers.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAllUsers_1.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_readAllUsers.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.readAllUsers_1.Input.Headers
+            public var headers: Operations.UserController_readAllUsers.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - query:
             ///   - headers:
             public init(
-                query: Operations.readAllUsers_1.Input.Query = .init(),
-                headers: Operations.readAllUsers_1.Input.Headers = .init()
+                query: Operations.UserController_readAllUsers.Input.Query = .init(),
+                headers: Operations.UserController_readAllUsers.Input.Headers = .init()
             ) {
                 self.query = query
                 self.headers = headers
@@ -3421,26 +1191,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers_1.Output.Ok.Body
+                public var body: Operations.UserController_readAllUsers.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers_1.Output.Ok.Body) {
+                public init(body: Operations.UserController_readAllUsers.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// Page of users returned
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.readAllUsers_1.Output.Ok)
+            case ok(Operations.UserController_readAllUsers.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.readAllUsers_1.Output.Ok {
+            public var ok: Operations.UserController_readAllUsers.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -3472,26 +1242,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers_1.Output.BadRequest.Body
+                public var body: Operations.UserController_readAllUsers.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers_1.Output.BadRequest.Body) {
+                public init(body: Operations.UserController_readAllUsers.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// Bad Request
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.readAllUsers_1.Output.BadRequest)
+            case badRequest(Operations.UserController_readAllUsers.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.readAllUsers_1.Output.BadRequest {
+            public var badRequest: Operations.UserController_readAllUsers.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -3523,26 +1293,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers_1.Output.Code402.Body
+                public var body: Operations.UserController_readAllUsers.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers_1.Output.Code402.Body) {
+                public init(body: Operations.UserController_readAllUsers.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.readAllUsers_1.Output.Code402)
+            case code402(Operations.UserController_readAllUsers.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.readAllUsers_1.Output.Code402 {
+            public var code402: Operations.UserController_readAllUsers.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -3574,26 +1344,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers_1.Output.Forbidden.Body
+                public var body: Operations.UserController_readAllUsers.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers_1.Output.Forbidden.Body) {
+                public init(body: Operations.UserController_readAllUsers.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
-            /// Caller lacks the required role in the current tenant
+            /// Caller may not read user accounts
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.readAllUsers_1.Output.Forbidden)
+            case forbidden(Operations.UserController_readAllUsers.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.readAllUsers_1.Output.Forbidden {
+            public var forbidden: Operations.UserController_readAllUsers.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -3625,26 +1395,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers_1.Output.NotFound.Body
+                public var body: Operations.UserController_readAllUsers.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers_1.Output.NotFound.Body) {
+                public init(body: Operations.UserController_readAllUsers.Output.NotFound.Body) {
                     self.body = body
                 }
             }
             /// Not Found
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.readAllUsers_1.Output.NotFound)
+            case notFound(Operations.UserController_readAllUsers.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.readAllUsers_1.Output.NotFound {
+            public var notFound: Operations.UserController_readAllUsers.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -3676,26 +1446,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers_1.Output.Conflict.Body
+                public var body: Operations.UserController_readAllUsers.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers_1.Output.Conflict.Body) {
+                public init(body: Operations.UserController_readAllUsers.Output.Conflict.Body) {
                     self.body = body
                 }
             }
             /// Conflict
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.readAllUsers_1.Output.Conflict)
+            case conflict(Operations.UserController_readAllUsers.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.readAllUsers_1.Output.Conflict {
+            public var conflict: Operations.UserController_readAllUsers.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -3727,26 +1497,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers_1.Output.UnprocessableContent.Body
+                public var body: Operations.UserController_readAllUsers.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers_1.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserController_readAllUsers.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.readAllUsers_1.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserController_readAllUsers.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.readAllUsers_1.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserController_readAllUsers.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -3778,26 +1548,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers_1.Output.InternalServerError.Body
+                public var body: Operations.UserController_readAllUsers.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers_1.Output.InternalServerError.Body) {
+                public init(body: Operations.UserController_readAllUsers.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.readAllUsers_1.Output.InternalServerError)
+            case internalServerError(Operations.UserController_readAllUsers.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.readAllUsers_1.Output.InternalServerError {
+            public var internalServerError: Operations.UserController_readAllUsers.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -3829,26 +1599,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers_1.Output.BadGateway.Body
+                public var body: Operations.UserController_readAllUsers.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers_1.Output.BadGateway.Body) {
+                public init(body: Operations.UserController_readAllUsers.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/all/get(readAllUsers_1)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/all/get(UserController_readAllUsers)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.readAllUsers_1.Output.BadGateway)
+            case badGateway(Operations.UserController_readAllUsers.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.readAllUsers_1.Output.BadGateway {
+            public var badGateway: Operations.UserController_readAllUsers.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -3897,36 +1667,36 @@ public enum Operations {
     /// Applies partial updates to several users in one call. Each entry names a user id and the map of fields to change on that user.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/batch`.
-    /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)`.
-    public enum batchUpdateUsers_1 {
-        public static let id: Swift.String = "batchUpdateUsers_1"
+    /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)`.
+    public enum UserController_batchUpdateUsers {
+        public static let id: Swift.String = "UserController_batchUpdateUsers"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/batch/PATCH/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.batchUpdateUsers_1.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_batchUpdateUsers.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.batchUpdateUsers_1.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_batchUpdateUsers.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.batchUpdateUsers_1.Input.Headers
+            public var headers: Operations.UserController_batchUpdateUsers.Input.Headers
             /// - Remark: Generated from `#/paths/api/v1/user/batch/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
                 /// - Remark: Generated from `#/paths/api/v1/user/batch/PATCH/requestBody/content/application\/json`.
                 case json([Components.Schemas.UserPatchDto])
             }
-            public var body: Operations.batchUpdateUsers_1.Input.Body
+            public var body: Operations.UserController_batchUpdateUsers.Input.Body
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
             ///   - body:
             public init(
-                headers: Operations.batchUpdateUsers_1.Input.Headers = .init(),
-                body: Operations.batchUpdateUsers_1.Input.Body
+                headers: Operations.UserController_batchUpdateUsers.Input.Headers = .init(),
+                body: Operations.UserController_batchUpdateUsers.Input.Body
             ) {
                 self.headers = headers
                 self.body = body
@@ -3952,26 +1722,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers_1.Output.Ok.Body
+                public var body: Operations.UserController_batchUpdateUsers.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers_1.Output.Ok.Body) {
+                public init(body: Operations.UserController_batchUpdateUsers.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// Batch update applied
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.batchUpdateUsers_1.Output.Ok)
+            case ok(Operations.UserController_batchUpdateUsers.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.batchUpdateUsers_1.Output.Ok {
+            public var ok: Operations.UserController_batchUpdateUsers.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -4003,26 +1773,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers_1.Output.BadRequest.Body
+                public var body: Operations.UserController_batchUpdateUsers.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers_1.Output.BadRequest.Body) {
+                public init(body: Operations.UserController_batchUpdateUsers.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// One of the update entries failed validation
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.batchUpdateUsers_1.Output.BadRequest)
+            case badRequest(Operations.UserController_batchUpdateUsers.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.batchUpdateUsers_1.Output.BadRequest {
+            public var badRequest: Operations.UserController_batchUpdateUsers.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -4054,26 +1824,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers_1.Output.Code402.Body
+                public var body: Operations.UserController_batchUpdateUsers.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers_1.Output.Code402.Body) {
+                public init(body: Operations.UserController_batchUpdateUsers.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.batchUpdateUsers_1.Output.Code402)
+            case code402(Operations.UserController_batchUpdateUsers.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.batchUpdateUsers_1.Output.Code402 {
+            public var code402: Operations.UserController_batchUpdateUsers.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -4105,26 +1875,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers_1.Output.Forbidden.Body
+                public var body: Operations.UserController_batchUpdateUsers.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers_1.Output.Forbidden.Body) {
+                public init(body: Operations.UserController_batchUpdateUsers.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
-            /// Caller lacks the required role in the current tenant
+            /// Caller may not make this change to user accounts
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.batchUpdateUsers_1.Output.Forbidden)
+            case forbidden(Operations.UserController_batchUpdateUsers.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.batchUpdateUsers_1.Output.Forbidden {
+            public var forbidden: Operations.UserController_batchUpdateUsers.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -4156,26 +1926,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers_1.Output.NotFound.Body
+                public var body: Operations.UserController_batchUpdateUsers.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers_1.Output.NotFound.Body) {
+                public init(body: Operations.UserController_batchUpdateUsers.Output.NotFound.Body) {
                     self.body = body
                 }
             }
             /// Not Found
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.batchUpdateUsers_1.Output.NotFound)
+            case notFound(Operations.UserController_batchUpdateUsers.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.batchUpdateUsers_1.Output.NotFound {
+            public var notFound: Operations.UserController_batchUpdateUsers.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -4207,26 +1977,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers_1.Output.Conflict.Body
+                public var body: Operations.UserController_batchUpdateUsers.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers_1.Output.Conflict.Body) {
+                public init(body: Operations.UserController_batchUpdateUsers.Output.Conflict.Body) {
                     self.body = body
                 }
             }
-            /// Conflict
+            /// An email address or phone number is already in use, or a user also belongs to another organization and the entry names a field only they may change
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.batchUpdateUsers_1.Output.Conflict)
+            case conflict(Operations.UserController_batchUpdateUsers.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.batchUpdateUsers_1.Output.Conflict {
+            public var conflict: Operations.UserController_batchUpdateUsers.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -4258,26 +2028,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers_1.Output.UnprocessableContent.Body
+                public var body: Operations.UserController_batchUpdateUsers.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers_1.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserController_batchUpdateUsers.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.batchUpdateUsers_1.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserController_batchUpdateUsers.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.batchUpdateUsers_1.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserController_batchUpdateUsers.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -4309,26 +2079,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers_1.Output.InternalServerError.Body
+                public var body: Operations.UserController_batchUpdateUsers.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers_1.Output.InternalServerError.Body) {
+                public init(body: Operations.UserController_batchUpdateUsers.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.batchUpdateUsers_1.Output.InternalServerError)
+            case internalServerError(Operations.UserController_batchUpdateUsers.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.batchUpdateUsers_1.Output.InternalServerError {
+            public var internalServerError: Operations.UserController_batchUpdateUsers.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -4360,26 +2130,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers_1.Output.BadGateway.Body
+                public var body: Operations.UserController_batchUpdateUsers.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers_1.Output.BadGateway.Body) {
+                public init(body: Operations.UserController_batchUpdateUsers.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(batchUpdateUsers_1)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/batch/patch(UserController_batchUpdateUsers)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.batchUpdateUsers_1.Output.BadGateway)
+            case badGateway(Operations.UserController_batchUpdateUsers.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.batchUpdateUsers_1.Output.BadGateway {
+            public var badGateway: Operations.UserController_batchUpdateUsers.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -4425,30 +2195,30 @@ public enum Operations {
     }
     /// Get the current user
     ///
-    /// Resolves the caller's user record from their Keycloak identity.
+    /// Resolves the caller's user record from their identity provider account. This is the first call an app makes after sign-in, and it is where an accepted invitation becomes an employee: the account is linked only when the provider says this account accepted it and its verified address is exactly the invited one.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)`.
-    public enum getCurrentUser {
-        public static let id: Swift.String = "getCurrentUser"
+    /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)`.
+    public enum UserControllerWeb_getCurrentUser {
+        public static let id: Swift.String = "UserControllerWeb_getCurrentUser"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/web/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.getCurrentUser.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_getCurrentUser.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.getCurrentUser.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_getCurrentUser.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.getCurrentUser.Input.Headers
+            public var headers: Operations.UserControllerWeb_getCurrentUser.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
-            public init(headers: Operations.getCurrentUser.Input.Headers = .init()) {
+            public init(headers: Operations.UserControllerWeb_getCurrentUser.Input.Headers = .init()) {
                 self.headers = headers
             }
         }
@@ -4472,26 +2242,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getCurrentUser.Output.Ok.Body
+                public var body: Operations.UserControllerWeb_getCurrentUser.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getCurrentUser.Output.Ok.Body) {
+                public init(body: Operations.UserControllerWeb_getCurrentUser.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// User returned
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.getCurrentUser.Output.Ok)
+            case ok(Operations.UserControllerWeb_getCurrentUser.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.getCurrentUser.Output.Ok {
+            public var ok: Operations.UserControllerWeb_getCurrentUser.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -4523,26 +2293,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getCurrentUser.Output.BadRequest.Body
+                public var body: Operations.UserControllerWeb_getCurrentUser.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getCurrentUser.Output.BadRequest.Body) {
+                public init(body: Operations.UserControllerWeb_getCurrentUser.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// Bad Request
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.getCurrentUser.Output.BadRequest)
+            case badRequest(Operations.UserControllerWeb_getCurrentUser.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.getCurrentUser.Output.BadRequest {
+            public var badRequest: Operations.UserControllerWeb_getCurrentUser.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -4574,26 +2344,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getCurrentUser.Output.Unauthorized.Body
+                public var body: Operations.UserControllerWeb_getCurrentUser.Output.Unauthorized.Body
                 /// Creates a new `Unauthorized`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getCurrentUser.Output.Unauthorized.Body) {
+                public init(body: Operations.UserControllerWeb_getCurrentUser.Output.Unauthorized.Body) {
                     self.body = body
                 }
             }
             /// Caller is not authenticated
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)/responses/401`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)/responses/401`.
             ///
             /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.getCurrentUser.Output.Unauthorized)
+            case unauthorized(Operations.UserControllerWeb_getCurrentUser.Output.Unauthorized)
             /// The associated value of the enum case if `self` is `.unauthorized`.
             ///
             /// - Throws: An error if `self` is not `.unauthorized`.
             /// - SeeAlso: `.unauthorized`.
-            public var unauthorized: Operations.getCurrentUser.Output.Unauthorized {
+            public var unauthorized: Operations.UserControllerWeb_getCurrentUser.Output.Unauthorized {
                 get throws {
                     switch self {
                     case let .unauthorized(response):
@@ -4625,26 +2395,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getCurrentUser.Output.Code402.Body
+                public var body: Operations.UserControllerWeb_getCurrentUser.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getCurrentUser.Output.Code402.Body) {
+                public init(body: Operations.UserControllerWeb_getCurrentUser.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.getCurrentUser.Output.Code402)
+            case code402(Operations.UserControllerWeb_getCurrentUser.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.getCurrentUser.Output.Code402 {
+            public var code402: Operations.UserControllerWeb_getCurrentUser.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -4676,26 +2446,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getCurrentUser.Output.Forbidden.Body
+                public var body: Operations.UserControllerWeb_getCurrentUser.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getCurrentUser.Output.Forbidden.Body) {
+                public init(body: Operations.UserControllerWeb_getCurrentUser.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
             /// Forbidden
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.getCurrentUser.Output.Forbidden)
+            case forbidden(Operations.UserControllerWeb_getCurrentUser.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.getCurrentUser.Output.Forbidden {
+            public var forbidden: Operations.UserControllerWeb_getCurrentUser.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -4727,26 +2497,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getCurrentUser.Output.NotFound.Body
+                public var body: Operations.UserControllerWeb_getCurrentUser.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getCurrentUser.Output.NotFound.Body) {
+                public init(body: Operations.UserControllerWeb_getCurrentUser.Output.NotFound.Body) {
                     self.body = body
                 }
             }
-            /// No user matches the caller's Keycloak identity
+            /// No user matches the caller's account, and no invitation it accepted could be linked
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.getCurrentUser.Output.NotFound)
+            case notFound(Operations.UserControllerWeb_getCurrentUser.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.getCurrentUser.Output.NotFound {
+            public var notFound: Operations.UserControllerWeb_getCurrentUser.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -4778,26 +2548,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getCurrentUser.Output.Conflict.Body
+                public var body: Operations.UserControllerWeb_getCurrentUser.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getCurrentUser.Output.Conflict.Body) {
+                public init(body: Operations.UserControllerWeb_getCurrentUser.Output.Conflict.Body) {
                     self.body = body
                 }
             }
             /// Conflict
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.getCurrentUser.Output.Conflict)
+            case conflict(Operations.UserControllerWeb_getCurrentUser.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.getCurrentUser.Output.Conflict {
+            public var conflict: Operations.UserControllerWeb_getCurrentUser.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -4829,26 +2599,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getCurrentUser.Output.UnprocessableContent.Body
+                public var body: Operations.UserControllerWeb_getCurrentUser.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getCurrentUser.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserControllerWeb_getCurrentUser.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.getCurrentUser.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserControllerWeb_getCurrentUser.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.getCurrentUser.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserControllerWeb_getCurrentUser.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -4880,26 +2650,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getCurrentUser.Output.InternalServerError.Body
+                public var body: Operations.UserControllerWeb_getCurrentUser.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getCurrentUser.Output.InternalServerError.Body) {
+                public init(body: Operations.UserControllerWeb_getCurrentUser.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.getCurrentUser.Output.InternalServerError)
+            case internalServerError(Operations.UserControllerWeb_getCurrentUser.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.getCurrentUser.Output.InternalServerError {
+            public var internalServerError: Operations.UserControllerWeb_getCurrentUser.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -4931,26 +2701,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getCurrentUser.Output.BadGateway.Body
+                public var body: Operations.UserControllerWeb_getCurrentUser.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getCurrentUser.Output.BadGateway.Body) {
+                public init(body: Operations.UserControllerWeb_getCurrentUser.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/get(getCurrentUser)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/get(UserControllerWeb_getCurrentUser)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.getCurrentUser.Output.BadGateway)
+            case badGateway(Operations.UserControllerWeb_getCurrentUser.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.getCurrentUser.Output.BadGateway {
+            public var badGateway: Operations.UserControllerWeb_getCurrentUser.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -4999,9 +2769,9 @@ public enum Operations {
     /// Returns a single page of user accounts. The pageNo and pageSize parameters control paging; only the page content is returned, without paging metadata.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/all`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)`.
-    public enum readAllUsers {
-        public static let id: Swift.String = "readAllUsers"
+    /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)`.
+    public enum UserControllerWeb_readAllUsers {
+        public static let id: Swift.String = "UserControllerWeb_readAllUsers"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/web/all/GET/query`.
             public struct Query: Sendable, Hashable {
@@ -5026,27 +2796,27 @@ public enum Operations {
                     self.pageSize = pageSize
                 }
             }
-            public var query: Operations.readAllUsers.Input.Query
+            public var query: Operations.UserControllerWeb_readAllUsers.Input.Query
             /// - Remark: Generated from `#/paths/api/v1/user/web/all/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAllUsers.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_readAllUsers.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAllUsers.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_readAllUsers.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.readAllUsers.Input.Headers
+            public var headers: Operations.UserControllerWeb_readAllUsers.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - query:
             ///   - headers:
             public init(
-                query: Operations.readAllUsers.Input.Query = .init(),
-                headers: Operations.readAllUsers.Input.Headers = .init()
+                query: Operations.UserControllerWeb_readAllUsers.Input.Query = .init(),
+                headers: Operations.UserControllerWeb_readAllUsers.Input.Headers = .init()
             ) {
                 self.query = query
                 self.headers = headers
@@ -5072,26 +2842,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers.Output.Ok.Body
+                public var body: Operations.UserControllerWeb_readAllUsers.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers.Output.Ok.Body) {
+                public init(body: Operations.UserControllerWeb_readAllUsers.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// Page of users returned
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.readAllUsers.Output.Ok)
+            case ok(Operations.UserControllerWeb_readAllUsers.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.readAllUsers.Output.Ok {
+            public var ok: Operations.UserControllerWeb_readAllUsers.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -5123,26 +2893,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers.Output.BadRequest.Body
+                public var body: Operations.UserControllerWeb_readAllUsers.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers.Output.BadRequest.Body) {
+                public init(body: Operations.UserControllerWeb_readAllUsers.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// Bad Request
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.readAllUsers.Output.BadRequest)
+            case badRequest(Operations.UserControllerWeb_readAllUsers.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.readAllUsers.Output.BadRequest {
+            public var badRequest: Operations.UserControllerWeb_readAllUsers.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -5174,26 +2944,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers.Output.Code402.Body
+                public var body: Operations.UserControllerWeb_readAllUsers.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers.Output.Code402.Body) {
+                public init(body: Operations.UserControllerWeb_readAllUsers.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.readAllUsers.Output.Code402)
+            case code402(Operations.UserControllerWeb_readAllUsers.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.readAllUsers.Output.Code402 {
+            public var code402: Operations.UserControllerWeb_readAllUsers.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -5225,26 +2995,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers.Output.Forbidden.Body
+                public var body: Operations.UserControllerWeb_readAllUsers.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers.Output.Forbidden.Body) {
+                public init(body: Operations.UserControllerWeb_readAllUsers.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
-            /// Caller lacks the required role in the current tenant
+            /// Caller may not read user accounts
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.readAllUsers.Output.Forbidden)
+            case forbidden(Operations.UserControllerWeb_readAllUsers.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.readAllUsers.Output.Forbidden {
+            public var forbidden: Operations.UserControllerWeb_readAllUsers.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -5276,26 +3046,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers.Output.NotFound.Body
+                public var body: Operations.UserControllerWeb_readAllUsers.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers.Output.NotFound.Body) {
+                public init(body: Operations.UserControllerWeb_readAllUsers.Output.NotFound.Body) {
                     self.body = body
                 }
             }
             /// Not Found
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.readAllUsers.Output.NotFound)
+            case notFound(Operations.UserControllerWeb_readAllUsers.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.readAllUsers.Output.NotFound {
+            public var notFound: Operations.UserControllerWeb_readAllUsers.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -5327,26 +3097,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers.Output.Conflict.Body
+                public var body: Operations.UserControllerWeb_readAllUsers.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers.Output.Conflict.Body) {
+                public init(body: Operations.UserControllerWeb_readAllUsers.Output.Conflict.Body) {
                     self.body = body
                 }
             }
             /// Conflict
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.readAllUsers.Output.Conflict)
+            case conflict(Operations.UserControllerWeb_readAllUsers.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.readAllUsers.Output.Conflict {
+            public var conflict: Operations.UserControllerWeb_readAllUsers.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -5378,26 +3148,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers.Output.UnprocessableContent.Body
+                public var body: Operations.UserControllerWeb_readAllUsers.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserControllerWeb_readAllUsers.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.readAllUsers.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserControllerWeb_readAllUsers.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.readAllUsers.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserControllerWeb_readAllUsers.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -5429,26 +3199,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers.Output.InternalServerError.Body
+                public var body: Operations.UserControllerWeb_readAllUsers.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers.Output.InternalServerError.Body) {
+                public init(body: Operations.UserControllerWeb_readAllUsers.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.readAllUsers.Output.InternalServerError)
+            case internalServerError(Operations.UserControllerWeb_readAllUsers.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.readAllUsers.Output.InternalServerError {
+            public var internalServerError: Operations.UserControllerWeb_readAllUsers.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -5480,26 +3250,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllUsers.Output.BadGateway.Body
+                public var body: Operations.UserControllerWeb_readAllUsers.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllUsers.Output.BadGateway.Body) {
+                public init(body: Operations.UserControllerWeb_readAllUsers.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(readAllUsers)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/all/get(UserControllerWeb_readAllUsers)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.readAllUsers.Output.BadGateway)
+            case badGateway(Operations.UserControllerWeb_readAllUsers.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.readAllUsers.Output.BadGateway {
+            public var badGateway: Operations.UserControllerWeb_readAllUsers.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -5548,36 +3318,36 @@ public enum Operations {
     /// Applies partial updates to several users in one call. Each entry names a user id and the map of fields to change on that user.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/web/batch`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)`.
-    public enum batchUpdateUsers {
-        public static let id: Swift.String = "batchUpdateUsers"
+    /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)`.
+    public enum UserControllerWeb_batchUpdateUsers {
+        public static let id: Swift.String = "UserControllerWeb_batchUpdateUsers"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/web/batch/PATCH/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.batchUpdateUsers.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_batchUpdateUsers.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.batchUpdateUsers.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_batchUpdateUsers.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.batchUpdateUsers.Input.Headers
+            public var headers: Operations.UserControllerWeb_batchUpdateUsers.Input.Headers
             /// - Remark: Generated from `#/paths/api/v1/user/web/batch/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
                 /// - Remark: Generated from `#/paths/api/v1/user/web/batch/PATCH/requestBody/content/application\/json`.
                 case json([Components.Schemas.UserPatchDto])
             }
-            public var body: Operations.batchUpdateUsers.Input.Body
+            public var body: Operations.UserControllerWeb_batchUpdateUsers.Input.Body
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
             ///   - body:
             public init(
-                headers: Operations.batchUpdateUsers.Input.Headers = .init(),
-                body: Operations.batchUpdateUsers.Input.Body
+                headers: Operations.UserControllerWeb_batchUpdateUsers.Input.Headers = .init(),
+                body: Operations.UserControllerWeb_batchUpdateUsers.Input.Body
             ) {
                 self.headers = headers
                 self.body = body
@@ -5603,26 +3373,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers.Output.Ok.Body
+                public var body: Operations.UserControllerWeb_batchUpdateUsers.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers.Output.Ok.Body) {
+                public init(body: Operations.UserControllerWeb_batchUpdateUsers.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// Batch update applied
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.batchUpdateUsers.Output.Ok)
+            case ok(Operations.UserControllerWeb_batchUpdateUsers.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.batchUpdateUsers.Output.Ok {
+            public var ok: Operations.UserControllerWeb_batchUpdateUsers.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -5654,26 +3424,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers.Output.BadRequest.Body
+                public var body: Operations.UserControllerWeb_batchUpdateUsers.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers.Output.BadRequest.Body) {
+                public init(body: Operations.UserControllerWeb_batchUpdateUsers.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// One of the update entries failed validation
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.batchUpdateUsers.Output.BadRequest)
+            case badRequest(Operations.UserControllerWeb_batchUpdateUsers.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.batchUpdateUsers.Output.BadRequest {
+            public var badRequest: Operations.UserControllerWeb_batchUpdateUsers.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -5705,26 +3475,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers.Output.Code402.Body
+                public var body: Operations.UserControllerWeb_batchUpdateUsers.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers.Output.Code402.Body) {
+                public init(body: Operations.UserControllerWeb_batchUpdateUsers.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.batchUpdateUsers.Output.Code402)
+            case code402(Operations.UserControllerWeb_batchUpdateUsers.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.batchUpdateUsers.Output.Code402 {
+            public var code402: Operations.UserControllerWeb_batchUpdateUsers.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -5756,26 +3526,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers.Output.Forbidden.Body
+                public var body: Operations.UserControllerWeb_batchUpdateUsers.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers.Output.Forbidden.Body) {
+                public init(body: Operations.UserControllerWeb_batchUpdateUsers.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
-            /// Caller lacks the required role in the current tenant
+            /// Caller may not make this change to user accounts
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.batchUpdateUsers.Output.Forbidden)
+            case forbidden(Operations.UserControllerWeb_batchUpdateUsers.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.batchUpdateUsers.Output.Forbidden {
+            public var forbidden: Operations.UserControllerWeb_batchUpdateUsers.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -5807,26 +3577,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers.Output.NotFound.Body
+                public var body: Operations.UserControllerWeb_batchUpdateUsers.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers.Output.NotFound.Body) {
+                public init(body: Operations.UserControllerWeb_batchUpdateUsers.Output.NotFound.Body) {
                     self.body = body
                 }
             }
             /// Not Found
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.batchUpdateUsers.Output.NotFound)
+            case notFound(Operations.UserControllerWeb_batchUpdateUsers.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.batchUpdateUsers.Output.NotFound {
+            public var notFound: Operations.UserControllerWeb_batchUpdateUsers.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -5858,26 +3628,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers.Output.Conflict.Body
+                public var body: Operations.UserControllerWeb_batchUpdateUsers.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers.Output.Conflict.Body) {
+                public init(body: Operations.UserControllerWeb_batchUpdateUsers.Output.Conflict.Body) {
                     self.body = body
                 }
             }
-            /// Conflict
+            /// An email address or phone number is already in use, or a user also belongs to another organization and the entry names a field only they may change
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.batchUpdateUsers.Output.Conflict)
+            case conflict(Operations.UserControllerWeb_batchUpdateUsers.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.batchUpdateUsers.Output.Conflict {
+            public var conflict: Operations.UserControllerWeb_batchUpdateUsers.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -5909,26 +3679,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers.Output.UnprocessableContent.Body
+                public var body: Operations.UserControllerWeb_batchUpdateUsers.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserControllerWeb_batchUpdateUsers.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.batchUpdateUsers.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserControllerWeb_batchUpdateUsers.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.batchUpdateUsers.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserControllerWeb_batchUpdateUsers.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -5960,26 +3730,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers.Output.InternalServerError.Body
+                public var body: Operations.UserControllerWeb_batchUpdateUsers.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers.Output.InternalServerError.Body) {
+                public init(body: Operations.UserControllerWeb_batchUpdateUsers.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.batchUpdateUsers.Output.InternalServerError)
+            case internalServerError(Operations.UserControllerWeb_batchUpdateUsers.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.batchUpdateUsers.Output.InternalServerError {
+            public var internalServerError: Operations.UserControllerWeb_batchUpdateUsers.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -6011,26 +3781,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.batchUpdateUsers.Output.BadGateway.Body
+                public var body: Operations.UserControllerWeb_batchUpdateUsers.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.batchUpdateUsers.Output.BadGateway.Body) {
+                public init(body: Operations.UserControllerWeb_batchUpdateUsers.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(batchUpdateUsers)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/batch/patch(UserControllerWeb_batchUpdateUsers)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.batchUpdateUsers.Output.BadGateway)
+            case badGateway(Operations.UserControllerWeb_batchUpdateUsers.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.batchUpdateUsers.Output.BadGateway {
+            public var badGateway: Operations.UserControllerWeb_batchUpdateUsers.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -6079,27 +3849,27 @@ public enum Operations {
     /// Returns every employee record linked to the caller's user account, across the organizations they belong to.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/employees`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)`.
-    public enum getEmployeesForCurrentUser {
-        public static let id: Swift.String = "getEmployeesForCurrentUser"
+    /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)`.
+    public enum UserControllerWeb_getEmployeesForCurrentUser {
+        public static let id: Swift.String = "UserControllerWeb_getEmployeesForCurrentUser"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/web/employees/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.getEmployeesForCurrentUser.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_getEmployeesForCurrentUser.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.getEmployeesForCurrentUser.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_getEmployeesForCurrentUser.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.getEmployeesForCurrentUser.Input.Headers
+            public var headers: Operations.UserControllerWeb_getEmployeesForCurrentUser.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
-            public init(headers: Operations.getEmployeesForCurrentUser.Input.Headers = .init()) {
+            public init(headers: Operations.UserControllerWeb_getEmployeesForCurrentUser.Input.Headers = .init()) {
                 self.headers = headers
             }
         }
@@ -6123,26 +3893,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getEmployeesForCurrentUser.Output.Ok.Body
+                public var body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getEmployeesForCurrentUser.Output.Ok.Body) {
+                public init(body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// Employee records returned
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.getEmployeesForCurrentUser.Output.Ok)
+            case ok(Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.getEmployeesForCurrentUser.Output.Ok {
+            public var ok: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -6174,26 +3944,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getEmployeesForCurrentUser.Output.BadRequest.Body
+                public var body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getEmployeesForCurrentUser.Output.BadRequest.Body) {
+                public init(body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// Bad Request
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.getEmployeesForCurrentUser.Output.BadRequest)
+            case badRequest(Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.getEmployeesForCurrentUser.Output.BadRequest {
+            public var badRequest: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -6225,26 +3995,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getEmployeesForCurrentUser.Output.Unauthorized.Body
+                public var body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Unauthorized.Body
                 /// Creates a new `Unauthorized`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getEmployeesForCurrentUser.Output.Unauthorized.Body) {
+                public init(body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Unauthorized.Body) {
                     self.body = body
                 }
             }
             /// Caller is not authenticated
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)/responses/401`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)/responses/401`.
             ///
             /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.getEmployeesForCurrentUser.Output.Unauthorized)
+            case unauthorized(Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Unauthorized)
             /// The associated value of the enum case if `self` is `.unauthorized`.
             ///
             /// - Throws: An error if `self` is not `.unauthorized`.
             /// - SeeAlso: `.unauthorized`.
-            public var unauthorized: Operations.getEmployeesForCurrentUser.Output.Unauthorized {
+            public var unauthorized: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Unauthorized {
                 get throws {
                     switch self {
                     case let .unauthorized(response):
@@ -6276,26 +4046,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getEmployeesForCurrentUser.Output.Code402.Body
+                public var body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getEmployeesForCurrentUser.Output.Code402.Body) {
+                public init(body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.getEmployeesForCurrentUser.Output.Code402)
+            case code402(Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.getEmployeesForCurrentUser.Output.Code402 {
+            public var code402: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -6327,26 +4097,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getEmployeesForCurrentUser.Output.Forbidden.Body
+                public var body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getEmployeesForCurrentUser.Output.Forbidden.Body) {
+                public init(body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
             /// Forbidden
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.getEmployeesForCurrentUser.Output.Forbidden)
+            case forbidden(Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.getEmployeesForCurrentUser.Output.Forbidden {
+            public var forbidden: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -6378,26 +4148,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getEmployeesForCurrentUser.Output.NotFound.Body
+                public var body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getEmployeesForCurrentUser.Output.NotFound.Body) {
+                public init(body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.NotFound.Body) {
                     self.body = body
                 }
             }
             /// Not Found
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.getEmployeesForCurrentUser.Output.NotFound)
+            case notFound(Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.getEmployeesForCurrentUser.Output.NotFound {
+            public var notFound: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -6429,26 +4199,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getEmployeesForCurrentUser.Output.Conflict.Body
+                public var body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getEmployeesForCurrentUser.Output.Conflict.Body) {
+                public init(body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Conflict.Body) {
                     self.body = body
                 }
             }
             /// Conflict
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.getEmployeesForCurrentUser.Output.Conflict)
+            case conflict(Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.getEmployeesForCurrentUser.Output.Conflict {
+            public var conflict: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -6480,26 +4250,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getEmployeesForCurrentUser.Output.UnprocessableContent.Body
+                public var body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getEmployeesForCurrentUser.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.getEmployeesForCurrentUser.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.getEmployeesForCurrentUser.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -6531,26 +4301,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getEmployeesForCurrentUser.Output.InternalServerError.Body
+                public var body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getEmployeesForCurrentUser.Output.InternalServerError.Body) {
+                public init(body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.getEmployeesForCurrentUser.Output.InternalServerError)
+            case internalServerError(Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.getEmployeesForCurrentUser.Output.InternalServerError {
+            public var internalServerError: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -6582,26 +4352,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.getEmployeesForCurrentUser.Output.BadGateway.Body
+                public var body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.getEmployeesForCurrentUser.Output.BadGateway.Body) {
+                public init(body: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(getEmployeesForCurrentUser)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/employees/get(UserControllerWeb_getEmployeesForCurrentUser)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.getEmployeesForCurrentUser.Output.BadGateway)
+            case badGateway(Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.getEmployeesForCurrentUser.Output.BadGateway {
+            public var badGateway: Operations.UserControllerWeb_getEmployeesForCurrentUser.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -6650,9 +4420,9 @@ public enum Operations {
     /// Applies field updates from a multipart request. The data part carries the changed fields as JSON, and the optional profilePicture and cv parts replace those files. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/web/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)`.
-    public enum partialUpdateAUser_1 {
-        public static let id: Swift.String = "partialUpdateAUser_1"
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)`.
+    public enum UserControllerWeb_partialUpdateAUser {
+        public static let id: Swift.String = "UserControllerWeb_partialUpdateAUser"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/web/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
@@ -6666,27 +4436,27 @@ public enum Operations {
                     self.id = id
                 }
             }
-            public var path: Operations.partialUpdateAUser_1.Input.Path
+            public var path: Operations.UserControllerWeb_partialUpdateAUser.Input.Path
             /// - Remark: Generated from `#/paths/api/v1/user/web/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.partialUpdateAUser_1.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_partialUpdateAUser.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.partialUpdateAUser_1.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_partialUpdateAUser.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.partialUpdateAUser_1.Input.Headers
+            public var headers: Operations.UserControllerWeb_partialUpdateAUser.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - path:
             ///   - headers:
             public init(
-                path: Operations.partialUpdateAUser_1.Input.Path,
-                headers: Operations.partialUpdateAUser_1.Input.Headers = .init()
+                path: Operations.UserControllerWeb_partialUpdateAUser.Input.Path,
+                headers: Operations.UserControllerWeb_partialUpdateAUser.Input.Headers = .init()
             ) {
                 self.path = path
                 self.headers = headers
@@ -6712,26 +4482,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser_1.Output.Ok.Body
+                public var body: Operations.UserControllerWeb_partialUpdateAUser.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser_1.Output.Ok.Body) {
+                public init(body: Operations.UserControllerWeb_partialUpdateAUser.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// User updated
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.partialUpdateAUser_1.Output.Ok)
+            case ok(Operations.UserControllerWeb_partialUpdateAUser.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.partialUpdateAUser_1.Output.Ok {
+            public var ok: Operations.UserControllerWeb_partialUpdateAUser.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -6763,26 +4533,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser_1.Output.BadRequest.Body
+                public var body: Operations.UserControllerWeb_partialUpdateAUser.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser_1.Output.BadRequest.Body) {
+                public init(body: Operations.UserControllerWeb_partialUpdateAUser.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// The data part is not valid JSON, or a field failed validation
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.partialUpdateAUser_1.Output.BadRequest)
+            case badRequest(Operations.UserControllerWeb_partialUpdateAUser.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.partialUpdateAUser_1.Output.BadRequest {
+            public var badRequest: Operations.UserControllerWeb_partialUpdateAUser.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -6814,26 +4584,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser_1.Output.Code402.Body
+                public var body: Operations.UserControllerWeb_partialUpdateAUser.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser_1.Output.Code402.Body) {
+                public init(body: Operations.UserControllerWeb_partialUpdateAUser.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.partialUpdateAUser_1.Output.Code402)
+            case code402(Operations.UserControllerWeb_partialUpdateAUser.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.partialUpdateAUser_1.Output.Code402 {
+            public var code402: Operations.UserControllerWeb_partialUpdateAUser.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -6865,26 +4635,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser_1.Output.Forbidden.Body
+                public var body: Operations.UserControllerWeb_partialUpdateAUser.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser_1.Output.Forbidden.Body) {
+                public init(body: Operations.UserControllerWeb_partialUpdateAUser.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
-            /// Caller is neither the user nor a system admin
+            /// Caller is not the user and may not manage user accounts
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.partialUpdateAUser_1.Output.Forbidden)
+            case forbidden(Operations.UserControllerWeb_partialUpdateAUser.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.partialUpdateAUser_1.Output.Forbidden {
+            public var forbidden: Operations.UserControllerWeb_partialUpdateAUser.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -6916,26 +4686,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser_1.Output.NotFound.Body
+                public var body: Operations.UserControllerWeb_partialUpdateAUser.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser_1.Output.NotFound.Body) {
+                public init(body: Operations.UserControllerWeb_partialUpdateAUser.Output.NotFound.Body) {
                     self.body = body
                 }
             }
-            /// No user with the given id
+            /// No user with the given id in this organization
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.partialUpdateAUser_1.Output.NotFound)
+            case notFound(Operations.UserControllerWeb_partialUpdateAUser.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.partialUpdateAUser_1.Output.NotFound {
+            public var notFound: Operations.UserControllerWeb_partialUpdateAUser.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -6967,26 +4737,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser_1.Output.Conflict.Body
+                public var body: Operations.UserControllerWeb_partialUpdateAUser.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser_1.Output.Conflict.Body) {
+                public init(body: Operations.UserControllerWeb_partialUpdateAUser.Output.Conflict.Body) {
                     self.body = body
                 }
             }
-            /// Conflict
+            /// The email address or phone number is already in use, or the user also belongs to another organization and the change names a field only they may change
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.partialUpdateAUser_1.Output.Conflict)
+            case conflict(Operations.UserControllerWeb_partialUpdateAUser.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.partialUpdateAUser_1.Output.Conflict {
+            public var conflict: Operations.UserControllerWeb_partialUpdateAUser.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -7018,26 +4788,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser_1.Output.UnprocessableContent.Body
+                public var body: Operations.UserControllerWeb_partialUpdateAUser.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser_1.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserControllerWeb_partialUpdateAUser.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.partialUpdateAUser_1.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserControllerWeb_partialUpdateAUser.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.partialUpdateAUser_1.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserControllerWeb_partialUpdateAUser.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -7069,26 +4839,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser_1.Output.InternalServerError.Body
+                public var body: Operations.UserControllerWeb_partialUpdateAUser.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser_1.Output.InternalServerError.Body) {
+                public init(body: Operations.UserControllerWeb_partialUpdateAUser.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.partialUpdateAUser_1.Output.InternalServerError)
+            case internalServerError(Operations.UserControllerWeb_partialUpdateAUser.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.partialUpdateAUser_1.Output.InternalServerError {
+            public var internalServerError: Operations.UserControllerWeb_partialUpdateAUser.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -7120,26 +4890,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser_1.Output.BadGateway.Body
+                public var body: Operations.UserControllerWeb_partialUpdateAUser.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser_1.Output.BadGateway.Body) {
+                public init(body: Operations.UserControllerWeb_partialUpdateAUser.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(partialUpdateAUser_1)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/patch(UserControllerWeb_partialUpdateAUser)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.partialUpdateAUser_1.Output.BadGateway)
+            case badGateway(Operations.UserControllerWeb_partialUpdateAUser.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.partialUpdateAUser_1.Output.BadGateway {
+            public var badGateway: Operations.UserControllerWeb_partialUpdateAUser.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -7188,9 +4958,9 @@ public enum Operations {
     /// Deletes the user account with the given id.
     ///
     /// - Remark: HTTP `DELETE /api/v1/user/web/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)`.
-    public enum deleteAnUser_1 {
-        public static let id: Swift.String = "deleteAnUser_1"
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)`.
+    public enum UserControllerWeb_deleteAnUser {
+        public static let id: Swift.String = "UserControllerWeb_deleteAnUser"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/web/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
@@ -7204,27 +4974,27 @@ public enum Operations {
                     self.id = id
                 }
             }
-            public var path: Operations.deleteAnUser_1.Input.Path
+            public var path: Operations.UserControllerWeb_deleteAnUser.Input.Path
             /// - Remark: Generated from `#/paths/api/v1/user/web/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.deleteAnUser_1.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_deleteAnUser.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.deleteAnUser_1.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_deleteAnUser.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.deleteAnUser_1.Input.Headers
+            public var headers: Operations.UserControllerWeb_deleteAnUser.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - path:
             ///   - headers:
             public init(
-                path: Operations.deleteAnUser_1.Input.Path,
-                headers: Operations.deleteAnUser_1.Input.Headers = .init()
+                path: Operations.UserControllerWeb_deleteAnUser.Input.Path,
+                headers: Operations.UserControllerWeb_deleteAnUser.Input.Headers = .init()
             ) {
                 self.path = path
                 self.headers = headers
@@ -7250,26 +5020,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser_1.Output.Ok.Body
+                public var body: Operations.UserControllerWeb_deleteAnUser.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser_1.Output.Ok.Body) {
+                public init(body: Operations.UserControllerWeb_deleteAnUser.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// User deleted
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.deleteAnUser_1.Output.Ok)
+            case ok(Operations.UserControllerWeb_deleteAnUser.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.deleteAnUser_1.Output.Ok {
+            public var ok: Operations.UserControllerWeb_deleteAnUser.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -7301,26 +5071,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser_1.Output.BadRequest.Body
+                public var body: Operations.UserControllerWeb_deleteAnUser.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser_1.Output.BadRequest.Body) {
+                public init(body: Operations.UserControllerWeb_deleteAnUser.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// Bad Request
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.deleteAnUser_1.Output.BadRequest)
+            case badRequest(Operations.UserControllerWeb_deleteAnUser.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.deleteAnUser_1.Output.BadRequest {
+            public var badRequest: Operations.UserControllerWeb_deleteAnUser.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -7352,26 +5122,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser_1.Output.Code402.Body
+                public var body: Operations.UserControllerWeb_deleteAnUser.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser_1.Output.Code402.Body) {
+                public init(body: Operations.UserControllerWeb_deleteAnUser.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.deleteAnUser_1.Output.Code402)
+            case code402(Operations.UserControllerWeb_deleteAnUser.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.deleteAnUser_1.Output.Code402 {
+            public var code402: Operations.UserControllerWeb_deleteAnUser.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -7403,26 +5173,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser_1.Output.Forbidden.Body
+                public var body: Operations.UserControllerWeb_deleteAnUser.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser_1.Output.Forbidden.Body) {
+                public init(body: Operations.UserControllerWeb_deleteAnUser.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
-            /// Caller lacks the required role in the current tenant
+            /// Caller may not make this change to user accounts
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.deleteAnUser_1.Output.Forbidden)
+            case forbidden(Operations.UserControllerWeb_deleteAnUser.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.deleteAnUser_1.Output.Forbidden {
+            public var forbidden: Operations.UserControllerWeb_deleteAnUser.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -7454,26 +5224,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser_1.Output.NotFound.Body
+                public var body: Operations.UserControllerWeb_deleteAnUser.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser_1.Output.NotFound.Body) {
+                public init(body: Operations.UserControllerWeb_deleteAnUser.Output.NotFound.Body) {
                     self.body = body
                 }
             }
-            /// No user with the given id
+            /// No user with the given id in this organization
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.deleteAnUser_1.Output.NotFound)
+            case notFound(Operations.UserControllerWeb_deleteAnUser.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.deleteAnUser_1.Output.NotFound {
+            public var notFound: Operations.UserControllerWeb_deleteAnUser.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -7505,26 +5275,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser_1.Output.Conflict.Body
+                public var body: Operations.UserControllerWeb_deleteAnUser.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser_1.Output.Conflict.Body) {
+                public init(body: Operations.UserControllerWeb_deleteAnUser.Output.Conflict.Body) {
                     self.body = body
                 }
             }
-            /// Conflict
+            /// The user also belongs to another organization, so the account is not deleted
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.deleteAnUser_1.Output.Conflict)
+            case conflict(Operations.UserControllerWeb_deleteAnUser.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.deleteAnUser_1.Output.Conflict {
+            public var conflict: Operations.UserControllerWeb_deleteAnUser.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -7556,26 +5326,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser_1.Output.UnprocessableContent.Body
+                public var body: Operations.UserControllerWeb_deleteAnUser.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser_1.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserControllerWeb_deleteAnUser.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.deleteAnUser_1.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserControllerWeb_deleteAnUser.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.deleteAnUser_1.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserControllerWeb_deleteAnUser.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -7607,26 +5377,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser_1.Output.InternalServerError.Body
+                public var body: Operations.UserControllerWeb_deleteAnUser.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser_1.Output.InternalServerError.Body) {
+                public init(body: Operations.UserControllerWeb_deleteAnUser.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.deleteAnUser_1.Output.InternalServerError)
+            case internalServerError(Operations.UserControllerWeb_deleteAnUser.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.deleteAnUser_1.Output.InternalServerError {
+            public var internalServerError: Operations.UserControllerWeb_deleteAnUser.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -7658,26 +5428,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser_1.Output.BadGateway.Body
+                public var body: Operations.UserControllerWeb_deleteAnUser.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser_1.Output.BadGateway.Body) {
+                public init(body: Operations.UserControllerWeb_deleteAnUser.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(deleteAnUser_1)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{id}/delete(UserControllerWeb_deleteAnUser)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.deleteAnUser_1.Output.BadGateway)
+            case badGateway(Operations.UserControllerWeb_deleteAnUser.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.deleteAnUser_1.Output.BadGateway {
+            public var badGateway: Operations.UserControllerWeb_deleteAnUser.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -7726,9 +5496,9 @@ public enum Operations {
     /// Returns every organization the given user belongs to. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `GET /api/v1/user/web/{userId}/organizations`.
-    /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)`.
-    public enum readAllOrganizationsForCurrentUser_1 {
-        public static let id: Swift.String = "readAllOrganizationsForCurrentUser_1"
+    /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)`.
+    public enum UserControllerWeb_readAllOrganizationsForCurrentUser {
+        public static let id: Swift.String = "UserControllerWeb_readAllOrganizationsForCurrentUser"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/web/{userId}/organizations/GET/path`.
             public struct Path: Sendable, Hashable {
@@ -7742,27 +5512,27 @@ public enum Operations {
                     self.userId = userId
                 }
             }
-            public var path: Operations.readAllOrganizationsForCurrentUser_1.Input.Path
+            public var path: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input.Path
             /// - Remark: Generated from `#/paths/api/v1/user/web/{userId}/organizations/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAllOrganizationsForCurrentUser_1.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAllOrganizationsForCurrentUser_1.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.readAllOrganizationsForCurrentUser_1.Input.Headers
+            public var headers: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - path:
             ///   - headers:
             public init(
-                path: Operations.readAllOrganizationsForCurrentUser_1.Input.Path,
-                headers: Operations.readAllOrganizationsForCurrentUser_1.Input.Headers = .init()
+                path: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input.Path,
+                headers: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input.Headers = .init()
             ) {
                 self.path = path
                 self.headers = headers
@@ -7788,26 +5558,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser_1.Output.Ok.Body
+                public var body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser_1.Output.Ok.Body) {
+                public init(body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// Organizations returned
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.readAllOrganizationsForCurrentUser_1.Output.Ok)
+            case ok(Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.readAllOrganizationsForCurrentUser_1.Output.Ok {
+            public var ok: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -7839,26 +5609,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser_1.Output.BadRequest.Body
+                public var body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser_1.Output.BadRequest.Body) {
+                public init(body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// Bad Request
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.readAllOrganizationsForCurrentUser_1.Output.BadRequest)
+            case badRequest(Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.readAllOrganizationsForCurrentUser_1.Output.BadRequest {
+            public var badRequest: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -7890,26 +5660,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser_1.Output.Code402.Body
+                public var body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser_1.Output.Code402.Body) {
+                public init(body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.readAllOrganizationsForCurrentUser_1.Output.Code402)
+            case code402(Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.readAllOrganizationsForCurrentUser_1.Output.Code402 {
+            public var code402: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -7941,26 +5711,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser_1.Output.Forbidden.Body
+                public var body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser_1.Output.Forbidden.Body) {
+                public init(body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
-            /// Caller is neither the user nor a system admin
+            /// Caller is not the user and may not manage user accounts
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.readAllOrganizationsForCurrentUser_1.Output.Forbidden)
+            case forbidden(Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.readAllOrganizationsForCurrentUser_1.Output.Forbidden {
+            public var forbidden: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -7992,26 +5762,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser_1.Output.NotFound.Body
+                public var body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser_1.Output.NotFound.Body) {
+                public init(body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.NotFound.Body) {
                     self.body = body
                 }
             }
             /// No user with the given id
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.readAllOrganizationsForCurrentUser_1.Output.NotFound)
+            case notFound(Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.readAllOrganizationsForCurrentUser_1.Output.NotFound {
+            public var notFound: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -8043,26 +5813,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser_1.Output.Conflict.Body
+                public var body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser_1.Output.Conflict.Body) {
+                public init(body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Conflict.Body) {
                     self.body = body
                 }
             }
             /// Conflict
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.readAllOrganizationsForCurrentUser_1.Output.Conflict)
+            case conflict(Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.readAllOrganizationsForCurrentUser_1.Output.Conflict {
+            public var conflict: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -8094,26 +5864,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser_1.Output.UnprocessableContent.Body
+                public var body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser_1.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.readAllOrganizationsForCurrentUser_1.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.readAllOrganizationsForCurrentUser_1.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -8145,26 +5915,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser_1.Output.InternalServerError.Body
+                public var body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser_1.Output.InternalServerError.Body) {
+                public init(body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.readAllOrganizationsForCurrentUser_1.Output.InternalServerError)
+            case internalServerError(Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.readAllOrganizationsForCurrentUser_1.Output.InternalServerError {
+            public var internalServerError: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -8196,26 +5966,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser_1.Output.BadGateway.Body
+                public var body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser_1.Output.BadGateway.Body) {
+                public init(body: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(readAllOrganizationsForCurrentUser_1)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/web/{userId}/organizations/get(UserControllerWeb_readAllOrganizationsForCurrentUser)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.readAllOrganizationsForCurrentUser_1.Output.BadGateway)
+            case badGateway(Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.readAllOrganizationsForCurrentUser_1.Output.BadGateway {
+            public var badGateway: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -8264,9 +6034,9 @@ public enum Operations {
     /// Applies the given field updates to the user with the given id. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `PATCH /api/v1/user/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)`.
-    public enum partialUpdateAUser {
-        public static let id: Swift.String = "partialUpdateAUser"
+    /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)`.
+    public enum UserController_partialUpdateAUser {
+        public static let id: Swift.String = "UserController_partialUpdateAUser"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
@@ -8280,25 +6050,25 @@ public enum Operations {
                     self.id = id
                 }
             }
-            public var path: Operations.partialUpdateAUser.Input.Path
+            public var path: Operations.UserController_partialUpdateAUser.Input.Path
             /// - Remark: Generated from `#/paths/api/v1/user/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.partialUpdateAUser.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_partialUpdateAUser.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.partialUpdateAUser.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_partialUpdateAUser.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.partialUpdateAUser.Input.Headers
+            public var headers: Operations.UserController_partialUpdateAUser.Input.Headers
             /// - Remark: Generated from `#/paths/api/v1/user/{id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
                 /// - Remark: Generated from `#/paths/api/v1/user/{id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.UserUpdateFieldsDto)
             }
-            public var body: Operations.partialUpdateAUser.Input.Body
+            public var body: Operations.UserController_partialUpdateAUser.Input.Body
             /// Creates a new `Input`.
             ///
             /// - Parameters:
@@ -8306,9 +6076,9 @@ public enum Operations {
             ///   - headers:
             ///   - body:
             public init(
-                path: Operations.partialUpdateAUser.Input.Path,
-                headers: Operations.partialUpdateAUser.Input.Headers = .init(),
-                body: Operations.partialUpdateAUser.Input.Body
+                path: Operations.UserController_partialUpdateAUser.Input.Path,
+                headers: Operations.UserController_partialUpdateAUser.Input.Headers = .init(),
+                body: Operations.UserController_partialUpdateAUser.Input.Body
             ) {
                 self.path = path
                 self.headers = headers
@@ -8335,26 +6105,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser.Output.Ok.Body
+                public var body: Operations.UserController_partialUpdateAUser.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser.Output.Ok.Body) {
+                public init(body: Operations.UserController_partialUpdateAUser.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// User updated
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.partialUpdateAUser.Output.Ok)
+            case ok(Operations.UserController_partialUpdateAUser.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.partialUpdateAUser.Output.Ok {
+            public var ok: Operations.UserController_partialUpdateAUser.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -8386,26 +6156,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser.Output.BadRequest.Body
+                public var body: Operations.UserController_partialUpdateAUser.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser.Output.BadRequest.Body) {
+                public init(body: Operations.UserController_partialUpdateAUser.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// One of the updated fields failed validation
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.partialUpdateAUser.Output.BadRequest)
+            case badRequest(Operations.UserController_partialUpdateAUser.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.partialUpdateAUser.Output.BadRequest {
+            public var badRequest: Operations.UserController_partialUpdateAUser.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -8437,26 +6207,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser.Output.Code402.Body
+                public var body: Operations.UserController_partialUpdateAUser.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser.Output.Code402.Body) {
+                public init(body: Operations.UserController_partialUpdateAUser.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.partialUpdateAUser.Output.Code402)
+            case code402(Operations.UserController_partialUpdateAUser.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.partialUpdateAUser.Output.Code402 {
+            public var code402: Operations.UserController_partialUpdateAUser.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -8488,26 +6258,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser.Output.Forbidden.Body
+                public var body: Operations.UserController_partialUpdateAUser.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser.Output.Forbidden.Body) {
+                public init(body: Operations.UserController_partialUpdateAUser.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
-            /// Caller is neither the user nor a system admin
+            /// Caller is not the user and may not manage user accounts
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.partialUpdateAUser.Output.Forbidden)
+            case forbidden(Operations.UserController_partialUpdateAUser.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.partialUpdateAUser.Output.Forbidden {
+            public var forbidden: Operations.UserController_partialUpdateAUser.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -8539,26 +6309,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser.Output.NotFound.Body
+                public var body: Operations.UserController_partialUpdateAUser.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser.Output.NotFound.Body) {
+                public init(body: Operations.UserController_partialUpdateAUser.Output.NotFound.Body) {
                     self.body = body
                 }
             }
-            /// No user with the given id
+            /// No user with the given id in this organization
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.partialUpdateAUser.Output.NotFound)
+            case notFound(Operations.UserController_partialUpdateAUser.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.partialUpdateAUser.Output.NotFound {
+            public var notFound: Operations.UserController_partialUpdateAUser.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -8590,26 +6360,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser.Output.Conflict.Body
+                public var body: Operations.UserController_partialUpdateAUser.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser.Output.Conflict.Body) {
+                public init(body: Operations.UserController_partialUpdateAUser.Output.Conflict.Body) {
                     self.body = body
                 }
             }
-            /// Conflict
+            /// The email address or phone number is already in use, or the user also belongs to another organization and the change names a field only they may change
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.partialUpdateAUser.Output.Conflict)
+            case conflict(Operations.UserController_partialUpdateAUser.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.partialUpdateAUser.Output.Conflict {
+            public var conflict: Operations.UserController_partialUpdateAUser.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -8641,26 +6411,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser.Output.UnprocessableContent.Body
+                public var body: Operations.UserController_partialUpdateAUser.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserController_partialUpdateAUser.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.partialUpdateAUser.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserController_partialUpdateAUser.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.partialUpdateAUser.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserController_partialUpdateAUser.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -8692,26 +6462,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser.Output.InternalServerError.Body
+                public var body: Operations.UserController_partialUpdateAUser.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser.Output.InternalServerError.Body) {
+                public init(body: Operations.UserController_partialUpdateAUser.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.partialUpdateAUser.Output.InternalServerError)
+            case internalServerError(Operations.UserController_partialUpdateAUser.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.partialUpdateAUser.Output.InternalServerError {
+            public var internalServerError: Operations.UserController_partialUpdateAUser.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -8743,26 +6513,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.partialUpdateAUser.Output.BadGateway.Body
+                public var body: Operations.UserController_partialUpdateAUser.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.partialUpdateAUser.Output.BadGateway.Body) {
+                public init(body: Operations.UserController_partialUpdateAUser.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(partialUpdateAUser)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/patch(UserController_partialUpdateAUser)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.partialUpdateAUser.Output.BadGateway)
+            case badGateway(Operations.UserController_partialUpdateAUser.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.partialUpdateAUser.Output.BadGateway {
+            public var badGateway: Operations.UserController_partialUpdateAUser.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -8811,9 +6581,9 @@ public enum Operations {
     /// Deletes the user account with the given id.
     ///
     /// - Remark: HTTP `DELETE /api/v1/user/{id}`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)`.
-    public enum deleteAnUser {
-        public static let id: Swift.String = "deleteAnUser"
+    /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)`.
+    public enum UserController_deleteAnUser {
+        public static let id: Swift.String = "UserController_deleteAnUser"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
@@ -8827,27 +6597,27 @@ public enum Operations {
                     self.id = id
                 }
             }
-            public var path: Operations.deleteAnUser.Input.Path
+            public var path: Operations.UserController_deleteAnUser.Input.Path
             /// - Remark: Generated from `#/paths/api/v1/user/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.deleteAnUser.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_deleteAnUser.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.deleteAnUser.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_deleteAnUser.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.deleteAnUser.Input.Headers
+            public var headers: Operations.UserController_deleteAnUser.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - path:
             ///   - headers:
             public init(
-                path: Operations.deleteAnUser.Input.Path,
-                headers: Operations.deleteAnUser.Input.Headers = .init()
+                path: Operations.UserController_deleteAnUser.Input.Path,
+                headers: Operations.UserController_deleteAnUser.Input.Headers = .init()
             ) {
                 self.path = path
                 self.headers = headers
@@ -8873,26 +6643,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser.Output.Ok.Body
+                public var body: Operations.UserController_deleteAnUser.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser.Output.Ok.Body) {
+                public init(body: Operations.UserController_deleteAnUser.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// User deleted
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.deleteAnUser.Output.Ok)
+            case ok(Operations.UserController_deleteAnUser.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.deleteAnUser.Output.Ok {
+            public var ok: Operations.UserController_deleteAnUser.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -8924,26 +6694,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser.Output.BadRequest.Body
+                public var body: Operations.UserController_deleteAnUser.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser.Output.BadRequest.Body) {
+                public init(body: Operations.UserController_deleteAnUser.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// Bad Request
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.deleteAnUser.Output.BadRequest)
+            case badRequest(Operations.UserController_deleteAnUser.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.deleteAnUser.Output.BadRequest {
+            public var badRequest: Operations.UserController_deleteAnUser.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -8975,26 +6745,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser.Output.Code402.Body
+                public var body: Operations.UserController_deleteAnUser.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser.Output.Code402.Body) {
+                public init(body: Operations.UserController_deleteAnUser.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.deleteAnUser.Output.Code402)
+            case code402(Operations.UserController_deleteAnUser.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.deleteAnUser.Output.Code402 {
+            public var code402: Operations.UserController_deleteAnUser.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -9026,26 +6796,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser.Output.Forbidden.Body
+                public var body: Operations.UserController_deleteAnUser.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser.Output.Forbidden.Body) {
+                public init(body: Operations.UserController_deleteAnUser.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
-            /// Caller lacks the required role in the current tenant
+            /// Caller may not make this change to user accounts
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.deleteAnUser.Output.Forbidden)
+            case forbidden(Operations.UserController_deleteAnUser.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.deleteAnUser.Output.Forbidden {
+            public var forbidden: Operations.UserController_deleteAnUser.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -9077,26 +6847,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser.Output.NotFound.Body
+                public var body: Operations.UserController_deleteAnUser.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser.Output.NotFound.Body) {
+                public init(body: Operations.UserController_deleteAnUser.Output.NotFound.Body) {
                     self.body = body
                 }
             }
-            /// No user with the given id
+            /// No user with the given id in this organization
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.deleteAnUser.Output.NotFound)
+            case notFound(Operations.UserController_deleteAnUser.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.deleteAnUser.Output.NotFound {
+            public var notFound: Operations.UserController_deleteAnUser.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -9128,26 +6898,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser.Output.Conflict.Body
+                public var body: Operations.UserController_deleteAnUser.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser.Output.Conflict.Body) {
+                public init(body: Operations.UserController_deleteAnUser.Output.Conflict.Body) {
                     self.body = body
                 }
             }
-            /// Conflict
+            /// The user also belongs to another organization, so the account is not deleted
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.deleteAnUser.Output.Conflict)
+            case conflict(Operations.UserController_deleteAnUser.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.deleteAnUser.Output.Conflict {
+            public var conflict: Operations.UserController_deleteAnUser.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -9179,26 +6949,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser.Output.UnprocessableContent.Body
+                public var body: Operations.UserController_deleteAnUser.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserController_deleteAnUser.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.deleteAnUser.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserController_deleteAnUser.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.deleteAnUser.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserController_deleteAnUser.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -9230,26 +7000,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser.Output.InternalServerError.Body
+                public var body: Operations.UserController_deleteAnUser.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser.Output.InternalServerError.Body) {
+                public init(body: Operations.UserController_deleteAnUser.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.deleteAnUser.Output.InternalServerError)
+            case internalServerError(Operations.UserController_deleteAnUser.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.deleteAnUser.Output.InternalServerError {
+            public var internalServerError: Operations.UserController_deleteAnUser.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -9281,26 +7051,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.deleteAnUser.Output.BadGateway.Body
+                public var body: Operations.UserController_deleteAnUser.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.deleteAnUser.Output.BadGateway.Body) {
+                public init(body: Operations.UserController_deleteAnUser.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(deleteAnUser)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{id}/delete(UserController_deleteAnUser)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.deleteAnUser.Output.BadGateway)
+            case badGateway(Operations.UserController_deleteAnUser.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.deleteAnUser.Output.BadGateway {
+            public var badGateway: Operations.UserController_deleteAnUser.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):
@@ -9349,9 +7119,9 @@ public enum Operations {
     /// Returns every organization the given user belongs to. Callable by the user themselves or by a system admin.
     ///
     /// - Remark: HTTP `GET /api/v1/user/{userId}/organizations`.
-    /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)`.
-    public enum readAllOrganizationsForCurrentUser {
-        public static let id: Swift.String = "readAllOrganizationsForCurrentUser"
+    /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)`.
+    public enum UserController_readAllOrganizationsForCurrentUser {
+        public static let id: Swift.String = "UserController_readAllOrganizationsForCurrentUser"
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/user/{userId}/organizations/GET/path`.
             public struct Path: Sendable, Hashable {
@@ -9365,27 +7135,27 @@ public enum Operations {
                     self.userId = userId
                 }
             }
-            public var path: Operations.readAllOrganizationsForCurrentUser.Input.Path
+            public var path: Operations.UserController_readAllOrganizationsForCurrentUser.Input.Path
             /// - Remark: Generated from `#/paths/api/v1/user/{userId}/organizations/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAllOrganizationsForCurrentUser.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_readAllOrganizationsForCurrentUser.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.readAllOrganizationsForCurrentUser.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UserController_readAllOrganizationsForCurrentUser.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.readAllOrganizationsForCurrentUser.Input.Headers
+            public var headers: Operations.UserController_readAllOrganizationsForCurrentUser.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - path:
             ///   - headers:
             public init(
-                path: Operations.readAllOrganizationsForCurrentUser.Input.Path,
-                headers: Operations.readAllOrganizationsForCurrentUser.Input.Headers = .init()
+                path: Operations.UserController_readAllOrganizationsForCurrentUser.Input.Path,
+                headers: Operations.UserController_readAllOrganizationsForCurrentUser.Input.Headers = .init()
             ) {
                 self.path = path
                 self.headers = headers
@@ -9411,26 +7181,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser.Output.Ok.Body
+                public var body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser.Output.Ok.Body) {
+                public init(body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Ok.Body) {
                     self.body = body
                 }
             }
             /// Organizations returned
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.readAllOrganizationsForCurrentUser.Output.Ok)
+            case ok(Operations.UserController_readAllOrganizationsForCurrentUser.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.readAllOrganizationsForCurrentUser.Output.Ok {
+            public var ok: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -9462,26 +7232,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser.Output.BadRequest.Body
+                public var body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.BadRequest.Body
                 /// Creates a new `BadRequest`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser.Output.BadRequest.Body) {
+                public init(body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.BadRequest.Body) {
                     self.body = body
                 }
             }
             /// Bad Request
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)/responses/400`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.readAllOrganizationsForCurrentUser.Output.BadRequest)
+            case badRequest(Operations.UserController_readAllOrganizationsForCurrentUser.Output.BadRequest)
             /// The associated value of the enum case if `self` is `.badRequest`.
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.readAllOrganizationsForCurrentUser.Output.BadRequest {
+            public var badRequest: Operations.UserController_readAllOrganizationsForCurrentUser.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -9513,26 +7283,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser.Output.Code402.Body
+                public var body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Code402.Body
                 /// Creates a new `Code402`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser.Output.Code402.Body) {
+                public init(body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Code402.Body) {
                     self.body = body
                 }
             }
             /// Payment Required
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)/responses/402`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)/responses/402`.
             ///
             /// HTTP response code: `402 code402`.
-            case code402(Operations.readAllOrganizationsForCurrentUser.Output.Code402)
+            case code402(Operations.UserController_readAllOrganizationsForCurrentUser.Output.Code402)
             /// The associated value of the enum case if `self` is `.code402`.
             ///
             /// - Throws: An error if `self` is not `.code402`.
             /// - SeeAlso: `.code402`.
-            public var code402: Operations.readAllOrganizationsForCurrentUser.Output.Code402 {
+            public var code402: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Code402 {
                 get throws {
                     switch self {
                     case let .code402(response):
@@ -9564,26 +7334,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser.Output.Forbidden.Body
+                public var body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Forbidden.Body
                 /// Creates a new `Forbidden`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser.Output.Forbidden.Body) {
+                public init(body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Forbidden.Body) {
                     self.body = body
                 }
             }
-            /// Caller is neither the user nor a system admin
+            /// Caller is not the user and may not manage user accounts
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.readAllOrganizationsForCurrentUser.Output.Forbidden)
+            case forbidden(Operations.UserController_readAllOrganizationsForCurrentUser.Output.Forbidden)
             /// The associated value of the enum case if `self` is `.forbidden`.
             ///
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
-            public var forbidden: Operations.readAllOrganizationsForCurrentUser.Output.Forbidden {
+            public var forbidden: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -9615,26 +7385,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser.Output.NotFound.Body
+                public var body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.NotFound.Body
                 /// Creates a new `NotFound`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser.Output.NotFound.Body) {
+                public init(body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.NotFound.Body) {
                     self.body = body
                 }
             }
             /// No user with the given id
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.readAllOrganizationsForCurrentUser.Output.NotFound)
+            case notFound(Operations.UserController_readAllOrganizationsForCurrentUser.Output.NotFound)
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.readAllOrganizationsForCurrentUser.Output.NotFound {
+            public var notFound: Operations.UserController_readAllOrganizationsForCurrentUser.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -9666,26 +7436,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser.Output.Conflict.Body
+                public var body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Conflict.Body
                 /// Creates a new `Conflict`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser.Output.Conflict.Body) {
+                public init(body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Conflict.Body) {
                     self.body = body
                 }
             }
             /// Conflict
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
-            case conflict(Operations.readAllOrganizationsForCurrentUser.Output.Conflict)
+            case conflict(Operations.UserController_readAllOrganizationsForCurrentUser.Output.Conflict)
             /// The associated value of the enum case if `self` is `.conflict`.
             ///
             /// - Throws: An error if `self` is not `.conflict`.
             /// - SeeAlso: `.conflict`.
-            public var conflict: Operations.readAllOrganizationsForCurrentUser.Output.Conflict {
+            public var conflict: Operations.UserController_readAllOrganizationsForCurrentUser.Output.Conflict {
                 get throws {
                     switch self {
                     case let .conflict(response):
@@ -9717,26 +7487,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser.Output.UnprocessableContent.Body
+                public var body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.UnprocessableContent.Body
                 /// Creates a new `UnprocessableContent`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser.Output.UnprocessableContent.Body) {
+                public init(body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.UnprocessableContent.Body) {
                     self.body = body
                 }
             }
             /// Unprocessable Entity
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
-            case unprocessableContent(Operations.readAllOrganizationsForCurrentUser.Output.UnprocessableContent)
+            case unprocessableContent(Operations.UserController_readAllOrganizationsForCurrentUser.Output.UnprocessableContent)
             /// The associated value of the enum case if `self` is `.unprocessableContent`.
             ///
             /// - Throws: An error if `self` is not `.unprocessableContent`.
             /// - SeeAlso: `.unprocessableContent`.
-            public var unprocessableContent: Operations.readAllOrganizationsForCurrentUser.Output.UnprocessableContent {
+            public var unprocessableContent: Operations.UserController_readAllOrganizationsForCurrentUser.Output.UnprocessableContent {
                 get throws {
                     switch self {
                     case let .unprocessableContent(response):
@@ -9768,26 +7538,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser.Output.InternalServerError.Body
+                public var body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.InternalServerError.Body
                 /// Creates a new `InternalServerError`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser.Output.InternalServerError.Body) {
+                public init(body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.InternalServerError.Body) {
                     self.body = body
                 }
             }
             /// Internal Server Error
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)/responses/500`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)/responses/500`.
             ///
             /// HTTP response code: `500 internalServerError`.
-            case internalServerError(Operations.readAllOrganizationsForCurrentUser.Output.InternalServerError)
+            case internalServerError(Operations.UserController_readAllOrganizationsForCurrentUser.Output.InternalServerError)
             /// The associated value of the enum case if `self` is `.internalServerError`.
             ///
             /// - Throws: An error if `self` is not `.internalServerError`.
             /// - SeeAlso: `.internalServerError`.
-            public var internalServerError: Operations.readAllOrganizationsForCurrentUser.Output.InternalServerError {
+            public var internalServerError: Operations.UserController_readAllOrganizationsForCurrentUser.Output.InternalServerError {
                 get throws {
                     switch self {
                     case let .internalServerError(response):
@@ -9819,26 +7589,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.readAllOrganizationsForCurrentUser.Output.BadGateway.Body
+                public var body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.BadGateway.Body
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.readAllOrganizationsForCurrentUser.Output.BadGateway.Body) {
+                public init(body: Operations.UserController_readAllOrganizationsForCurrentUser.Output.BadGateway.Body) {
                     self.body = body
                 }
             }
             /// Bad Gateway
             ///
-            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(readAllOrganizationsForCurrentUser)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/v1/user/{userId}/organizations/get(UserController_readAllOrganizationsForCurrentUser)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
-            case badGateway(Operations.readAllOrganizationsForCurrentUser.Output.BadGateway)
+            case badGateway(Operations.UserController_readAllOrganizationsForCurrentUser.Output.BadGateway)
             /// The associated value of the enum case if `self` is `.badGateway`.
             ///
             /// - Throws: An error if `self` is not `.badGateway`.
             /// - SeeAlso: `.badGateway`.
-            public var badGateway: Operations.readAllOrganizationsForCurrentUser.Output.BadGateway {
+            public var badGateway: Operations.UserController_readAllOrganizationsForCurrentUser.Output.BadGateway {
                 get throws {
                     switch self {
                     case let .badGateway(response):

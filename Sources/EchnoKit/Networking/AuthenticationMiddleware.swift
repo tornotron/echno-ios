@@ -22,9 +22,11 @@ public struct AuthenticationMiddleware: ClientMiddleware {
     ///
     /// Keyed by `operationId` from the OpenAPI document rather than by path, so
     /// a path change on the backend cannot silently start sending a token to an
-    /// endpoint that is meant to be anonymous.
+    /// endpoint that is meant to be anonymous. The backend does rename
+    /// operations — `registerUser` became `AuthController_registerUser` — so
+    /// each entry is checked against the vendored document by a test.
     public static let unauthenticatedOperations: Set<String> = [
-        "registerUser"   // POST /api/v1/auth/register — permitAll on the backend
+        "AuthController_registerUser"   // POST /api/v1/auth/register — permitAll on the backend
     ]
 
     private let credentials: any APICredentialProvider
