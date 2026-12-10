@@ -1,64 +1,61 @@
 import AuthenticationServices
-import Foundation
+import SwiftUI
 import EchnoKit
 
-/// Presents Keycloak's hosted login in `ASWebAuthenticationSession`.
+/// Presents Keycloak's hosted login through SwiftUI's `WebAuthenticationSession`.
 ///
 /// This is the only place the app touches AuthenticationServices, which is why
 /// `EchnoKit` can stay free of UI frameworks and the sign-in flow can be driven
 /// from tests with a scripted callback.
 ///
-/// `prefersEphemeralWebBrowserSession` is left **off** on purpose. Sharing the
-/// browser's cookie jar is what lets an already-signed-in user through without
-/// retyping anything, and what makes SSO work at all. The trade is that signing
-/// out has to end the session at Keycloak too, not merely drop local tokens —
-/// ``KeycloakAuthenticator/signOut()`` does.
-final class WebAuthenticationSessionPresenter: NSObject, WebAuthenticationPresenting {
+/// The session comes from the view that asked to sign in
+/// (`@Environment(\.webAuthenticationSession)`), handed over for one sign-in by
+/// ``AuthSession/signIn(using:)``. That is the point of it (audit F-14). The
+/// `ASWebAuthenticationSession` this replaces anchored to the key window of
+/// the first active scene — on an iPad with several windows, possibly not the
+/// one where Sign In was tapped — and fell back to a window with no scene,
+/// which cannot present anything. It also kept the session in a local and
+/// resumed a hand-made continuation from its completion handler. SwiftUI's
+/// session presents over the window of the view it came from, and the wait is
+/// its own `async` call. Whether cancelling the waiting task also closes the
+/// sheet is not documented; nothing in the app cancels a sign-in today.
+///
+/// The shared browser session is used on purpose, not an ephemeral one.
+/// Sharing the browser's cookie jar is what lets an already-signed-in user
+/// through without retyping anything, and what makes SSO work at all. The
+/// trade is that signing out has to end the session at Keycloak too, not
+/// merely drop local tokens — ``KeycloakAuthenticator/signOut()`` does.
+///
+/// `@MainActor` spelled out, not left to the target's default isolation: the
+/// conformance to a `Sendable` protocol stops it being inferred, and the
+/// session is a main-actor value that has to be read and presented there.
+@MainActor
+final class WebAuthenticationSessionPresenter: WebAuthenticationPresenting {
+
+    /// The requesting view's session, for the length of one sign-in.
+    var session: WebAuthenticationSession?
 
     func authenticate(url: URL, callbackScheme: String) async throws -> URL {
-        try await withCheckedThrowingContinuation { continuation in
-            // Hop to the main actor: ASWebAuthenticationSession must be started
-            // there, and it needs a window to anchor to.
-            Task { @MainActor in
-                let session = ASWebAuthenticationSession(
-                    url: url,
-                    callbackURLScheme: callbackScheme
-                ) { callback, error in
-                    if let callback {
-                        continuation.resume(returning: callback)
-                    } else if let error = error as? ASWebAuthenticationSessionError,
-                              error.code == .canceledLogin {
-                        // Dismissing the sheet is a normal outcome, not a
-                        // failure to report.
-                        continuation.resume(throwing: AuthError.cancelled)
-                    } else {
-                        continuation.resume(
-                            throwing: AuthError.provider(
-                                error?.localizedDescription ?? "Sign-in could not be completed."
-                            )
-                        )
-                    }
-                }
-                session.presentationContextProvider = self
-                session.prefersEphemeralWebBrowserSession = false
-
-                guard session.start() else {
-                    continuation.resume(
-                        throwing: AuthError.provider("Sign-in could not be started.")
-                    )
-                    return
-                }
-            }
+        guard let session else {
+            // A sign-in started without a view to present from. A programming
+            // error rather than something the user did, but one to report
+            // rather than crash on.
+            throw AuthError.provider("Sign-in could not be started.")
         }
-    }
-}
-
-extension WebAuthenticationSessionPresenter: ASWebAuthenticationPresentationContextProviding {
-    @MainActor
-    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-        let scene = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive }
-        return scene?.keyWindow ?? ASPresentationAnchor()
+        do {
+            return try await session.authenticate(
+                using: url,
+                callback: .customScheme(callbackScheme),
+                preferredBrowserSession: .shared,
+                additionalHeaderFields: [:]
+            )
+        } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
+            // Dismissing the sheet is a normal outcome, not a failure to report.
+            throw AuthError.cancelled
+        } catch is CancellationError {
+            throw AuthError.cancelled
+        } catch {
+            throw AuthError.provider(error.localizedDescription)
+        }
     }
 }

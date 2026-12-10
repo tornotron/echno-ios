@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 import EchnoKit
 
@@ -42,7 +43,11 @@ struct SignInView: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(AuthSession.self) private var session
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @State private var showRegister = false
+    /// Set by a registration that succeeded, and acted on once its sheet has
+    /// gone — see the sheet's `onDismiss`.
+    @State private var signInAfterRegistering = false
 
     private var isAuthenticating: Bool { session.phase == .signingIn }
 
@@ -50,8 +55,17 @@ struct SignInView: View {
         Group {
             if sizeClass == .regular { wideLayout } else { compactLayout }
         }
-        .sheet(isPresented: $showRegister) {
-            RegisterView()
+        // Registration hands straight on to the hosted sign-in, as echno-web
+        // does, so a new user is not left at a form wondering whether it
+        // worked. Started here, after the sheet has gone, and not from the
+        // sheet: the browser presents over the window of the view that asks,
+        // and a view on its way out of its window is not one to present from.
+        .sheet(isPresented: $showRegister, onDismiss: {
+            guard signInAfterRegistering else { return }
+            signInAfterRegistering = false
+            signIn()
+        }) {
+            RegisterView(onRegistered: { signInAfterRegistering = true })
                 .environment(session)
                 .tint(Echno.primary)
                 // A default sheet on iPad is a form sheet: ~540pt wide, which
@@ -167,7 +181,7 @@ struct SignInView: View {
         VStack(spacing: Echno.Space.md) {
             notice
             EchnoPrimaryButton(title: "Sign In", isLoading: isAuthenticating) {
-                Task { await session.signIn() }
+                signIn()
             }
             .accessibilityHint("Opens the Echno Sign-In Page In a Secure Browser")
             EchnoSecondaryButton(title: "Create Account", isEnabled: !isAuthenticating) {
@@ -180,6 +194,11 @@ struct SignInView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, Echno.Space.xs)
         }
+    }
+
+    /// The hosted login, presented over this view's window.
+    private func signIn() {
+        Task { await session.signIn(using: webAuthenticationSession) }
     }
 
     /// A sign-in failure, on a card so it reads over the artwork.
