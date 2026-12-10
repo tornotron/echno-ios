@@ -101,7 +101,7 @@ extension TokenSet {
 }
 
 private func makeAuthenticator(
-    endpoint: StubTokenEndpoint = StubTokenEndpoint(),
+    endpoint: any TokenEndpoint = StubTokenEndpoint(),
     store: EphemeralTokenStore = EphemeralTokenStore(),
     browser: StubBrowser = StubBrowser { _ in
         URL(string: "com.tornotron.echno-ios://oauth/callback?code=c&state=s")!
@@ -355,6 +355,162 @@ struct SessionEventTests {
             _ = try? await $0.validAccessToken()
         }
         #expect(events.isEmpty)
+    }
+}
+
+/// A token endpoint whose refreshes are held mid-flight until the test
+/// releases them, oldest first, so a sign-out or sign-in can be made to land
+/// inside the round trip.
+private actor GatedTokenEndpoint: TokenEndpoint {
+    private var held: [CheckedContinuation<Result<TokenSet, any Error>, Never>] = []
+    private(set) var refreshCount = 0
+    private(set) var wasCancelled = false
+
+    func exchange(code: String, verifier: String) async throws -> TokenSet {
+        .stub(accessToken: "exchanged", refreshToken: "fresh")
+    }
+
+    func refresh(refreshToken: String) async throws -> TokenSet {
+        refreshCount += 1
+        let answer = await withCheckedContinuation { held.append($0) }
+        wasCancelled = wasCancelled || Task.isCancelled
+        return try answer.get()
+    }
+
+    func endSession(refreshToken: String) async throws {}
+
+    /// Waits until `count` refreshes are held, so the test is not racing them.
+    ///
+    /// Bounded: when the code under test never starts the refresh being
+    /// waited for, the test goes on and fails on what it expects rather than
+    /// hanging. A continuation cannot be interrupted, so neither a time limit
+    /// nor cancellation would end it.
+    func waitUntilRefreshing(count: Int = 1) async {
+        for _ in 0..<10_000 where held.count < count { await Task.yield() }
+    }
+
+    /// Lets the oldest held refresh return `result`.
+    func release(with result: Result<TokenSet, any Error>) {
+        guard !held.isEmpty else { return }
+        held.removeFirst().resume(returning: result)
+    }
+
+    /// Lets every held refresh return `result`.
+    func releaseAll(with result: Result<TokenSet, any Error>) {
+        while !held.isEmpty { held.removeFirst().resume(returning: result) }
+    }
+}
+
+/// A browser that completes the hosted login, echoing the state it was sent.
+private let completingBrowser = StubBrowser { url in
+    let state = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+        .queryItems?.first { $0.name == "state" }?.value ?? ""
+    return URL(string: "com.tornotron.echno-ios://oauth/callback?code=abc&state=\(state)")!
+}
+
+@Suite("A session replaced during a refresh", .timeLimit(.minutes(1)))
+struct RefreshRaceTests {
+
+    /// Starts a refresh and returns once it is held at the endpoint.
+    private func refreshInFlight(
+        _ auth: KeycloakAuthenticator,
+        at endpoint: GatedTokenEndpoint
+    ) async -> Task<String, any Error> {
+        let request = Task { try await auth.validAccessToken() }
+        await endpoint.waitUntilRefreshing()
+        return request
+    }
+
+    @Test("A sign-out during a refresh is not undone when the refresh returns")
+    func signOutWins() async throws {
+        // F-03: the refresh saved its tokens into the Keychain sign-out had
+        // just cleared, and the next launch restored the session the user had
+        // ended — on a shared device, a sign-out that did not happen.
+        let endpoint = GatedTokenEndpoint()
+        let store = EphemeralTokenStore(tokens: .expired())
+        let auth = makeAuthenticator(endpoint: endpoint, store: store, browser: completingBrowser)
+        let request = await refreshInFlight(auth, at: endpoint)
+
+        try await auth.signOut()
+        await endpoint.release(with: .success(.stub(accessToken: "refreshed")))
+
+        await #expect(throws: AuthError.sessionExpired) { _ = try await request.value }
+        #expect(try await store.load() == nil)
+    }
+
+    @Test("Signing out cancels the refresh in flight")
+    func signOutCancels() async throws {
+        let endpoint = GatedTokenEndpoint()
+        let auth = makeAuthenticator(endpoint: endpoint, store: EphemeralTokenStore(tokens: .expired()))
+        let request = await refreshInFlight(auth, at: endpoint)
+
+        try await auth.signOut()
+        await endpoint.release(with: .success(.stub()))
+        _ = try? await request.value
+
+        #expect(await endpoint.wasCancelled)
+    }
+
+    @Test("A refresh that returns after a new sign-in leaves the new tokens alone")
+    func signInWins() async throws {
+        let endpoint = GatedTokenEndpoint()
+        let store = EphemeralTokenStore(tokens: .expired())
+        let auth = makeAuthenticator(endpoint: endpoint, store: store, browser: completingBrowser)
+        let request = await refreshInFlight(auth, at: endpoint)
+
+        _ = try await auth.signIn()
+        await endpoint.release(with: .success(.stub(accessToken: "refreshed")))
+        _ = try? await request.value
+
+        #expect(try await store.load()?.accessToken == "exchanged")
+    }
+
+    @Test("A refresh rejected after a new sign-in does not end the new session")
+    func lateRejectionIsIgnored() async throws {
+        // The old grant's ending is not news: clearing on it would sign the
+        // user out of the session they have just created, and announcing it
+        // would send them back to the sign-in screen they have just left.
+        let endpoint = GatedTokenEndpoint()
+        let store = EphemeralTokenStore(tokens: .expired())
+        var auth: KeycloakAuthenticator? = makeAuthenticator(endpoint: endpoint, store: store, browser: completingBrowser)
+        let events = auth!.sessionEvents
+        let request = await refreshInFlight(auth!, at: endpoint)
+
+        _ = try await auth!.signIn()
+        await endpoint.release(with: .failure(AuthError.sessionExpired))
+        _ = try? await request.value
+
+        #expect(try await store.load()?.accessToken == "exchanged")
+        auth = nil
+        var announced: [SessionEvent] = []
+        for await event in events { announced.append(event) }
+        #expect(announced.isEmpty)
+    }
+
+    @Test("A discarded refresh does not release the slot a newer refresh holds")
+    func laterRefreshKeepsItsSlot() async throws {
+        // Otherwise a later caller starts a second concurrent refresh, which
+        // presents a spent token — and Keycloak answers that by ending the
+        // session the user has just signed in to.
+        let endpoint = GatedTokenEndpoint()
+        let store = EphemeralTokenStore(tokens: .expired())
+        let auth = makeAuthenticator(endpoint: endpoint, store: store, browser: completingBrowser)
+        let stale = await refreshInFlight(auth, at: endpoint)
+
+        _ = try await auth.signIn()
+        try await store.save(.expired(refreshToken: "fresh"))
+        let current = Task { try await auth.validAccessToken() }
+        await endpoint.waitUntilRefreshing(count: 2)
+        await endpoint.release(with: .success(.stub(accessToken: "stale-result")))
+        _ = try? await stale.value
+
+        let joiner = Task { try await auth.validAccessToken() }
+        for _ in 0..<50 { await Task.yield() }
+        await endpoint.releaseAll(with: .success(.stub(accessToken: "current")))
+
+        #expect(try await current.value == "current")
+        #expect(try await joiner.value == "current")
+        #expect(await endpoint.refreshCount == 2)
     }
 }
 
