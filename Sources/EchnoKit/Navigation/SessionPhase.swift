@@ -3,10 +3,12 @@ import Foundation
 /// How far the app has got in working out who, if anyone, is signed in.
 ///
 /// The phase exists as its own type, rather than as a flag on the session,
-/// because what the root of the app shows is a decision with four inputs and
-/// one right answer each — and the app target has no test bundle, so a decision
-/// made there cannot be checked. ``screen`` and ``prefersDarkAppearance`` are
-/// the whole of that decision, and `SessionPhaseTests` pins both.
+/// because the decisions made from it each have one right answer — and the app
+/// target has no test bundle, so a decision made there cannot be checked. Three
+/// live here, and `SessionPhaseTests` pins each: what the root shows
+/// (``screen``), where a launch lands (``afterRestoring(failure:)``), and
+/// whether a session ending on its own sends the app back to sign-in
+/// (``endsOnSessionExpiry``).
 public enum SessionPhase: String, CaseIterable, Equatable, Sendable {
 
     /// Launched, with a stored session not yet confirmed either way.

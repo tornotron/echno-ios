@@ -10,11 +10,13 @@ public struct KeycloakConfiguration: Sendable, Equatable {
     /// e.g. `https://auth.echno.in/realms/echno-realm`
     public let issuer: URL
 
-    /// The public client registered for iOS, e.g. `echno-ios`.
+    /// The public client registered for iOS, e.g. `echno-ios-client`.
     public let clientID: String
 
-    /// Must match the client's registered redirect URI and the app's
-    /// `CFBundleURLSchemes`, e.g. `com.tornotron.echno-ios://oauth/callback`.
+    /// Must match the redirect URI registered on the Keycloak client exactly,
+    /// e.g. `com.tornotron.echno-ios://oauth/callback`. Its scheme is
+    /// deliberately *not* in the app's `CFBundleURLTypes` — see
+    /// ``callbackScheme()``.
     public let redirectURI: URL
 
     /// Scopes requested at sign-in.
@@ -44,7 +46,7 @@ public struct KeycloakConfiguration: Sendable, Equatable {
         issuer.appending(path: "protocol/openid-connect/logout")
     }
 
-    /// The scheme `ASWebAuthenticationSession` watches for to end the flow.
+    /// The scheme the web authentication session watches for to end the flow.
     ///
     /// The session hosts the browser out of process and inspects every
     /// navigation it makes. When one targets this scheme it intercepts the URL
@@ -89,9 +91,10 @@ public struct KeycloakConfiguration: Sendable, Equatable {
 
 /// The sign-in / refresh / sign-out surface the app talks to.
 ///
-/// - Note: **Phase 1 implements this** with `ASWebAuthenticationSession` for
-///   the authorization-code + PKCE flow. Two properties matter and are easy to
-///   get wrong, so they are called out here rather than discovered later:
+/// ``KeycloakAuthenticator`` implements it: the authorization-code + PKCE flow,
+/// presented through ``WebAuthenticationPresenting``. Two properties matter and
+/// are easy to get wrong, so they are called out here rather than discovered
+/// later:
 ///
 ///   1. **Single-flight refresh.** Concurrent 401s must trigger *one* refresh,
 ///      not one per request — Keycloak rotates the refresh token, so the second
