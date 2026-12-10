@@ -101,6 +101,30 @@ struct AuthenticationMiddlewareTests {
         #expect(request.headerFields[.xOrganizationID] == nil)
     }
 
+    @Test(
+        "Every exempt operation is one the contract still has, at the path that is open to all",
+        arguments: [("registerUser", "/api/v1/auth/register")]
+    )
+    func exemptionsMatchTheContract(operationID: String, path: String) throws {
+        // The exemption is keyed by operationId, and the backend renames them:
+        // its WorkOS work changed `registerUser` to `AuthController_registerUser`.
+        // A stale entry fails no other test — the middleware would just start
+        // asking for a token the person signing up cannot have, and every
+        // registration would fail. Read off the vendored document, so a sync
+        // that renames one fails here instead.
+        let document = try OpenAPIDocumentFixture.load()
+        #expect(AuthenticationMiddleware.unauthenticatedOperations.contains(operationID))
+        #expect(document.path(forOperation: operationID) == path)
+    }
+
+    @Test("No exemption names an operation the contract does not have")
+    func noStaleExemptions() throws {
+        let document = try OpenAPIDocumentFixture.load()
+        for operationID in AuthenticationMiddleware.unauthenticatedOperations {
+            #expect(document.path(forOperation: operationID) != nil, "\(operationID) is not in openapi.json")
+        }
+    }
+
     @Test("No tenant header when no organization is selected yet")
     func omitsTenantDuringBootstrap() async throws {
         let credentials = StubCredentials(organizationID: nil)
