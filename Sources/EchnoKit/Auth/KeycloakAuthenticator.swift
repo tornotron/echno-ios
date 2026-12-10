@@ -43,6 +43,17 @@ public actor KeycloakAuthenticator: AuthenticationService {
     /// it runs awaits this rather than starting its own.
     private var refreshInFlight: Task<TokenSet, any Error>?
 
+    /// Which session the device holds. Bumped by signing out and by signing
+    /// in, so a refresh started under one session cannot write into the next.
+    ///
+    /// Actors are reentrant: ``signOut()`` runs while a refresh is suspended
+    /// on the network, and the refresh used to save its tokens into the
+    /// Keychain sign-out had just cleared — the next launch then restored the
+    /// session the user had ended (audit F-03). A refresh now records the
+    /// epoch it started in and acts on its result only if that is still the
+    /// current one.
+    private var epoch = 0
+
     /// Endings the app did not ask for — see ``SessionEvent``.
     ///
     /// A stream rather than an error alone, because the error reaches whoever
@@ -83,6 +94,9 @@ public actor KeycloakAuthenticator: AuthenticationService {
 
         let code = try AuthorizationCallback.code(from: callback, expectedState: state)
         let tokens = try await endpoint.exchange(code: code, verifier: pkce.verifier)
+        // Just before saving, not at the start: a sign-in the user dismisses
+        // has replaced nothing.
+        startNewSession()
         try await store.save(tokens)
         Log.auth.info("Signed in; access token \(Log.redacted(tokens.accessToken), privacy: .public)")
         return tokens
@@ -140,29 +154,55 @@ public actor KeycloakAuthenticator: AuthenticationService {
             throw AuthError.sessionExpired
         }
 
-        // The announcement is made inside the task, so concurrent callers who
-        // all meet the same rejected grant share one ending, not one each.
-        let task = Task<TokenSet, any Error> { [endpoint, store, announce] in
-            do {
-                let refreshed = try await endpoint.refresh(refreshToken: refreshToken)
-                try await store.save(refreshed)
-                return refreshed
-            } catch {
-                // A rejected grant is terminal — the token is spent, revoked or
-                // expired, and retrying cannot help. Anything else may be
-                // transient, so the session is left intact for the next attempt.
-                if Self.isTerminal(error) {
-                    try? await store.clear()
-                    announce.yield(.expired)
-                    throw AuthError.sessionExpired
-                }
-                throw error
-            }
+        // The outcome is settled inside the shared task, so concurrent callers
+        // who all meet the same rejected grant share one ending, not one each.
+        let started = epoch
+        let task = Task<TokenSet, any Error> {
+            try await self.completeRefresh(using: refreshToken, startedIn: started)
         }
 
         refreshInFlight = task
-        defer { refreshInFlight = nil }
+        defer {
+            // Only if it is still ours. A sign-out or sign-in has already let
+            // go of it, and a refresh started since then holds the slot now —
+            // releasing that one would let the next caller start a second,
+            // concurrent refresh with a spent token.
+            if refreshInFlight == task { refreshInFlight = nil }
+        }
         return try await task.value
+    }
+
+    /// Asks for new tokens and keeps them — unless the session the refresh
+    /// was started for has been replaced in the meantime.
+    private func completeRefresh(using refreshToken: String, startedIn started: Int) async throws -> TokenSet {
+        do {
+            let refreshed = try await endpoint.refresh(refreshToken: refreshToken)
+            guard started == epoch else { throw AuthError.sessionExpired }
+            try await store.save(refreshed)
+            return refreshed
+        } catch {
+            // Replaced: whatever happened to the old grant is not news. Clearing
+            // would sign the user out of the session that replaced it.
+            guard started == epoch else { throw AuthError.sessionExpired }
+
+            // A rejected grant is terminal — the token is spent, revoked or
+            // expired, and retrying cannot help. Anything else may be
+            // transient, so the session is left intact for the next attempt.
+            if Self.isTerminal(error) {
+                try? await store.clear()
+                announce.yield(.expired)
+                throw AuthError.sessionExpired
+            }
+            throw error
+        }
+    }
+
+    /// Lets go of the session the device held: any refresh still running for
+    /// it is cancelled, and its result will be discarded if it arrives anyway.
+    private func startNewSession() {
+        epoch &+= 1
+        refreshInFlight?.cancel()
+        refreshInFlight = nil
     }
 
     // MARK: Sign out
@@ -173,8 +213,10 @@ public actor KeycloakAuthenticator: AuthenticationService {
     /// a request failed would leave the app looking signed in, and signing out
     /// has to work offline.
     public func signOut() async throws {
+        // First, before anything suspends: a refresh that completes during
+        // the network call below must already find its session gone.
+        startNewSession()
         let tokens = try? await store.load()
-        defer { refreshInFlight = nil }
 
         if let refreshToken = tokens?.refreshToken {
             do {
