@@ -72,20 +72,29 @@ final class AuthSession {
 
     /// Restores a session left by a previous launch.
     ///
-    /// Asking for a token is the honest test: a stored set that cannot be
-    /// refreshed is not a session, and finding that out now is better than on
-    /// the user's first tap.
+    /// Asking for a token is the honest test: a stored set the identity
+    /// provider has rejected is not a session, and finding that out now is
+    /// better than on the user's first tap.
     ///
     /// Held for ``EchnoKit/SessionPhase/minimumSplash`` at least, as Android
     /// holds its splash. Without that, a launch with no stored session decides
     /// at once and the splash is replaced before it is ever drawn; the check
     /// runs during the hold, so a slow one does not add to it.
+    ///
+    /// Only a session that is over, or cannot be read, sends the launch to
+    /// sign-in. Being offline does not — see
+    /// ``EchnoKit/SessionPhase/afterRestoring(failure:)``.
     func restore() async {
         let authenticator = authenticator
-        let isRestored = await withMinimumDuration(SessionPhase.minimumSplash) {
-            (try? await authenticator.validAccessToken()) != nil
+        let failure: (any Error)? = await withMinimumDuration(SessionPhase.minimumSplash) {
+            do {
+                _ = try await authenticator.validAccessToken()
+                return nil
+            } catch {
+                return error
+            }
         }
-        phase = isRestored ? .signedIn : .signedOut
+        phase = SessionPhase.afterRestoring(failure: failure)
     }
 
     /// Whether a launch is still deciding. Read by the root so the splash
