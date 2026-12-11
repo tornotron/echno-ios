@@ -60,41 +60,18 @@ struct HomeView: View {
 
 // MARK: - Previews
 //
-// HomeView takes both stores from the environment rather than reaching through
-// the session, so each state is reachable here without signing in.
-
-private struct PreviewLoader: UserLoading {
-    var result: Result<User, any Error>
-    func currentUser() async throws -> User { try result.get() }
-}
-
-private struct PreviewOrganizations: OrganizationLoading {
-    var result: Result<[Organization], any Error>
-    func organizations(forUser id: Int64) async throws -> [Organization] { try result.get() }
-}
-
-private let previewUser = User(
-    id: 42,
-    name: "Ravi Kumar",
-    email: "ravi.kumar@echno.in",
-    phone: "+911234567890",
-    role: .employee
-)
+// One session, and its own stores in the environment — what `SignedInView`
+// gives HomeView in the app. A preview that built stores beside the session
+// showed one set of data and acted through another (audit F-17).
 
 @MainActor
-private func homePreview(user: Result<User, any Error> = .success(previewUser)) -> some View {
-    let users = UserStore(loader: PreviewLoader(result: user))
-    let organizations = OrganizationStore(loader: PreviewOrganizations(result: .success([
-        Organization(id: 7, name: "Tornotron Constructions")
-    ])))
+private func homePreview(user: Result<User, any Error> = .success(.preview)) -> some View {
+    let session = AuthSession.preview(user: user)
     return NavigationStack { HomeView() }
-        .environment(AuthSession())
-        .environment(users)
-        .environment(organizations)
-        .task {
-            await users.load()
-            await organizations.load(forUser: 42, preferring: nil)
-        }
+        .environment(session)
+        .environment(session.users)
+        .environment(session.organizations)
+        .task { await session.loadWorkspace() }
 }
 
 #Preview("Signed in") { homePreview() }
