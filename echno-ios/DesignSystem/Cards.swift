@@ -116,13 +116,21 @@ struct RowActionButton: View {
 
 /// A rounded square with an SF Symbol on a tone's tint — Android's icon tile,
 /// at the start of a menu row or a summary card.
+///
+/// It sits beside text, so it grows with Dynamic Type as the text does — up to
+/// ``Echno/Size/maximumGlyphScale`` times; a fixed tile beside text at an
+/// accessibility size looks like a layout fault.
 struct IconTile: View {
     let systemImage: String
     var tone: Tone = .navy
+    /// The size at the default text size.
     var size: CGFloat = 40
 
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
+
     var body: some View {
-        Image(systemName: systemImage)
+        let size = size * min(textScale, Echno.Size.maximumGlyphScale)
+        return Image(systemName: systemImage)
             .font(.system(size: size * 0.45, weight: .medium))
             .foregroundStyle(Color(tone.mark))
             .frame(width: size, height: size)

@@ -157,6 +157,13 @@ enum Echno {
         static let control: CGFloat = 50
         /// The avatar disc. Matches ``field`` so a row with one keeps its rhythm.
         static let avatar: CGFloat = 44
+        /// How far an avatar or icon tile may grow with Dynamic Type.
+        ///
+        /// Body text grows about three times at the largest accessibility size.
+        /// A 64-point avatar following it all the way would be nearly 200
+        /// points and crowd out the text it sits beside, which is what the
+        /// person enlarged; twice is enough to stay in proportion with it.
+        static let maximumGlyphScale: CGFloat = 2
     }
 
     /// The opacity ladder, for text only. Tinted fills and borders are
