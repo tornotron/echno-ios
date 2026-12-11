@@ -9,10 +9,15 @@ import EchnoKit
 /// reads as "no name on file", which is the truth.
 struct EchnoAvatar: View {
     let initials: String
+    /// The size at the default text size. It grows with Dynamic Type — the
+    /// initials are text — up to ``Echno/Size/maximumGlyphScale`` times.
     var diameter: CGFloat = Echno.Size.avatar
 
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
+
     var body: some View {
-        ZStack {
+        let diameter = diameter * min(textScale, Echno.Size.maximumGlyphScale)
+        return ZStack {
             // Navy on its pale tint, as on Android. The pair is held to 4.5:1
             // in `PaletteContrastTests` — the initials are text, not a glyph.
             Circle().fill(Echno.primaryTint)
@@ -40,6 +45,23 @@ struct EchnoAvatar: View {
         EchnoAvatar(initials: "RK")
         EchnoAvatar(initials: "രകു")
         EchnoAvatar(initials: "")
+    }
+    .padding()
+}
+
+// The avatar and the icon tile beside text, at the default size and the
+// largest accessibility size, where both stop at Echno.Size.maximumGlyphScale
+// while the text keeps growing.
+#Preview("Dynamic Type") {
+    VStack(alignment: .leading, spacing: Echno.Space.xl) {
+        ForEach([DynamicTypeSize.large, .accessibility5], id: \.self) { size in
+            HStack(spacing: Echno.Space.md) {
+                EchnoAvatar(initials: "RK")
+                IconTile(systemImage: "building.2")
+                Text("Ravi Kumar")
+            }
+            .dynamicTypeSize(size)
+        }
     }
     .padding()
 }
