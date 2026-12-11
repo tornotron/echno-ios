@@ -56,6 +56,30 @@ public enum EchnoDate {
     }()
 
     /// `2026-09-06T14:23:05` — `LocalDateTime`, no zone. Read as UTC.
+    ///
+    /// The value carries no zone, so UTC is an assumption about the server,
+    /// and it holds for every field that reaches the app today. The backend's
+    /// `createdAt` and `updatedAt` are written by Hibernate's
+    /// `@CreationTimestamp` and `@UpdateTimestamp`, and `approvedAt` and the
+    /// like by `LocalDateTime.now()`. Both use the JVM's default zone. The
+    /// backend sets neither `user.timezone` nor `TZ`, nor
+    /// `hibernate.jdbc.time_zone`, and runs on `eclipse-temurin:21-jre-jammy`.
+    /// That image has no zone configured, so the JVM's default is UTC. The
+    /// staging deployment's backend environment and compose file set no `TZ`
+    /// and mount no `/etc/localtime`. Checked against echno-backend
+    /// `57ae7dd4` and echno-deployment `40c0142b`.
+    ///
+    /// That is a default, not a setting: a `TZ=Asia/Kolkata` on the deployment
+    /// would move every timestamp 5 h 30 m with no change to the contract.
+    /// The backend is asked to pin it (backend-mobile-api-gaps #23).
+    ///
+    /// TODO(attendance port): not every `LocalDateTime` is a UTC instant.
+    /// Attendance clock events, check-ins and movement records are the site's
+    /// wall-clock time, so the backend rejects an offset on them. Read through
+    /// this formatter, a 09:00 check-in would show as 14:30 on a phone in
+    /// India. Decode those fields as wall-clock date components, not a `Date`,
+    /// and send them back without a zone. ``encode(_:_:)`` writes a `Z`, which
+    /// the backend rejects for those fields.
     public static let localDateTime: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
