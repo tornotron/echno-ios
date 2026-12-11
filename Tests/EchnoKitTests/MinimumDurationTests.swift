@@ -19,15 +19,21 @@ struct MinimumDurationTests {
 
     @Test("Slow work is not made slower: the minimum runs alongside it, not after")
     func doesNotAddToSlowWork() async {
-        // A restore that takes 300 ms should end at about 300 ms, not 500.
+        // Work as long as the minimum: run side by side they take one second,
+        // one after the other at least two. The bound sits well between, so a
+        // busy CI runner cannot push the right answer past it — it once
+        // stretched a 300 ms sleep to 640 ms, when this test used 300 ms of
+        // work against a 200 ms minimum and a 480 ms bound, and failed a
+        // change that had nothing to do with it. A sleep can run long, never
+        // short, so the wrong answer can never fall under the bound.
         let start = clock.now
-        _ = await withMinimumDuration(.milliseconds(200)) {
-            try? await Task.sleep(for: .milliseconds(300))
+        _ = await withMinimumDuration(.seconds(1)) {
+            try? await Task.sleep(for: .seconds(1))
             return true
         }
         let elapsed = clock.now - start
-        #expect(elapsed >= .milliseconds(300))
-        #expect(elapsed < .milliseconds(480), "took \(elapsed): the minimum was added to the work")
+        #expect(elapsed >= .seconds(1))
+        #expect(elapsed < .milliseconds(1_800), "took \(elapsed): the minimum was added to the work")
     }
 
     @Test("The splash is held as long as Android's")
