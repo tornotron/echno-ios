@@ -30,6 +30,13 @@
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
+	<!--
+	Export compliance, answered once here instead of in App Store Connect on
+	every upload. The app's only encryption is HTTPS through URLSession and
+	the Keychain, both exempt; it implements no cryptography of its own.
+	-->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>ECHNO_ENVIRONMENT</key>
 	<string>$(ECHNO_ENVIRONMENT)</string>
 	<key>ECHNO_API_BASE_URL</key>
