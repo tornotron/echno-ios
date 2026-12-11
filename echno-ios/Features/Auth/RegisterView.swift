@@ -383,13 +383,13 @@ private struct PasswordStrengthMeter: View {
 
 #Preview("iPhone — light") {
     RegisterView()
-        .environment(AuthSession())
+        .environment(AuthSession.preview())
         .preferredColorScheme(.light)
 }
 
 #Preview("iPhone — dark") {
     RegisterView()
-        .environment(AuthSession())
+        .environment(AuthSession.preview())
         .preferredColorScheme(.dark)
 }
 
@@ -397,7 +397,7 @@ private struct PasswordStrengthMeter: View {
 // iPad in the canvas. For a true iPad rendering, pick one in the device picker.
 #Preview("Regular width") {
     RegisterView()
-        .environment(AuthSession())
+        .environment(AuthSession.preview())
         .environment(\.horizontalSizeClass, .regular)
         .preferredColorScheme(.dark)
 }

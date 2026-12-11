@@ -46,10 +46,17 @@ final class AuthSession {
     /// ``signIn(using:)``.
     private let browser = WebAuthenticationSessionPresenter()
 
+    /// - Parameters:
+    ///   - userLoader: Where the profile comes from. `nil`, the app's case,
+    ///     loads it from the backend; previews pass a stub — see
+    ///     ``preview(user:organizations:)``.
+    ///   - organizationLoader: The same, for the memberships.
     init(
         configuration: KeycloakConfiguration = EchnoConfiguration.keycloak,
         server: ServerEnvironment = EchnoConfiguration.server,
-        store: any TokenStoring = KeychainTokenStore()
+        store: any TokenStoring = KeychainTokenStore(),
+        userLoader: (any UserLoading)? = nil,
+        organizationLoader: (any OrganizationLoading)? = nil
     ) {
         let authenticator = KeycloakAuthenticator(
             configuration: configuration,
@@ -62,8 +69,10 @@ final class AuthSession {
         let client = EchnoClient.make(environment: server, credentials: credentials)
         self.credentials = credentials
         self.client = client
-        self.users = UserStore(loader: UserService(client: client))
-        self.organizations = OrganizationStore(loader: OrganizationService(client: client))
+        self.users = UserStore(loader: userLoader ?? UserService(client: client))
+        self.organizations = OrganizationStore(
+            loader: organizationLoader ?? OrganizationService(client: client)
+        )
 
         // For the app's lifetime: there is one session object and one stream.
         // Weak, so a preview's throwaway session is not kept alive by it.

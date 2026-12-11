@@ -5,7 +5,8 @@ import EchnoKit
 /// The auth flow: the splash while a stored session is checked, then the
 /// welcome screen, then the app.
 struct AuthFlowView: View {
-    @State private var session = AuthSession()
+    /// Owned by the app; a preview passes ``AuthSession/preview(user:organizations:)``.
+    let session: AuthSession
 
     var body: some View {
         Group {
@@ -222,18 +223,18 @@ struct SignInView: View {
     }
 }
 
-#Preview("iPhone") { AuthFlowView() }
+#Preview("iPhone") { AuthFlowView(session: .preview()) }
 
 // `traits: .landscapeLeft` only rotates whichever device the canvas has
 // selected, and an iPhone stays horizontally compact in landscape — so it
 // rendered the phone layout, not the iPad one. Overriding the size class shows
 // the two-column layout on any device.
 #Preview("Regular width — two column") {
-    AuthFlowView()
+    AuthFlowView(session: .preview())
         .environment(\.horizontalSizeClass, .regular)
 }
 
 #Preview("Accessibility XXL") {
-    AuthFlowView()
+    AuthFlowView(session: .preview())
         .environment(\.dynamicTypeSize, .accessibility2)
 }
