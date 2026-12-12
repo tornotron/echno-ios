@@ -45,7 +45,7 @@ public final class OrganizationStore {
     private let loader: any OrganizationLoading
 
     /// Bumped by every load and by every write that does not come from one
-    /// (``adopt(_:)``, ``clear()``), so a load that has been overtaken cannot
+    /// (``clear()``), so a load that has been overtaken cannot
     /// write its result afterwards — the rule ``UserStore`` follows.
     private var generation = 0
 
@@ -111,37 +111,6 @@ public final class OrganizationStore {
     public func select(id: Int64) {
         guard let match = organizations.first(where: { $0.id == id }) else { return }
         selected = match
-    }
-
-    /// Takes on an organization the user has just joined, and acts in it.
-    ///
-    /// Adding and selecting are one operation on purpose. ``select(id:)``
-    /// ignores an id that is not in ``organizations``, which is what keeps the
-    /// tenant boundary honest, so a caller that appended and then selected
-    /// would work only by accident of ordering. This is the one case where a
-    /// membership is known to be real without having been loaded: the server
-    /// granted it in the same response.
-    ///
-    /// Selecting is not presumption. The user chose this organization by
-    /// redeeming a code for it; asking them to pick it again afterwards would
-    /// be asking twice.
-    ///
-    /// - Note: Idempotent. A reload may have already brought the organization
-    ///   in, and both paths want it present exactly once.
-    public func adopt(_ organization: Organization) {
-        // A load already running started before the join, so its list lacks
-        // this organization; letting it land would drop the membership the
-        // server just granted and re-resolve the selection away from it.
-        invalidateLoadInFlight()
-        if let index = organizations.firstIndex(where: { $0.id == organization.id }) {
-            organizations[index] = organization
-        } else {
-            organizations.append(organization)
-        }
-        selected = organization
-        // A load that failed before the join should not leave its message on
-        // screen underneath a membership that is now present.
-        error = nil
     }
 
     /// Drops everything, and invalidates any load still in flight.

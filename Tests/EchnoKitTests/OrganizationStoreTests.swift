@@ -136,79 +136,6 @@ struct OrganizationStoreTests {
         #expect(store.selected?.id == 2)
     }
 
-    // MARK: Adopting a newly joined organization
-
-    @Test("A newly joined organization is added and becomes the selection")
-    func adoptAddsAndSelects() async {
-        let store = OrganizationStore(loader: StubLoader(result: .success([org(1)])))
-        await store.load(forUser: 42, preferring: nil)
-
-        store.adopt(org(2))
-
-        #expect(store.organizations.map(\.id) == [1, 2])
-        // Selected, not merely added: the user just chose this organization by
-        // redeeming a code for it, and asking them to pick it again afterwards
-        // would be asking twice.
-        #expect(store.selected?.id == 2)
-    }
-
-    /// The reason `adopt` exists rather than a plain reload: `select(id:)`
-    /// ignores an id that is not in the list, so adding and selecting have to
-    /// happen together or the selection is silently dropped.
-    @Test("Adopting into an empty store selects the only membership")
-    func adoptIntoEmptyStore() {
-        let store = OrganizationStore(loader: StubLoader(result: .success([])))
-        store.adopt(org(3))
-        #expect(store.organizations.map(\.id) == [3])
-        #expect(store.selected?.id == 3)
-    }
-
-    @Test("Adopting an organization already held does not duplicate it")
-    func adoptIsIdempotent() async {
-        // Reachable: the join succeeds, the list is reloaded for other reasons,
-        // and both paths want the same organization present exactly once.
-        let store = OrganizationStore(loader: StubLoader(result: .success([org(1), org(2)])))
-        await store.load(forUser: 42, preferring: nil)
-
-        store.adopt(org(2))
-
-        #expect(store.organizations.map(\.id) == [1, 2])
-        #expect(store.selected?.id == 2)
-    }
-
-    @Test("Adopting clears a stale error")
-    func adoptClearsError() async {
-        // A failed load followed by a successful join should not leave the
-        // previous failure on screen underneath the new membership.
-        let store = OrganizationStore(loader: StubLoader(result: .failure(APIError(message: "no", status: 500))))
-        await store.load(forUser: 42, preferring: nil)
-        #expect(store.error != nil)
-
-        store.adopt(org(1))
-
-        #expect(store.error == nil)
-    }
-
-    @Test("A load that was running before a join cannot remove the joined organization")
-    func adoptInvalidatesInFlightLoad() async {
-        // Home starts a load on appear; the invite sheet can complete a join
-        // while it is still suspended. That load describes the memberships as
-        // they were *before* the join, so letting it land would drop the new
-        // organization and re-resolve the selection away from it.
-        let loader = BlockingLoader(answering: [org(1), org(3)])
-        let store = OrganizationStore(loader: loader)
-
-        let load = Task { await store.load(forUser: 42, preferring: nil) }
-        await loader.waitUntilBlocked()
-
-        store.adopt(org(2))
-        await loader.releaseOldest()
-        await load.value
-
-        #expect(store.organizations.map(\.id) == [2])
-        #expect(store.selected?.id == 2)
-    }
-
     @Test("A load superseded by a sign-out does not end the next session's load")
     func supersededLoadLeavesLoadingFlagAlone() async {
         // The flag belongs to whichever load is current. A stale load clearing
@@ -330,11 +257,13 @@ struct OrganizationGateTests {
         #expect(store.gate(profileFailed: false) == .join)
     }
 
-    @Test("Joining from the empty state opens the app")
+    @Test("An invitation found on Check Again opens the app")
     func joiningOpens() async {
-        let store = OrganizationStore(loader: StubLoader(result: .success([])))
+        // Joining is by an emailed invitation, which the backend links on the
+        // next request; Check Again reloads, and the membership is simply there.
+        let store = OrganizationStore(loader: ScriptedLoader(.success([]), .success([org(7)])))
         await store.load(forUser: 42, preferring: nil)
-        store.adopt(org(7))
+        await store.reload(forUser: 42, preferring: nil)
         #expect(store.gate(profileFailed: false) == .ready)
     }
 
