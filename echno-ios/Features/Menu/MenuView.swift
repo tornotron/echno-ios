@@ -83,6 +83,9 @@ struct MenuView: View {
             }
             .background(Echno.background)
             .navigationTitle("Menu")
+            // Large and left-aligned, on the same row as Settings, rather than
+            // a large title on a row of its own under an otherwise empty bar.
+            .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
