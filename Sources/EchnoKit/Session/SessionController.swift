@@ -38,10 +38,22 @@ public final class SessionController {
     /// outlived sign-out would offer the previous user's sites to the next one.
     public let organizations: OrganizationStore
 
+    /// The selected organization's projects, for the Projects tab and Home.
+    /// Owned here because it belongs to the session and to one organization:
+    /// signing out forgets it, and so does switching organization.
+    public let projects: ProjectStore
+
     private let auth: any AuthenticationService
     private let tenant: any TenantSelecting
     private let registration: any AccountRegistering
     private let splash: Duration
+
+    /// The organization the tenant-scoped stores hold data for.
+    private var scopedOrganization: Int64?
+
+    /// The stores holding the selected organization's data. Each module's
+    /// store joins this list, and is cleared on a switch and on sign-out.
+    private var tenantScoped: [any TenantScopedStore] { [projects] }
 
     /// - Parameters:
     ///   - events: What the authenticator announces, such as a session that
@@ -53,6 +65,7 @@ public final class SessionController {
         tenant: any TenantSelecting,
         users: UserStore,
         organizations: OrganizationStore,
+        projects: ProjectStore,
         registration: any AccountRegistering,
         events: AsyncStream<SessionEvent>,
         splash: Duration = SessionPhase.minimumSplash
@@ -61,6 +74,7 @@ public final class SessionController {
         self.tenant = tenant
         self.users = users
         self.organizations = organizations
+        self.projects = projects
         self.registration = registration
         self.splash = splash
 
@@ -84,13 +98,15 @@ public final class SessionController {
     ///   - userLoader: Where the profile comes from. `nil`, the app's case,
     ///     loads it from the backend; previews pass a stub.
     ///   - organizationLoader: The same, for the memberships.
+    ///   - projectLoader: The same, for the projects.
     public static func make(
         configuration: KeycloakConfiguration,
         server: ServerEnvironment,
         store: any TokenStoring,
         browser: any WebAuthenticationPresenting,
         userLoader: (any UserLoading)? = nil,
-        organizationLoader: (any OrganizationLoading)? = nil
+        organizationLoader: (any OrganizationLoading)? = nil,
+        projectLoader: (any ProjectLoading)? = nil
     ) -> SessionController {
         let authenticator = KeycloakAuthenticator(
             configuration: configuration,
@@ -107,6 +123,7 @@ public final class SessionController {
             organizations: OrganizationStore(
                 loader: organizationLoader ?? OrganizationService(client: client)
             ),
+            projects: ProjectStore(loader: projectLoader ?? ProjectService(client: client)),
             registration: RegistrationService(client: client),
             events: authenticator.sessionEvents
         )
@@ -197,7 +214,12 @@ public final class SessionController {
 
     /// What a session leaves behind, forgotten; see ``SessionTeardown``.
     private var teardown: SessionTeardown {
-        SessionTeardown(users: users, organizations: organizations, tenant: tenant)
+        SessionTeardown(
+            users: users,
+            organizations: organizations,
+            tenant: tenant,
+            tenantScoped: tenantScoped
+        )
     }
 
     // MARK: The workspace
@@ -256,8 +278,17 @@ public final class SessionController {
         await syncTenant()
     }
 
+    /// Scopes requests to the selected organization. When that is a different
+    /// organization, first forgets what the tenant-scoped stores hold for the
+    /// previous one, and discards their loads in flight, so its data cannot
+    /// show in the new one's screens or land in them afterwards.
     private func syncTenant() async {
-        await tenant.select(organization: organizations.selected?.id)
+        let selected = organizations.selected?.id
+        if selected != scopedOrganization {
+            for store in tenantScoped { store.clear() }
+            scopedOrganization = selected
+        }
+        await tenant.select(organization: selected)
     }
 
     // MARK: Registering

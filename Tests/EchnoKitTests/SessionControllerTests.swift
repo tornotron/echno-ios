@@ -196,6 +196,59 @@ struct SessionControllerTests {
         #expect(await tenant.current == 7)
     }
 
+    // MARK: Projects
+
+    @Test("Signing out forgets the projects")
+    func signOutForgetsProjects() async {
+        let session = makeSession()
+        await session.loadWorkspace()
+        await session.projects.load()
+
+        await session.signOut()
+
+        #expect(session.projects.projects.isEmpty)
+    }
+
+    @Test("An expired session forgets the projects")
+    func expiryForgetsProjects() async {
+        let session = makeSession()
+        await session.signIn()
+        await session.loadWorkspace()
+        await session.projects.load()
+
+        await session.handle(.expired)
+
+        #expect(session.projects.projects.isEmpty)
+    }
+
+    @Test("Switching organization forgets the previous one's projects")
+    func switchingForgetsProjects() async {
+        // One company's projects must never show inside another's.
+        let session = makeSession(organizations: [.fixture(id: 1), .fixture(id: 2)])
+        await session.loadWorkspace()
+        await session.select(organization: 1)
+        await session.projects.load()
+        #expect(!session.projects.projects.isEmpty)
+
+        await session.select(organization: 2)
+
+        #expect(session.projects.projects.isEmpty)
+        #expect(!session.projects.hasLoaded)
+    }
+
+    @Test("Choosing the organization already selected keeps its projects")
+    func reselectingKeepsProjects() async {
+        let session = makeSession(organizations: [.fixture(id: 1), .fixture(id: 2)])
+        await session.loadWorkspace()
+        await session.select(organization: 1)
+        await session.projects.load()
+
+        await session.select(organization: 1)
+        await session.reloadWorkspace()
+
+        #expect(!session.projects.projects.isEmpty)
+    }
+
     // MARK: Registering
 
     @Test("Registering hands the draft to the registration service")
@@ -234,6 +287,7 @@ struct SessionControllerTests {
             organizations: OrganizationStore(
                 loader: organizationLoader ?? ScriptedOrganizations(organizations)
             ),
+            projects: ProjectStore(loader: StubProjects()),
             registration: registration,
             events: events,
             splash: .zero
@@ -242,6 +296,16 @@ struct SessionControllerTests {
 }
 
 // MARK: - Fakes
+
+private struct StubProjects: ProjectLoading {
+    func projects(page: Int, size: Int, search: String?) async throws -> Page<ProjectSummary> {
+        let project = ProjectSummary(
+            id: 1, name: "Tower B", status: .open, type: nil, progress: 0,
+            memberCount: 0, taskCount: 0, address: nil, city: nil, state: nil
+        )
+        return Page(items: [project], number: 0, hasMore: false, totalCount: 1)
+    }
+}
 
 private actor FakeAuth: AuthenticationService {
     private let token: Result<String, any Error>
