@@ -308,6 +308,27 @@ public final class SessionController {
         }
     }
 
+    /// The two loads a workspace is made of.
+    public enum WorkspaceLoad: Sendable {
+        case profile, organizations
+    }
+
+    /// The workspace loads whose last attempt the backend refused with a 401.
+    ///
+    /// A 401 can survive renewal even when Keycloak still accepts the grant.
+    /// The view then offers to sign in again, and the credentials are kept
+    /// until the user agrees, since the refusal may be temporary.
+    ///
+    /// Each load on its own, not one flag for both: a load leaves the set when
+    /// it starts and returns when it is refused again. With both refused, a
+    /// single flag would stay true through a retry and nobody would notice.
+    public var unauthorizedLoads: Set<WorkspaceLoad> {
+        var loads: Set<WorkspaceLoad> = []
+        if (users.error as? APIError)?.status == 401 { loads.insert(.profile) }
+        if (organizations.error as? APIError)?.status == 401 { loads.insert(.organizations) }
+        return loads
+    }
+
     /// What a session leaves behind, forgotten; see ``SessionTeardown``.
     private var teardown: SessionTeardown {
         SessionTeardown(
