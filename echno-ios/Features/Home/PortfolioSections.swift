@@ -20,6 +20,10 @@ struct PortfolioSections: View {
         if let portfolio = store.portfolio {
             let summary = portfolio.summary
             VStack(alignment: .leading, spacing: Echno.Space.lg) {
+                // Reloading figures already shown.
+                if store.isLoading {
+                    UpdatingIndicator()
+                }
                 StatCards(summary: summary)
                 if portfolio.isPartial {
                     Text("Figures cover the newest \(portfolio.projects.count) of \(portfolio.totalCount) projects.")

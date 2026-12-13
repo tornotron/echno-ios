@@ -26,6 +26,11 @@ struct ProjectListView: View {
             VStack(alignment: .leading, spacing: Echno.Space.lg) {
                 TopBar(title: "Projects") { AccountButton() }
                 SearchField(text: $searchText, prompt: "Search projects")
+                // A reload or a search of a list already shown. The first load
+                // has its own state in place of the list.
+                if store.isLoading, store.hasLoaded {
+                    UpdatingIndicator()
+                }
                 content
             }
             .padding(.horizontal, Echno.Space.xl)

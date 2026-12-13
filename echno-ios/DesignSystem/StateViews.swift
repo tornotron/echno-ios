@@ -15,6 +15,27 @@ struct LoadingState: View {
     }
 }
 
+/// A small spinner and "Updating…", in the page, while what is shown is being
+/// loaded again.
+///
+/// The pull-to-refresh spinner is the system's, drawn up by the status bar on
+/// a page with no navigation bar, where it is easy to miss. This says the same
+/// thing where the eye already is. VoiceOver reads it once, as "Updating".
+struct UpdatingIndicator: View {
+    var body: some View {
+        HStack(spacing: Echno.Space.sm) {
+            ProgressView()
+                .tint(Echno.primary)
+            Text("Updating…")
+                .font(.footnote)
+                .foregroundStyle(Echno.mutedForeground)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Updating")
+    }
+}
+
 /// Nothing to show: the crane, what is missing, and what to expect.
 /// `actions` is an optional way on.
 struct EmptyState<Actions: View>: View {
