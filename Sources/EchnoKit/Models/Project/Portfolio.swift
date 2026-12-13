@@ -28,8 +28,77 @@ public struct Portfolio: Sendable, Hashable {
     /// figures other than the project count cover the newest ones only.
     public var isPartial: Bool { totalCount > projects.count }
 
-    /// What Home shows.
-    public var summary: PortfolioSummary { PortfolioSummary(self) }
+    /// What Home shows for every project.
+    public var summary: PortfolioSummary { summary(for: .all) }
+
+    /// What Home shows for `scope`.
+    ///
+    /// The project count for every project is the organization's total, past
+    /// the ones loaded; for one site or project it is the projects in it,
+    /// which are always loaded whole.
+    public func summary(for scope: PortfolioScope) -> PortfolioSummary {
+        PortfolioSummary(
+            projects: projects(in: scope),
+            projectCount: scope == .all ? totalCount : projects(in: scope).count
+        )
+    }
+
+    /// The worksites, in the order their first project appears. A project
+    /// with no address recorded is at none.
+    public var sites: [Site] {
+        var order: [String] = []
+        var atSite: [String: [ProjectSummary]] = [:]
+        for project in projects {
+            guard let key = project.siteKey else { continue }
+            if atSite[key] == nil { order.append(key) }
+            atSite[key, default: []].append(project)
+        }
+        return order.map { Site(key: $0, projects: atSite[$0] ?? []) }
+    }
+
+    /// The projects `scope` covers.
+    public func projects(in scope: PortfolioScope) -> [ProjectSummary] {
+        switch scope {
+        case .all: projects
+        case .project(let id): projects.filter { $0.id == id }
+        case .site(let key): projects.filter { $0.siteKey == key }
+        }
+    }
+
+    /// Whether `scope` still names something here. A project can be deleted,
+    /// or its address changed, between one load and the next.
+    public func contains(_ scope: PortfolioScope) -> Bool {
+        scope == .all || !projects(in: scope).isEmpty
+    }
+}
+
+/// Which part of the portfolio Home's figures cover.
+public enum PortfolioScope: Sendable, Hashable {
+    case all
+    /// One project, by id.
+    case project(Int64)
+    /// One worksite, by ``Site/key``.
+    case site(String)
+}
+
+/// One worksite and the projects at it.
+public struct Site: Sendable, Hashable, Identifiable {
+    /// The address, city and postal code with case and spacing ironed out.
+    public let key: String
+    /// The projects at it, in the backend's order.
+    public let projects: [ProjectSummary]
+
+    public var id: String { key }
+
+    /// "Plot 14, Marine Drive, Kochi": the address and city as the first
+    /// project at it records them.
+    public var name: String {
+        let first = projects.first
+        return [first?.address, first?.city]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: ", ")
+    }
 }
 
 /// The figures Home shows for a ``Portfolio``.
@@ -68,9 +137,8 @@ public struct PortfolioSummary: Sendable, Hashable {
     /// sent them.
     public let overview: [ProjectSummary]
 
-    init(_ portfolio: Portfolio) {
-        let projects = portfolio.projects
-        projectCount = portfolio.totalCount
+    init(projects: [ProjectSummary], projectCount: Int) {
+        self.projectCount = projectCount
         activeCount = projects.count { $0.status.isActive }
         siteCount = Set(projects.compactMap(\.siteKey)).count
         cityCount = Set(projects.compactMap { $0.city.flatMap(Self.normalised) }).count
