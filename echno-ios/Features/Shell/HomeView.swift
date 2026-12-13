@@ -47,9 +47,13 @@ struct HomeView: View {
         // header. The pages the account button opens bring it back, with
         // their back button.
         .toolbar(.hidden, for: .navigationBar)
+        // In a task of its own, which the pull only waits for: SwiftUI cancels
+        // the refresh's own task when the screen redraws during it.
         .refreshable {
-            await session.reloadWorkspace()
-            await portfolio.reload()
+            await Task {
+                await session.reloadWorkspace()
+                await portfolio.reload()
+            }.value
         }
         // Keyed on the organization: a switch clears the portfolio, and this
         // asks for the new organization's.

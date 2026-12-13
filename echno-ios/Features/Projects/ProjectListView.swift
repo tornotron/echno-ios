@@ -36,7 +36,11 @@ struct ProjectListView: View {
         .background(Echno.background)
         .navigationTitle("Projects")
         .toolbar(.hidden, for: .navigationBar)
-        .refreshable { await store.reload() }
+        // In a task of its own, which the pull only waits for. SwiftUI cancels
+        // the refresh's own task when the screen redraws during it, and the
+        // reload makes it redraw; the cancelled request then read as "Couldn't
+        // refresh the projects".
+        .refreshable { await Task { await store.reload() }.value }
         // Keyed on the organization: a switch clears the store, and this asks
         // for the new organization's first page.
         .task(id: organizations.selected?.id) { await store.load() }
