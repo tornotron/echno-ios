@@ -13,7 +13,12 @@ generate:
   - types
   - client
 
-accessModifier: public
+# `package`, not `public`: generated types never reach the app target
+# (audit F-08). EchnoKit and its tests share this Swift package and can use
+# them; the app is outside it and cannot, even if it imports EchnoAPI.
+# Dropping EchnoAPI from the library product was not enough on its own: Xcode
+# still finds the module, and a probe importing it built.
+accessModifier: package
 
 filter:
   tags:
