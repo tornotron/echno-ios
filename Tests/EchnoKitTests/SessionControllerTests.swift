@@ -104,6 +104,15 @@ struct SessionControllerTests {
         #expect(session.signOutFailed)
     }
 
+    @Test("Workspace 401 offers sign-in again while a forbidden response does not")
+    func workspaceReauthentication() async {
+        for status in [401, 403, 500] {
+            let session = makeSession(user: .failure(APIError(message: "Rejected", status: status)))
+            await session.loadWorkspace()
+            #expect(session.workspaceUnauthorized == (status == 401))
+        }
+    }
+
     // MARK: A session that ends on its own
 
     @Test("An expired session tears down and says so")

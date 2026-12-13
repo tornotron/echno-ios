@@ -209,6 +209,12 @@ public final class SessionController {
         }
     }
 
+    /// A 401 can survive renewal even when Keycloak still accepts the grant.
+    /// Offer reauthentication without discarding credentials on a temporary failure.
+    public var workspaceUnauthorized: Bool {
+        [users.error, organizations.error].contains { ($0 as? APIError)?.status == 401 }
+    }
+
     /// What a session leaves behind, forgotten; see ``SessionTeardown``.
     private var teardown: SessionTeardown {
         SessionTeardown(users: users, organizations: organizations, tenant: tenant)

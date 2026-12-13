@@ -11,6 +11,8 @@ struct SignedInView: View {
 
     @Environment(SessionController.self) private var session
 
+    @State private var showSignInPrompt = false
+
     var body: some View {
         Group {
             switch session.organizationGate {
@@ -40,6 +42,15 @@ struct SignedInView: View {
         .environment(session.users)
         .environment(session.organizations)
         .task { await session.loadWorkspace() }
+        .onChange(of: session.workspaceUnauthorized, initial: true) { _, unauthorized in
+            showSignInPrompt = unauthorized
+        }
+        .alert("Sign In Again?", isPresented: $showSignInPrompt) {
+            Button("Return to Sign In") { Task { await session.signOut() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The server rejected your session. You can sign out and reconnect to your workspace.")
+        }
         .alert("Couldn’t Sign Out", isPresented: Bindable(session).signOutFailed) {
             Button("Try Again") { Task { await session.signOut() } }
             Button("Cancel", role: .cancel) {}
