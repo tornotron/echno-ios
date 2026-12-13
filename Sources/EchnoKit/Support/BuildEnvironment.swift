@@ -30,11 +30,23 @@ public struct BuildEnvironment: Sendable, Equatable {
 
     /// "Staging", "Production", "Local" — as the build configuration says.
     public let name: String
+
     /// The API origin.
     public let apiBaseURL: URL
     public let keycloak: KeycloakConfiguration
     /// Where organizations are created.
     public let webConsole: URL
+
+    /// The Keychain account this build's session is stored under: one per
+    /// environment, API origin, issuer and client, so changing any of them
+    /// needs a fresh sign-in.
+    ///
+    /// Each part carries its length, so two different sets of values cannot
+    /// join into the same account.
+    public var sessionAccount: String {
+        let identifiers = [name, apiBaseURL.absoluteString, keycloak.issuer.absoluteString, keycloak.clientID]
+        return "keycloak-session:" + identifiers.map { "\($0.utf8.count):\($0)" }.joined()
+    }
 
     /// What the app shows to say which environment it is in, or `nil` in
     /// production, where saying so would only be noise for real users.
