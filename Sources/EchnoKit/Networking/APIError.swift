@@ -51,8 +51,23 @@ public struct APIError: Error, Hashable, Sendable {
     /// after a timeout need an idempotency key.
     public var isTimeout: Bool { status == Self.timeoutStatus }
 
-    /// `true` when no HTTP response was received at all.
-    public var isNetworkFailure: Bool { status == 0 }
+    /// `true` when no HTTP response was received at all, other than because
+    /// the app called the request off (``isCancelled``).
+    public var isNetworkFailure: Bool { status == 0 && !isCancelled }
+
+    /// `true` when the request was called off by the app rather than failing:
+    /// a task cancelled, such as a pull-to-refresh SwiftUI ended early.
+    ///
+    /// Not a failure, and never shown as one. A store keeps what it had and
+    /// says nothing, so the next request simply runs.
+    public var isCancelled: Bool { details == Self.cancelledDetails }
+
+    private static let cancelledDetails = "cancelled"
+
+    /// A request the app called off — see ``isCancelled``.
+    public static func cancelled() -> APIError {
+        APIError(message: "The request was cancelled.", status: 0, details: cancelledDetails)
+    }
 
     private static let timeoutStatus = 504
 
