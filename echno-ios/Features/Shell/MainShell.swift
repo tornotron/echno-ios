@@ -22,8 +22,18 @@ struct MainShell: View {
                 MainTabRail(selection: $selection)
             }
             tabs
+                // Room at the end of every page for the bar laid over it.
+                // Not a safe-area inset: each tab's page is inside its own
+                // NavigationStack, and an inset added outside a stack did not
+                // reach the scroll view inside it, so the Menu's last row, Sign
+                // Out, came to rest behind the bar. Content margins reach every
+                // scroll view below, pushed pages included. Pages still run
+                // full-height behind the bar while scrolling; only where they
+                // stop changes.
+                .contentMargins(.bottom, barRoom, for: .scrollContent)
+                .contentMargins(.bottom, barRoom, for: .scrollIndicators)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .overlay(alignment: .bottom) {
             if style == .bar {
                 MainTabBar(selection: $selection, homeIndicator: homeIndicator)
             }
@@ -34,6 +44,12 @@ struct MainShell: View {
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.safeAreaInsets.bottom
         } action: { homeIndicator = $0 }
+    }
+
+    /// How much of a page the bar covers above the home indicator: nothing on
+    /// the rail.
+    private var barRoom: CGFloat {
+        style == .bar ? MainTabBar.height(homeIndicator: homeIndicator) : 0
     }
 
     /// All five, stacked, with only the selected one visible, touchable and

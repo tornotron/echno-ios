@@ -30,7 +30,28 @@ struct MainTabBar: View {
 
     /// Never more than the band itself, so a phone with a Home button, which
     /// has no band, keeps the bar exactly where it was.
-    private var sink: CGFloat { min(homeIndicator, Self.maximumSink) }
+    private var sink: CGFloat { Self.sink(homeIndicator: homeIndicator) }
+
+    private static func sink(homeIndicator: CGFloat) -> CGFloat {
+        min(homeIndicator, maximumSink)
+    }
+
+    /// The strip's own height.
+    private static let stripHeight: CGFloat = 50
+
+    /// How far above the home indicator the bar reaches, Scan's circle
+    /// included: the room a page needs at its end to finish clear of it.
+    static func height(homeIndicator: CGFloat) -> CGFloat {
+        stripHeight + clearance - sink(homeIndicator: homeIndicator)
+    }
+
+    /// How far Scan's circle stands above the strip.
+    private static let scanOverhang: CGFloat = 22
+
+    /// The room above the strip that Scan's circle and its shadow stand in.
+    /// Counted in ``height(homeIndicator:)``, so a page's last row finishes
+    /// above the circle, not behind it. Empty, so it takes no touches.
+    private static let clearance: CGFloat = scanOverhang + 4
 
     var body: some View {
         HStack(spacing: 0) {
@@ -46,7 +67,7 @@ struct MainTabBar: View {
         }
         // Compact, like the system's bar: the home indicator's inset below
         // it is already empty space, so the strip itself stays short.
-        .frame(height: 50)
+        .frame(height: Self.stripHeight)
         // The strip and its hairline are drawn behind the items, not over
         // them, so Scan's circle can stand above the hairline uncut. The white
         // runs on under the home indicator.
@@ -57,8 +78,8 @@ struct MainTabBar: View {
             }
             .ignoresSafeArea(edges: .bottom)
         }
-        // Drawn `sink` lower, into the home indicator's band, and taking that
-        // much less room from the page above, which gains it back.
+        .padding(.top, Self.clearance)
+        // Drawn `sink` lower, into the home indicator's band.
         .padding(.bottom, -sink)
         .accessibilityElement(children: .contain)
     }
@@ -87,7 +108,7 @@ struct MainTabBar: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             .overlay(alignment: .top) {
                 ScanCircle(tab: tab)
-                    .offset(y: -22)
+                    .offset(y: -Self.scanOverhang)
                     .allowsHitTesting(false)
             }
     }
