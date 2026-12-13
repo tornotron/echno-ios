@@ -35,11 +35,8 @@ public actor OrganizationService {
 
         switch output {
         case .ok(let response):
-            guard case .any(let body) = response.body else {
-                throw Self.failure(0, "The server listed your organizations in a form the app could not read.")
-            }
             let dtos = try await ResponseBody.decode(
-                body,
+                try response.body.any,
                 as: [Components.Schemas.OrganizationDto].self
             )
             // Mapped eagerly, so one malformed row fails the call. Skipping it
@@ -48,43 +45,40 @@ public actor OrganizationService {
             // two will act in the wrong tenant believing they had no choice.
             return try dtos.map(Organization.init)
 
-        case .forbidden:
-            throw Self.failure(403, "Your account does not have access to these organizations.")
-        case .notFound:
-            throw Self.failure(404, "No organizations exist for this account.")
-        case .badRequest:
-            throw Self.failure(400, "The request for your organizations was rejected.")
-        case .conflict:
-            throw Self.failure(409, "Your organization memberships are being changed. Try again.")
-        case .unprocessableContent:
-            throw Self.failure(422, "The request for your organizations could not be processed.")
-        case .internalServerError:
-            throw Self.failure(500, "The server could not list your organizations.")
-        case .badGateway:
-            throw Self.failure(502, "The server is unreachable. Try again shortly.")
+        case .forbidden(let response):
+            throw await Self.failure.error(403, body: try? response.body.any)
+        case .notFound(let response):
+            throw await Self.failure.error(404, body: try? response.body.any)
+        case .badRequest(let response):
+            throw await Self.failure.error(400, body: try? response.body.any)
+        case .conflict(let response):
+            throw await Self.failure.error(409, body: try? response.body.any)
+        case .unprocessableContent(let response):
+            throw await Self.failure.error(422, body: try? response.body.any)
+        case .internalServerError(let response):
+            throw await Self.failure.error(500, body: try? response.body.any)
+        case .badGateway(let response):
+            throw await Self.failure.error(502, body: try? response.body.any)
 
         // Generated as `code402`, not `paymentRequired` — the generator names a
         // status it has no vocabulary for by its number. Easy to miss when
-        // scanning the Output for a word, and the reason this is a named case
-        // rather than something the catch-all absorbs.
-        case .code402:
-            throw Self.failure(402, "This organization's subscription has lapsed.")
+        // scanning the Output for a word.
+        case .code402(let response):
+            throw await Self.failure.error(402, body: try? response.body.any)
 
+        // A 401 lands here: the document does not declare it for this
+        // operation, so the generator emits no case. ResponseFailure words it
+        // as the session ending, the same as an operation that declares it.
         case .undocumented(let statusCode, _):
-            // 401 is the one that matters here. The document does not declare
-            // it for this operation, so the generator emits no case, and an
-            // expired session is the likeliest failure on a call the app makes
-            // at launch. Left to the catch-all it would read as "unexpected
-            // status 401" — the commonest failure, described the least usefully.
-            if statusCode == 401 {
-                throw Self.failure(401, "Your session has ended. Please sign in again.")
-            }
-            throw Self.failure(statusCode, "The server returned an unexpected status.")
+            throw await Self.failure.error(statusCode)
         }
     }
 
-    private static func failure(_ status: Int, _ message: String) -> APIError {
-        Log.network.error("organizations failed: \(status, privacy: .public)")
-        return APIError(message: message, status: status)
-    }
+    /// The messages only this operation can give; every other status gets
+    /// ``ResponseFailure``'s shared wording.
+    private static let failure = ResponseFailure("organizations", messages: [
+        402: "This organization's subscription has lapsed.",
+        403: "Your account does not have access to these organizations.",
+        409: "Your organization memberships are being changed. Try again.",
+    ])
 }

@@ -80,3 +80,52 @@ struct ResponseFailureTests {
         #expect(await ResponseFailure.diagnosis(of: HTTPBody(raw)) == nil)
     }
 }
+
+@Suite("Status wording across services")
+struct StatusConsistencyTests {
+
+    @Test("A server failure is worded the same by every service")
+    func serverFailureWording() async throws {
+        let user = await failureMessage {
+            try await UserService(client: StubUserEndpoint(currentUser: {
+                .internalServerError(.init(body: .any(HTTPBody(""))))
+            })).currentUser()
+        }
+        let organizations = await failureMessage {
+            try await OrganizationService(client: StubOrganizationEndpoint(result: {
+                .internalServerError(.init(body: .any(HTTPBody(""))))
+            })).organizations(forUser: 42)
+        }
+        #expect(user == organizations)
+        #expect(user == (await ResponseFailure("any").error(500)).message)
+    }
+
+    @Test("An undocumented status is worded the same by every service")
+    func undocumentedWording() async {
+        let user = await failureMessage {
+            try await UserService(client: StubUserEndpoint(currentUser: {
+                .undocumented(statusCode: 418, .init())
+            })).currentUser()
+        }
+        let organizations = await failureMessage {
+            try await OrganizationService(client: StubOrganizationEndpoint(result: {
+                .undocumented(statusCode: 418, .init())
+            })).organizations(forUser: 42)
+        }
+        #expect(user == organizations)
+        #expect(user?.contains("418") == true)
+    }
+
+    private func failureMessage(_ work: () async throws -> some Any) async -> String? {
+        do {
+            _ = try await work()
+            Issue.record("expected a failure")
+            return nil
+        } catch let error as APIError {
+            return error.message
+        } catch {
+            Issue.record("expected an APIError, got \(error)")
+            return nil
+        }
+    }
+}

@@ -58,22 +58,39 @@ public struct RegistrationService: Sendable {
         switch output {
         case .created:
             return
-        case .conflict:
+        // The three a person can act on keep their own cases, because the
+        // screen treats them differently. Each is still logged with what the
+        // backend said, which for a 400 is the field it refused.
+        case .conflict(let response):
+            _ = await Self.failure.error(409, body: try? response.body.any)
             throw RegistrationError.accountExists
-        case .badRequest, .unprocessableContent:
-            throw RegistrationError.rejected("Some of those details were not accepted.")
-        case .forbidden:
-            throw RegistrationError.rejected("Registration is not permitted for those details.")
-        case .notFound:
-            throw RegistrationError.failed("The registration service could not be reached.")
+        case .badRequest(let response):
+            throw RegistrationError.rejected(await Self.failure.error(400, body: try? response.body.any).message)
+        case .unprocessableContent(let response):
+            throw RegistrationError.rejected(await Self.failure.error(422, body: try? response.body.any).message)
+        case .forbidden(let response):
+            throw RegistrationError.rejected(await Self.failure.error(403, body: try? response.body.any).message)
+        case .notFound(let response):
+            throw RegistrationError.failed(await Self.failure.error(404, body: try? response.body.any).message)
+        case .code402(let response):
+            throw RegistrationError.failed(await Self.failure.error(402, body: try? response.body.any).message)
+        case .internalServerError(let response):
+            throw RegistrationError.failed(await Self.failure.error(500, body: try? response.body.any).message)
+        case .badGateway(let response):
+            throw RegistrationError.failed(await Self.failure.error(502, body: try? response.body.any).message)
         case .undocumented(let statusCode, _):
-            throw RegistrationError.failed("The registration service returned \(statusCode).")
-        default:
-            // The document declares 402, 500 and 502 as well. Naming them
-            // individually would add nothing the user can act on.
-            throw RegistrationError.failed("Registration could not be completed.")
+            throw RegistrationError.failed(await Self.failure.error(statusCode).message)
         }
     }
+
+    /// The messages only this operation can give; every other status gets
+    /// ``ResponseFailure``'s shared wording.
+    private static let failure = ResponseFailure("registerUser", messages: [
+        400: "Some of those details were not accepted.",
+        422: "Some of those details were not accepted.",
+        403: "Registration is not permitted for those details.",
+        404: "The registration service could not be reached.",
+    ])
 
     /// Maps the form draft onto the backend's `UserRegistrationDto`.
     ///

@@ -6,7 +6,7 @@ import Testing
 import EchnoAPI
 
 /// Implements only the one operation `OrganizationService` calls.
-private final class StubOrganizationEndpoint: OrganizationEndpoint, @unchecked Sendable {
+final class StubOrganizationEndpoint: OrganizationEndpoint, @unchecked Sendable {
     private let lock = NSLock()
     private var _calls = 0
     private var _lastUserID: Int64?
