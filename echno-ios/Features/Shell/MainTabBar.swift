@@ -15,6 +15,23 @@ import EchnoKit
 struct MainTabBar: View {
     @Binding var selection: MainTab
 
+    /// The home indicator's inset, from the shell. 0 on a phone with a Home
+    /// button, and in previews.
+    var homeIndicator: CGFloat = 0
+
+    /// How far the bar may sink into the home indicator's band.
+    ///
+    /// Kept entirely above it, as a system tab bar is, the bar left a deep
+    /// white band under the labels: 34 points of it on a Face ID iPhone, more
+    /// than half the bar's own height again. Sinking part-way closes most of
+    /// that and still leaves the bottom of the band, where the home indicator
+    /// and its swipe live, clear of the labels.
+    private static let maximumSink: CGFloat = 16
+
+    /// Never more than the band itself, so a phone with a Home button, which
+    /// has no band, keeps the bar exactly where it was.
+    private var sink: CGFloat { min(homeIndicator, Self.maximumSink) }
+
     var body: some View {
         HStack(spacing: 0) {
             ForEach(MainTab.allCases) { tab in
@@ -40,6 +57,9 @@ struct MainTabBar: View {
             }
             .ignoresSafeArea(edges: .bottom)
         }
+        // Drawn `sink` lower, into the home indicator's band, and taking that
+        // much less room from the page above, which gains it back.
+        .padding(.bottom, -sink)
         .accessibilityElement(children: .contain)
     }
 

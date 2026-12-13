@@ -13,6 +13,8 @@ struct MainShell: View {
 
     @State private var selection = MainTab.initial
     @State private var style = MainNavigationStyle.bar
+    /// The home indicator's inset: 0 on a phone with a Home button.
+    @State private var homeIndicator: CGFloat = 0
 
     var body: some View {
         HStack(spacing: 0) {
@@ -23,12 +25,15 @@ struct MainShell: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if style == .bar {
-                MainTabBar(selection: $selection)
+                MainTabBar(selection: $selection, homeIndicator: homeIndicator)
             }
         }
         .onGeometryChange(for: MainNavigationStyle.self) { proxy in
             MainNavigationStyle(width: proxy.size.width, height: proxy.size.height)
         } action: { style = $0 }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.safeAreaInsets.bottom
+        } action: { homeIndicator = $0 }
     }
 
     /// All five, stacked, with only the selected one visible, touchable and
