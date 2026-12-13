@@ -167,7 +167,7 @@ final class AuthSession {
     /// What a session leaves behind, forgotten — see
     /// ``EchnoKit/SessionTeardown``.
     private var teardown: SessionTeardown {
-        SessionTeardown(users: users, organizations: organizations, credentials: credentials)
+        SessionTeardown(users: users, organizations: organizations, tenant: credentials)
     }
 
     /// Where a signed-in user stands: still loading, needing to join or choose
