@@ -1,0 +1,202 @@
+import Foundation
+import Observation
+import EchnoAPI
+
+/// The signed-in session: what a launch decides, signing in and out, a session
+/// that ends on its own, and which organization requests are scoped to.
+///
+/// Owns *state*, not presentation: it says what happened, and the views decide
+/// how to say it. Errors are held rather than thrown, so a view can render
+/// them without a `do/catch` in its body.
+///
+/// This used to be the app target's `AuthSession`, which no test could reach,
+/// although it held real rules (audit F-02). The app keeps only what needs
+/// UIKit or its own bundle: the hosted login's presenter and the build
+/// configuration's values, passed to ``make(configuration:server:store:browser:userLoader:organizationLoader:)``.
+@Observable
+@MainActor
+public final class SessionController {
+
+    /// Where the launch stands. What the root of the app shows for each phase
+    /// is ``SessionPhase``'s decision.
+    public private(set) var phase: SessionPhase = .initial
+
+    /// The last failure worth showing. Cleared when a new attempt starts, and
+    /// never set for a cancellation: dismissing the hosted login is a decision,
+    /// not an error to apologise for. Also says why the user is back at sign-in
+    /// when their session ended on its own.
+    public var error: String?
+
+    /// The signed-in user.
+    ///
+    /// Owned here because its lifetime is the session's. A store that outlived
+    /// the session would show the previous user behind the next sign-in screen.
+    public let users: UserStore
+
+    /// The organizations this user belongs to, and which one the app is acting
+    /// in. Owned here for the same reason as ``users``: a tenant list that
+    /// outlived sign-out would offer the previous user's sites to the next one.
+    public let organizations: OrganizationStore
+
+    private let auth: any AuthenticationService
+    private let tenant: any TenantSelecting
+    private let registration: any AccountRegistering
+    private let splash: Duration
+
+    /// - Parameters:
+    ///   - events: What the authenticator announces, such as a session that
+    ///     has ended. Followed for the controller's lifetime.
+    ///   - splash: The shortest a launch may take; see ``restore()``. Tests
+    ///     pass `.zero`.
+    public init(
+        auth: any AuthenticationService,
+        tenant: any TenantSelecting,
+        users: UserStore,
+        organizations: OrganizationStore,
+        registration: any AccountRegistering,
+        events: AsyncStream<SessionEvent>,
+        splash: Duration = SessionPhase.minimumSplash
+    ) {
+        self.auth = auth
+        self.tenant = tenant
+        self.users = users
+        self.organizations = organizations
+        self.registration = registration
+        self.splash = splash
+
+        // Weak, so a preview's throwaway session is not kept alive by its own
+        // stream.
+        Task { [weak self] in
+            for await event in events {
+                await self?.handle(event)
+            }
+        }
+    }
+
+    /// The session as the app runs it: Keycloak, the Keychain, the backend.
+    ///
+    /// The one place the auth stack is assembled, so the app target never sees
+    /// the generated client.
+    ///
+    /// - Parameters:
+    ///   - browser: Presents the hosted login. The app's needs UIKit, which is
+    ///     why it is passed in rather than built here.
+    ///   - userLoader: Where the profile comes from. `nil`, the app's case,
+    ///     loads it from the backend; previews pass a stub.
+    ///   - organizationLoader: The same, for the memberships.
+    public static func make(
+        configuration: KeycloakConfiguration,
+        server: ServerEnvironment,
+        store: any TokenStoring,
+        browser: any WebAuthenticationPresenting,
+        userLoader: (any UserLoading)? = nil,
+        organizationLoader: (any OrganizationLoading)? = nil
+    ) -> SessionController {
+        let authenticator = KeycloakAuthenticator(
+            configuration: configuration,
+            endpoint: URLSessionTokenEndpoint(configuration: configuration),
+            store: store,
+            browser: browser
+        )
+        let credentials = SessionCredentials(authenticator: authenticator)
+        let client = EchnoClient.make(environment: server, credentials: credentials)
+        return SessionController(
+            auth: authenticator,
+            tenant: credentials,
+            users: UserStore(loader: userLoader ?? UserService(client: client)),
+            organizations: OrganizationStore(
+                loader: organizationLoader ?? OrganizationService(client: client)
+            ),
+            registration: RegistrationService(client: client),
+            events: authenticator.sessionEvents
+        )
+    }
+
+    // MARK: Launch
+
+    /// Restores a session left by a previous launch.
+    ///
+    /// Asking for a token is the honest test: a stored set the identity
+    /// provider has rejected is not a session, and finding that out now is
+    /// better than on the user's first tap.
+    ///
+    /// Held for `splash` at least, as Android holds its splash. Without that, a
+    /// launch with no stored session decides at once and the splash is replaced
+    /// before it is ever drawn. The check runs during the hold, so a slow one
+    /// does not add to it.
+    ///
+    /// Only a session that is over, or cannot be read, sends the launch to
+    /// sign-in. Being offline does not; see
+    /// ``SessionPhase/afterRestoring(failure:)``.
+    public func restore() async {
+        let auth = auth
+        let failure: (any Error)? = await withMinimumDuration(splash) {
+            do {
+                _ = try await auth.validAccessToken()
+                return nil
+            } catch {
+                return error
+            }
+        }
+        phase = SessionPhase.afterRestoring(failure: failure)
+    }
+
+    /// Whether a launch is still deciding. Read by the root, so the splash
+    /// stands in for a screen rather than being layered over one.
+    public var isRestoring: Bool { phase == .restoring }
+
+    // MARK: Signing in and out
+
+    /// Signs in through the hosted login.
+    ///
+    /// The app wraps this to lend the presenter the calling view's
+    /// `WebAuthenticationSession`, which only a view has.
+    public func signIn() async {
+        error = nil
+        phase = .signingIn
+        do {
+            _ = try await auth.signIn()
+            phase = .signedIn
+        } catch AuthError.cancelled {
+            phase = .signedOut
+        } catch {
+            phase = .signedOut
+            self.error = (error as? LocalizedError)?.errorDescription
+                ?? "Sign-in could not be completed."
+        }
+    }
+
+    /// Ends the session at Keycloak, then forgets it on the device.
+    ///
+    /// The remote logout may fail, offline for instance. The device is cleared
+    /// anyway: someone who signed out must not still be signed in on the phone.
+    public func signOut() async {
+        try? await auth.signOut()
+        await teardown.run()
+        phase = .signedOut
+    }
+
+    /// A session that ended on its own: the refresh token was rejected, so
+    /// every request from here would fail and no Try Again could help.
+    ///
+    /// The same teardown as signing out, then the front door with a notice
+    /// rather than a screen of failures. The authenticator has already cleared
+    /// the tokens; there is no remote session left to end.
+    func handle(_ event: SessionEvent) async {
+        switch event {
+        case .expired:
+            guard phase.endsOnSessionExpiry else { return }
+            await teardown.run()
+            // Checked again: a sign-out tapped during the teardown has already
+            // put the user at the front door, and needs no notice.
+            guard phase.endsOnSessionExpiry else { return }
+            error = AuthError.sessionExpired.errorDescription
+            phase = .signedOut
+        }
+    }
+
+    /// What a session leaves behind, forgotten; see ``SessionTeardown``.
+    private var teardown: SessionTeardown {
+        SessionTeardown(users: users, organizations: organizations, tenant: tenant)
+    }
+}
