@@ -18,6 +18,13 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /api/v1/auth/register`.
     /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)`.
     func AuthController_registerUser(_ input: Operations.AuthController_registerUser.Input) async throws -> Operations.AuthController_registerUser.Output
+    /// List projects as summaries, paginated and filtered
+    ///
+    /// Returns a single page of projects carrying every scalar field of the full project view and none of its collections: no team, no tasks, no attachments. Progress is the same figure the full view reports. Use this for lists and tables; use the full listing when the response is read for its contents. pageSize is clamped to 500.
+    ///
+    /// - Remark: HTTP `GET /api/v1/project/web/summary`.
+    /// - Remark: Generated from `#/paths//api/v1/project/web/summary/get(ProjectControllerWeb_readAllProjectSummaries)`.
+    func ProjectControllerWeb_readAllProjectSummaries(_ input: Operations.ProjectControllerWeb_readAllProjectSummaries.Input) async throws -> Operations.ProjectControllerWeb_readAllProjectSummaries.Output
     /// Get the current user
     ///
     /// Resolves the caller's user record from the subject claim of their access token. Needs no X-Organization-Id, and ignores one if sent: it answers before the caller has picked an organization, whether they belong to none, one or several.
@@ -126,6 +133,21 @@ extension APIProtocol {
         try await AuthController_registerUser(Operations.AuthController_registerUser.Input(
             headers: headers,
             body: body
+        ))
+    }
+    /// List projects as summaries, paginated and filtered
+    ///
+    /// Returns a single page of projects carrying every scalar field of the full project view and none of its collections: no team, no tasks, no attachments. Progress is the same figure the full view reports. Use this for lists and tables; use the full listing when the response is read for its contents. pageSize is clamped to 500.
+    ///
+    /// - Remark: HTTP `GET /api/v1/project/web/summary`.
+    /// - Remark: Generated from `#/paths//api/v1/project/web/summary/get(ProjectControllerWeb_readAllProjectSummaries)`.
+    package func ProjectControllerWeb_readAllProjectSummaries(
+        query: Operations.ProjectControllerWeb_readAllProjectSummaries.Input.Query = .init(),
+        headers: Operations.ProjectControllerWeb_readAllProjectSummaries.Input.Headers = .init()
+    ) async throws -> Operations.ProjectControllerWeb_readAllProjectSummaries.Output {
+        try await ProjectControllerWeb_readAllProjectSummaries(Operations.ProjectControllerWeb_readAllProjectSummaries.Input(
+            query: query,
+            headers: headers
         ))
     }
     /// Get the current user
