@@ -24,6 +24,21 @@ private func info(_ overrides: [String: String]) -> [String: Any] {
 @Suite("Build environment")
 struct BuildEnvironmentTests {
 
+    @Test("Changing a session boundary isolates stored credentials")
+    func sessionAccounts() throws {
+        let original = try BuildEnvironment.resolve(from: staging).sessionAccount
+        #expect(original != "keycloak-session")
+        for overrides in [
+            ["ECHNO_ENVIRONMENT": "Local"],
+            ["ECHNO_API_BASE_URL": "https://other.example"],
+            ["ECHNO_KEYCLOAK_ISSUER": "https://auth.example"],
+            ["ECHNO_KEYCLOAK_CLIENT_ID": "other-client"]
+        ] {
+            let changed = try BuildEnvironment.resolve(from: info(overrides))
+            #expect(changed.sessionAccount != original)
+        }
+    }
+
     @Test("A complete set of values resolves to the environment they describe")
     func resolvesCompleteSet() throws {
         let environment = try BuildEnvironment.resolve(from: staging)
