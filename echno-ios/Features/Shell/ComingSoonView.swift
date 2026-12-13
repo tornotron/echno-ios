@@ -1,4 +1,5 @@
 import SwiftUI
+import EchnoKit
 
 /// A place that is not built yet: its title, and a note on what will appear
 /// there — Android's `ComingSoonScreen`.
@@ -28,16 +29,13 @@ struct ComingSoonView: View {
         .navigationTitle(title)
     }
 
-    /// Laid out as Home is: the heading, then the card under it.
+    /// Laid out as Home is: the top bar with the title and your avatar, then
+    /// the card under it.
     private var tabRoot: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(title)
-                    .font(.echnoScreenTitle)
-                    .foregroundStyle(Echno.foreground)
-                    .accessibilityAddTraits(.isHeader)
+                TopBar(title: title) { AccountButton() }
                     .padding(.horizontal, Echno.Space.xl)
-                    .padding(.top, Echno.Space.lg)
                 EmptyState(title: "Coming Soon", message: message)
             }
             // The card's width and margin, so the heading's edge is the card's.
@@ -64,9 +62,15 @@ struct ComingSoonView: View {
 }
 
 #Preview("Tab") {
+    // The account button reads the session and its stores.
+    @Previewable @State var session = SessionController.preview()
     NavigationStack {
         ComingSoonView(title: "Notifications", message: "Updates from your projects will appear here.", isTabRoot: true)
     }
+    .environment(session)
+    .environment(session.users)
+    .environment(session.organizations)
+    .task { await session.loadWorkspace() }
 }
 
 #Preview("From the Menu") {
