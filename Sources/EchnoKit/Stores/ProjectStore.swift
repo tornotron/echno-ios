@@ -89,6 +89,10 @@ public final class ProjectStore {
         guard generation == self.generation else { return }
         isLoadingMore = false
         switch result {
+        case .failure(let error) where Self.isCancellation(error):
+            // Called off, not failed: nothing to say, and the next page can
+            // simply be asked for again.
+            break
         case .success(let page):
             // Pages are cut from a list that can change between requests, so
             // a project already shown can come round again on the next page.
@@ -125,6 +129,9 @@ public final class ProjectStore {
         guard generation == self.generation else { return }
         isLoading = false
         switch result {
+        case .failure(let error) where Self.isCancellation(error):
+            // Called off, not failed: keep what is shown and say nothing.
+            break
         case .success(let page):
             projects = page.items
             hasMore = page.hasMore
@@ -133,6 +140,12 @@ public final class ProjectStore {
         case .failure(let error):
             self.error = error
         }
+    }
+
+    /// Whether `error` is a request the app called off, such as a
+    /// pull-to-refresh SwiftUI ended early. Never shown as a failure.
+    static func isCancellation(_ error: any Error) -> Bool {
+        error is CancellationError || (error as? APIError)?.isCancelled == true
     }
 
     private func fetch(page: Int) async -> Result<Page<ProjectSummary>, any Error> {
