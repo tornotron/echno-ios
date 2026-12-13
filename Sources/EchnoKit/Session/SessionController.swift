@@ -199,4 +199,75 @@ public final class SessionController {
     private var teardown: SessionTeardown {
         SessionTeardown(users: users, organizations: organizations, tenant: tenant)
     }
+
+    // MARK: The workspace
+
+    /// Where a signed-in user stands: still loading, needing to join or choose
+    /// an organization, or ready for the app. The decision is
+    /// ``OrganizationGate``'s; this only supplies the profile's half.
+    public var organizationGate: OrganizationGate {
+        organizations.gate(profileFailed: users.currentUser == nil && users.error != nil)
+    }
+
+    /// The profile, then the memberships. The memberships endpoint is keyed by
+    /// user id, so there is nothing to ask for until the profile has arrived:
+    /// sequential by necessity, not by preference.
+    public func loadWorkspace() async {
+        await users.load()
+        await loadOrganizations()
+    }
+
+    /// Both again, for Try Again, Check Again and pull-to-refresh.
+    public func reloadWorkspace() async {
+        await users.reload()
+        await reloadOrganizations()
+    }
+
+    /// Loads the memberships and scopes requests to the one selected.
+    ///
+    /// Two steps, not one. The store decides *what* is selected; the tenant is
+    /// what actually puts `X-Organization-Id` on a request. Keeping the push
+    /// here means no view has to know the header exists.
+    ///
+    /// A selection that stays `nil` is left alone deliberately: the user
+    /// belongs to several organizations and has not chosen. Sending a header
+    /// then would pick a tenant on their behalf.
+    public func loadOrganizations() async {
+        guard let user = users.currentUser else { return }
+        await organizations.load(forUser: user.id, preferring: user.defaultOrganizationID)
+        await syncTenant()
+    }
+
+    /// Loads the memberships again, for pull-to-refresh.
+    ///
+    /// ``loadOrganizations()`` does nothing once the list is filled, which is
+    /// right for a screen appearing and wrong for someone asking for fresh
+    /// data. The selection survives while it is still a membership; see
+    /// ``OrganizationStore/reload(forUser:preferring:)``.
+    public func reloadOrganizations() async {
+        guard let user = users.currentUser else { return }
+        await organizations.reload(forUser: user.id, preferring: user.defaultOrganizationID)
+        await syncTenant()
+    }
+
+    /// Acts in `id`, if the user belongs to it.
+    public func select(organization id: Int64) async {
+        organizations.select(id: id)
+        await syncTenant()
+    }
+
+    private func syncTenant() async {
+        await tenant.select(organization: organizations.selected?.id)
+    }
+
+    // MARK: Registering
+
+    /// Registers an account. The screen then hands straight to the hosted
+    /// sign-in, the same sequence echno-web uses, so a new user is not left at
+    /// a form wondering whether it worked.
+    ///
+    /// - Throws: ``RegistrationError``.
+    public func register(_ draft: RegistrationDraft) async throws {
+        try await registration.register(draft)
+    }
 }
