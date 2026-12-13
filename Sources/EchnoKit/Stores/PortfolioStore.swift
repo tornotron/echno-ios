@@ -23,6 +23,13 @@ public final class PortfolioStore {
     /// The last failure, for a view to present. Cleared when a load starts.
     public private(set) var error: (any Error)?
 
+    /// Which part of the portfolio the figures cover. Every project until one
+    /// site or project is chosen.
+    public private(set) var scope: PortfolioScope = .all
+
+    /// The figures for ``scope``, once the portfolio is loaded.
+    public var summary: PortfolioSummary? { portfolio?.summary(for: scope) }
+
     private let loader: any ProjectLoading
     private var generation = 0
 
@@ -43,10 +50,21 @@ public final class PortfolioStore {
         await fetch()
     }
 
-    /// Forgets the portfolio, and discards any load in flight.
+    /// Scopes the figures to `scope`, if it names something in the portfolio.
+    /// A project or site that is not there is refused rather than shown as
+    /// empty figures.
+    public func select(_ scope: PortfolioScope) {
+        guard portfolio?.contains(scope) == true else { return }
+        self.scope = scope
+    }
+
+    /// Forgets the portfolio and the scope, and discards any load in flight.
+    /// The scope goes too: the next organization's figures must not open on a
+    /// project of the previous one's.
     public func clear() {
         generation &+= 1
         portfolio = nil
+        scope = .all
         isLoading = false
         error = nil
     }
@@ -69,7 +87,11 @@ public final class PortfolioStore {
             // Called off, not failed: keep the figures and say nothing.
             break
         case .success(let page):
-            portfolio = Portfolio(projects: page.items, totalCount: page.totalCount ?? page.items.count)
+            let portfolio = Portfolio(projects: page.items, totalCount: page.totalCount ?? page.items.count)
+            self.portfolio = portfolio
+            // The chosen project may have been deleted, or the site's last
+            // project moved, since the last load.
+            if !portfolio.contains(scope) { scope = .all }
         case .failure(let error):
             self.error = error
         }
