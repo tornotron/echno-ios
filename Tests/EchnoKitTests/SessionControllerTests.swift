@@ -236,6 +236,30 @@ struct SessionControllerTests {
         #expect(!session.projects.hasLoaded)
     }
 
+    @Test("Switching organization forgets the previous one's portfolio")
+    func switchingForgetsPortfolio() async {
+        let session = makeSession(organizations: [.fixture(id: 1), .fixture(id: 2)])
+        await session.loadWorkspace()
+        await session.select(organization: 1)
+        await session.portfolio.load()
+        #expect(session.portfolio.portfolio != nil)
+
+        await session.select(organization: 2)
+
+        #expect(session.portfolio.portfolio == nil)
+    }
+
+    @Test("Signing out forgets the portfolio")
+    func signOutForgetsPortfolio() async {
+        let session = makeSession()
+        await session.loadWorkspace()
+        await session.portfolio.load()
+
+        await session.signOut()
+
+        #expect(session.portfolio.portfolio == nil)
+    }
+
     @Test("Choosing the organization already selected keeps its projects")
     func reselectingKeepsProjects() async {
         let session = makeSession(organizations: [.fixture(id: 1), .fixture(id: 2)])
@@ -288,6 +312,7 @@ struct SessionControllerTests {
                 loader: organizationLoader ?? ScriptedOrganizations(organizations)
             ),
             projects: ProjectStore(loader: StubProjects()),
+            portfolio: PortfolioStore(loader: StubProjects()),
             registration: registration,
             events: events,
             splash: .zero
