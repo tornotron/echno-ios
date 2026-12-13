@@ -19,6 +19,9 @@ struct EchnoWordmark: View {
         case inline(tile: CGFloat)
         /// The mark above the word, large and alone — the splash.
         case stacked
+        /// The mark on its white tile, without the word: the top bar of a
+        /// tab's page, where the page's title stands in the word's place.
+        case mark(tile: CGFloat)
     }
 
     var layout: Layout = .inline(tile: 44)
@@ -28,6 +31,7 @@ struct EchnoWordmark: View {
             switch layout {
             case .inline(let tile): inline(tile: tile)
             case .stacked: stacked
+            case .mark(let tile): markTile(tile)
             }
         }
         // One element, not two: a screen reader should say the product name
@@ -39,21 +43,24 @@ struct EchnoWordmark: View {
 
     private func inline(tile: CGFloat) -> some View {
         HStack(spacing: Echno.Space.md) {
-            // The white tile is Android's, and it is why the mark is pinned
-            // to its light rendering: the navy "e" belongs on white in both
-            // appearances, and the asset's dark variant (a white "e") would
-            // vanish on it.
-            Image("EchnoMark")
-                .resizable()
-                .scaledToFit()
-                .padding(tile / 10)
-                .frame(width: tile, height: tile)
-                .background(.white, in: RoundedRectangle(cornerRadius: Echno.Radius.control))
-                .environment(\.colorScheme, .light)
+            markTile(tile)
             Text("echno")
                 .font(.system(size: tile > 48 ? 28 : 24, weight: .bold))
                 .foregroundStyle(Echno.foreground)
         }
+    }
+
+    private func markTile(_ tile: CGFloat) -> some View {
+        // The white tile is Android's, and it is why the mark is pinned to its
+        // light rendering: the navy "e" belongs on white in both appearances,
+        // and the asset's dark variant (a white "e") would vanish on it.
+        Image("EchnoMark")
+            .resizable()
+            .scaledToFit()
+            .padding(tile / 10)
+            .frame(width: tile, height: tile)
+            .background(.white, in: RoundedRectangle(cornerRadius: Echno.Radius.control))
+            .environment(\.colorScheme, .light)
     }
 
     private var stacked: some View {
