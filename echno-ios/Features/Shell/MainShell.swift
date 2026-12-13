@@ -15,6 +15,9 @@ struct MainShell: View {
     @State private var style = MainNavigationStyle.bar
     /// The home indicator's inset: 0 on a phone with a Home button.
     @State private var homeIndicator: CGFloat = 0
+    /// What the account button has opened on each tab that has one. The Menu
+    /// keeps its own.
+    @State private var accountPaths: [MainTab: [AccountRoute]] = [:]
 
     var body: some View {
         HStack(spacing: 0) {
@@ -70,18 +73,18 @@ struct MainShell: View {
     private func root(for tab: MainTab) -> some View {
         switch tab {
         case .home:
-            NavigationStack { HomeView() }
+            accountStack(for: tab) { HomeView() }
         case .projects:
             // TODO(projects module): the project list, when it is ported.
-            NavigationStack {
+            accountStack(for: tab) {
                 ComingSoonView(title: tab.title, message: "Projects in this organization will appear here.", isTabRoot: true)
             }
         case .scan:
-            NavigationStack {
+            accountStack(for: tab) {
                 ComingSoonView(title: tab.title, message: "Scanning on site will be available here in a later update.", isTabRoot: true)
             }
         case .notifications:
-            NavigationStack {
+            accountStack(for: tab) {
                 ComingSoonView(title: tab.title, message: "Updates from your projects will appear here.", isTabRoot: true)
             }
         case .menu:
@@ -89,4 +92,40 @@ struct MainShell: View {
             MenuView { selection = .projects }
         }
     }
+
+    /// A tab's stack, able to open what its account button offers.
+    ///
+    /// Pushed onto the tab it was tapped on, not by switching to the Menu,
+    /// so Back returns to where the user was.
+    private func accountStack(for tab: MainTab, @ViewBuilder root: () -> some View) -> some View {
+        let path = Binding(
+            get: { accountPaths[tab, default: []] },
+            set: { accountPaths[tab] = $0 }
+        )
+        return NavigationStack(path: path) {
+            root()
+                .navigationDestination(for: AccountRoute.self) { route in
+                    switch route {
+                    case .profile:
+                        ProfileView()
+                    case .switchWorkspace:
+                        WorkspaceSwitchView { accountPaths[tab, default: []].removeLast() }
+                    }
+                }
+        }
+        .environment(\.openAccountRoute, OpenAccountRoute { accountPaths[tab, default: []].append($0) })
+        .environment(\.selectTab, SelectTab { selection = $0 })
+    }
+}
+
+/// Switches to another tab, from a control on a tab's page: Home's bell
+/// opens Notifications.
+struct SelectTab {
+    var action: @MainActor (MainTab) -> Void = { _ in }
+
+    @MainActor func callAsFunction(_ tab: MainTab) { action(tab) }
+}
+
+extension EnvironmentValues {
+    @Entry var selectTab = SelectTab()
 }
