@@ -13,13 +13,26 @@ struct HomeView: View {
     @Environment(SessionController.self) private var session
     @Environment(UserStore.self) private var store
     @Environment(OrganizationStore.self) private var organizations
+    @Environment(\.selectTab) private var selectTab
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                greeting
-                    .padding(.horizontal, Echno.Space.xl)
-                    .padding(.top, Echno.Space.lg)
+                VStack(alignment: .leading, spacing: Echno.Space.xs) {
+                    // The greeting is Home's title, where the other tabs have
+                    // their name. It shrinks to stay on one line when the name
+                    // is long.
+                    TopBar(title: Greeting.line(for: store.currentUser?.name ?? "")) {
+                        notificationsButton
+                        AccountButton()
+                    }
+                    if let organization = organizations.selected {
+                        Text(organization.name)
+                            .font(.subheadline)
+                            .foregroundStyle(Echno.mutedForeground)
+                    }
+                }
+                .padding(.horizontal, Echno.Space.xl)
                 // TODO(projects module): the summary, when there is one to show.
                 EmptyState(
                     title: "Coming Soon",
@@ -34,26 +47,25 @@ struct HomeView: View {
         }
         .background(Echno.background)
         .navigationTitle("Home")
-        // No bar: the greeting is this screen's header, and a bar above it
-        // only said "Home", which the tab bar already says. Nothing pushes
-        // from Home, so there is no back button to lose either.
+        // No system bar: the top bar and the greeting are this screen's
+        // header. The pages the account button opens bring it back, with
+        // their back button.
         .toolbar(.hidden, for: .navigationBar)
         .refreshable { await session.reloadWorkspace() }
     }
 
-    private var greeting: some View {
-        VStack(alignment: .leading, spacing: Echno.Space.xs) {
-            Text(Greeting.line(for: store.currentUser?.name ?? ""))
-                .font(.echnoScreenTitle)
+    /// The bell, opening Notifications, as on Android. No unread count yet:
+    /// there are no notifications to count until that module is ported.
+    private var notificationsButton: some View {
+        Button {
+            selectTab(.notifications)
+        } label: {
+            Image(systemName: MainTab.notifications.symbol)
+                .font(.title3)
                 .foregroundStyle(Echno.foreground)
-            if let organization = organizations.selected {
-                Text(organization.name)
-                    .font(.subheadline)
-                    .foregroundStyle(Echno.mutedForeground)
-            }
+                .frame(width: 44, height: 44)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Notifications")
     }
 }
 
