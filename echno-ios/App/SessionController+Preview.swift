@@ -71,15 +71,15 @@ extension ProjectSummary {
     static let previews = [
         ProjectSummary(
             id: 42, name: "Tower B, Riverside Residences", status: .open, type: .residential,
-            progress: 35, memberCount: 18, taskCount: 64, address: nil, city: "Kochi", state: "Kerala"
+            progress: 35, memberCount: 18, taskCount: 64, address: "Plot 14, Marine Drive", city: "Kochi", state: "Kerala"
         ),
         ProjectSummary(
             id: 43, name: "Infopark Phase 3", status: .onHold, type: .commercial,
-            progress: 12, memberCount: 6, taskCount: 21, address: nil, city: "Kakkanad", state: "Kerala"
+            progress: 12, memberCount: 6, taskCount: 21, address: "Infopark Road", city: "Kakkanad", state: "Kerala"
         ),
         ProjectSummary(
             id: 44, name: "Vyttila Flyover Repairs", status: .completed, type: .infrastructure,
-            progress: 100, memberCount: 1, taskCount: 1, address: nil, city: "Kochi", state: nil
+            progress: 100, memberCount: 1, taskCount: 1, address: "Vyttila Junction", city: "Kochi", state: nil
         ),
     ]
 }

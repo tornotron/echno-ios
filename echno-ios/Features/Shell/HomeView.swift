@@ -1,16 +1,17 @@
 import SwiftUI
 import EchnoKit
 
-/// The first tab: who is signed in and which organization they are working in.
+/// The first tab: who is signed in, which organization they are working in,
+/// and that organization's projects in figures.
 ///
-/// Built on what the app actually knows. The account (the profile,
-/// switching organization, signing out) is in the Menu, as on Android, and the
-/// summary of projects, tasks and inspections arrives with those modules —
-/// filling it from mock data would make the screen look finished while telling
-/// the user nothing true. Until then the card under the greeting says so.
+/// Built on what the app actually knows. The portfolio comes from the
+/// projects; issues, approvals and activity arrive with those modules, rather
+/// than from mock data that would make the screen look finished while telling
+/// the user nothing true.
 struct HomeView: View {
 
     @Environment(SessionController.self) private var session
+    @Environment(PortfolioStore.self) private var portfolio
     @Environment(UserStore.self) private var store
     @Environment(OrganizationStore.self) private var organizations
     @Environment(\.selectTab) private var selectTab
@@ -32,17 +33,12 @@ struct HomeView: View {
                             .foregroundStyle(Echno.mutedForeground)
                     }
                 }
-                .padding(.horizontal, Echno.Space.xl)
-                // TODO(projects module): the summary, when there is one to show.
-                EmptyState(
-                    title: "Coming Soon",
-                    message: "A summary of your projects, tasks and inspections will appear here."
-                )
+                PortfolioSections()
+                    .padding(.top, Echno.Space.lg)
             }
-            // The empty state's card is at most 480 wide inside a 20-point
-            // margin; the same width here keeps the greeting's edge on the
-            // card's edge on an iPad, instead of hanging out to its left.
-            .frame(maxWidth: 480 + 2 * Echno.Space.xl)
+            .padding(.horizontal, Echno.Space.xl)
+            .padding(.bottom, Echno.Space.xxl)
+            .frame(maxWidth: 680)
             .frame(maxWidth: .infinity)
         }
         .background(Echno.background)
@@ -51,7 +47,13 @@ struct HomeView: View {
         // header. The pages the account button opens bring it back, with
         // their back button.
         .toolbar(.hidden, for: .navigationBar)
-        .refreshable { await session.reloadWorkspace() }
+        .refreshable {
+            await session.reloadWorkspace()
+            await portfolio.reload()
+        }
+        // Keyed on the organization: a switch clears the portfolio, and this
+        // asks for the new organization's.
+        .task(id: organizations.selected?.id) { await portfolio.load() }
     }
 
     /// The bell, opening Notifications, as on Android. No unread count yet:
@@ -83,6 +85,7 @@ private func homePreview(user: Result<User, any Error> = .success(.preview)) -> 
         .environment(session)
         .environment(session.users)
         .environment(session.organizations)
+        .environment(session.portfolio)
         .task { await session.loadWorkspace() }
 }
 

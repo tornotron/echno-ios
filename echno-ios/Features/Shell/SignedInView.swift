@@ -40,6 +40,7 @@ struct SignedInView: View {
         .environment(session.users)
         .environment(session.organizations)
         .environment(session.projects)
+        .environment(session.portfolio)
         .task { await session.loadWorkspace() }
     }
 
