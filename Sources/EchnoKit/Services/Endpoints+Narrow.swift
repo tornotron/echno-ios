@@ -98,4 +98,18 @@ package protocol OrganizationEndpoint: Sendable {
     ) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output
 }
 
-extension Client: RegistrationEndpoint, UserEndpoint, OrganizationEndpoint {}
+/// What ``ProjectService`` calls.
+///
+/// The summary listing, `GET /api/v1/project/web/summary`: every scalar field
+/// of a project and counts in place of its team and tasks. The full listings,
+/// mobile and web, carry every project's team, tasks and attachments, which a
+/// list never reads. Both families are guarded the same way, by
+/// `@access.can('projects', 'read')`, which the backend resolves from its own
+/// tables, so the web one is as open to this app as the mobile one.
+package protocol ProjectEndpoint: Sendable {
+    func ProjectControllerWeb_readAllProjectSummaries(
+        _ input: Operations.ProjectControllerWeb_readAllProjectSummaries.Input
+    ) async throws -> Operations.ProjectControllerWeb_readAllProjectSummaries.Output
+}
+
+extension Client: RegistrationEndpoint, UserEndpoint, OrganizationEndpoint, ProjectEndpoint {}
