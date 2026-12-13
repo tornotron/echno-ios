@@ -12,7 +12,7 @@ public actor OrganizationService {
 
     private let client: any OrganizationEndpoint
 
-    public init(client: any OrganizationEndpoint) {
+    package init(client: any OrganizationEndpoint) {
         self.client = client
     }
 

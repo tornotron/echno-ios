@@ -33,7 +33,7 @@ public struct RegistrationService: Sendable {
 
     private let client: any RegistrationEndpoint
 
-    public init(client: any RegistrationEndpoint) {
+    package init(client: any RegistrationEndpoint) {
         self.client = client
     }
 

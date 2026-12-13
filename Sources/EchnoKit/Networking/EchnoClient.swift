@@ -30,13 +30,13 @@ public enum ServerEnvironment: Sendable {
 /// Services take a narrow protocol from `Endpoints+Narrow.swift` rather than
 /// this type, so a test double implements one or two operations instead of the
 /// whole document.
-public enum EchnoClient {
+package enum EchnoClient {
 
     /// - Returns: The generated `Client`, which conforms to every narrow
     ///   service protocol in `Endpoints+Narrow.swift`. Returning the concrete
     ///   type rather than `any APIProtocol` is what lets a service ask for just
     ///   the operations it uses.
-    public static func make(
+    package static func make(
         environment: ServerEnvironment = .production,
         credentials: any APICredentialProvider,
         transport: any ClientTransport = URLSessionTransport()

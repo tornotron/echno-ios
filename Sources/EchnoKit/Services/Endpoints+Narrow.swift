@@ -13,6 +13,14 @@ import EchnoAPI
 // The generated `Client` already has all of these methods, so conformance is
 // declaration-only. Tests implement one or two methods instead of hundreds.
 //
+// ## `package`, not `public`
+//
+// These protocols name generated operations, and generated types never reach
+// the app target (audit F-08). `package` keeps them, the services' initialisers
+// that take them, and `EchnoClient.make` usable by EchnoKit and its tests and
+// invisible to the app, which builds its session through
+// `SessionController.make` instead.
+//
 // ## Mobile or web controller
 //
 // This file is where that choice is made: each protocol names the generated
@@ -41,7 +49,7 @@ import EchnoAPI
 // nothing called it — editing it changed nothing (audit F-15).
 
 /// The operations ``RegistrationService`` calls.
-public protocol RegistrationEndpoint: Sendable {
+package protocol RegistrationEndpoint: Sendable {
     func AuthController_registerUser(
         _ input: Operations.AuthController_registerUser.Input
     ) async throws -> Operations.AuthController_registerUser.Output
@@ -58,7 +66,7 @@ public protocol RegistrationEndpoint: Sendable {
 /// `UserControllerWeb_` here, `UserController_` for the mobile twins. They
 /// once did not, and the backend may rename them again, so
 /// `UserEndpointTests` still pins each one to its path.
-public protocol UserEndpoint: Sendable {
+package protocol UserEndpoint: Sendable {
     func UserControllerWeb_getCurrentUser(
         _ input: Operations.UserControllerWeb_getCurrentUser.Input
     ) async throws -> Operations.UserControllerWeb_getCurrentUser.Output
@@ -84,7 +92,7 @@ public protocol UserEndpoint: Sendable {
 /// It gets its own protocol rather than borrowing ``UserEndpoint`` so the
 /// organization service depends on the one operation it calls, and a later
 /// addition to the user module cannot break its test doubles.
-public protocol OrganizationEndpoint: Sendable {
+package protocol OrganizationEndpoint: Sendable {
     func UserControllerWeb_readAllOrganizationsForCurrentUser(
         _ input: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input
     ) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output
