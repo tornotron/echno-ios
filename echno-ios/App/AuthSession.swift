@@ -44,7 +44,7 @@ final class AuthSession {
 
     /// The hosted login, presented from whichever view asks to sign in — see
     /// ``signIn(using:)``.
-    private let browser = WebAuthenticationSessionPresenter()
+    private let browser = WebAuthenticationSessionPresenter.shared
 
     /// - Parameters:
     ///   - userLoader: Where the profile comes from. `nil`, the app's case,

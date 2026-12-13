@@ -10,7 +10,7 @@ import EchnoKit
 ///
 /// The session comes from the view that asked to sign in
 /// (`@Environment(\.webAuthenticationSession)`), handed over for one sign-in by
-/// ``AuthSession/signIn(using:)``. That is the point of it (audit F-14). The
+/// ``SessionController/signIn(using:)``. That is the point of it (audit F-14). The
 /// `ASWebAuthenticationSession` this replaces anchored to the key window of
 /// the first active scene — on an iPad with several windows, possibly not the
 /// one where Sign In was tapped — and fell back to a window with no scene,
@@ -31,6 +31,15 @@ import EchnoKit
 /// session is a main-actor value that has to be read and presented there.
 @MainActor
 final class WebAuthenticationSessionPresenter: WebAuthenticationPresenting {
+
+    /// The one presenter, shared by the session's authenticator and the views
+    /// that lend it a `WebAuthenticationSession`. One per process, as there is
+    /// one session: the authenticator is built once, in
+    /// ``SessionController/live()``, and a view signing in has to
+    /// reach the same instance it holds.
+    static let shared = WebAuthenticationSessionPresenter()
+
+    private init() {}
 
     /// The requesting view's session, for the length of one sign-in.
     var session: WebAuthenticationSession?
