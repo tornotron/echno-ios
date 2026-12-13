@@ -69,10 +69,16 @@ extension APIError {
         // succeed.
         if underlying as? AuthError == .sessionExpired { return .sessionExpired() }
 
+        // Called off by the app, not failed: a cancelled task cancels its
+        // request, and URLSession reports either of these.
+        if underlying is CancellationError { return .cancelled() }
+
         if let urlError = underlying as? URLError {
             switch urlError.code {
             case .timedOut:
                 return .timeout()
+            case .cancelled:
+                return .cancelled()
             case .notConnectedToInternet, .networkConnectionLost, .cannotConnectToHost:
                 return .network(urlError.localizedDescription)
             default:
