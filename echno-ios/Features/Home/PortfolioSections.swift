@@ -1,9 +1,9 @@
 import SwiftUI
 import EchnoKit
 
-/// Home's project figures, top to bottom: the totals, the portfolio's
-/// progress, and the first few projects. Or why there are none: loading, or a
-/// failure to retry.
+/// Home's project figures, top to bottom: which part of the portfolio they
+/// cover, the totals, the portfolio's progress, and the first few projects.
+/// Or why there are none: loading, or a failure to retry.
 ///
 /// Read from the session's ``EchnoKit/PortfolioStore``, the whole
 /// organization, unsearched. The figures are worked out in
@@ -13,19 +13,25 @@ struct PortfolioSections: View {
     @Environment(PortfolioStore.self) private var store
     @Environment(\.selectTab) private var selectTab
 
+    /// Which list the picker sheet offers, while it is open.
+    @State private var picking: ScopePicker.Mode?
+
     /// How many projects the overview lists before View All.
     private static let overviewLength = 3
 
     var body: some View {
-        if let portfolio = store.portfolio {
-            let summary = portfolio.summary
+        if let portfolio = store.portfolio, let summary = store.summary {
             VStack(alignment: .leading, spacing: Echno.Space.lg) {
+                ScopeSelector(scope: store.scope, selectAll: { store.select(.all) }, pick: { picking = $0 })
+                if store.scope != .all {
+                    ScopeBanner(portfolio: portfolio, scope: store.scope, change: { picking = $0 })
+                }
                 // Reloading figures already shown.
                 if store.isLoading {
                     UpdatingIndicator()
                 }
                 StatCards(summary: summary)
-                if portfolio.isPartial {
+                if portfolio.isPartial, store.scope == .all {
                     Text("Figures cover the newest \(portfolio.projects.count) of \(portfolio.totalCount) projects.")
                         .font(.footnote)
                         .foregroundStyle(Echno.mutedForeground)
@@ -35,6 +41,12 @@ struct PortfolioSections: View {
                     projects: Array(summary.overview.prefix(Self.overviewLength)),
                     viewAll: { selectTab(.projects) }
                 )
+            }
+            .sheet(item: $picking) { mode in
+                ScopePicker(mode: mode, portfolio: portfolio, selected: store.scope) { scope in
+                    store.select(scope)
+                    picking = nil
+                }
             }
         } else if let error = store.error {
             ErrorState(
@@ -49,6 +61,202 @@ struct PortfolioSections: View {
                 .frame(minHeight: 220)
         }
     }
+}
+
+// MARK: - Scope
+
+/// All Projects, By Project, By Site. All Projects applies at once; the other
+/// two open the picker, again to change the choice. Read by VoiceOver as one
+/// group, with the chosen option marked selected.
+private struct ScopeSelector: View {
+    let scope: PortfolioScope
+    let selectAll: () -> Void
+    let pick: (ScopePicker.Mode) -> Void
+
+    var body: some View {
+        HStack(spacing: Echno.Space.xs) {
+            option("All Projects", systemImage: MainTab.projects.symbol, selected: scope == .all, action: selectAll)
+            option("By Project", systemImage: "building.2", selected: scope.isProject) { pick(.project) }
+            option("By Site", systemImage: "mappin.and.ellipse", selected: scope.isSite) { pick(.site) }
+        }
+        .padding(3)
+        .echnoCard(cornerRadius: Echno.Radius.control)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func option(_ title: String, systemImage: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            // The icon gives way first when the words need the room.
+            ViewThatFits(in: .horizontal) {
+                Label(title, systemImage: systemImage)
+                Text(title)
+            }
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .foregroundStyle(selected ? Echno.onPrimary : Echno.foreground)
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(selected ? Echno.primary : .clear, in: RoundedRectangle(cornerRadius: 9))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// "Showing Tower B", with Change to choose another project or site.
+private struct ScopeBanner: View {
+    let portfolio: Portfolio
+    let scope: PortfolioScope
+    let change: (ScopePicker.Mode) -> Void
+
+    var body: some View {
+        if let (mode, symbol, name) = described {
+            HStack(spacing: Echno.Space.sm) {
+                Image(systemName: symbol)
+                    .foregroundStyle(Echno.primary)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Showing")
+                        .font(.caption)
+                        .foregroundStyle(Echno.mutedForeground)
+                    Text(name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Echno.foreground)
+                        .lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                Button("Change") { change(mode) }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Echno.primary)
+            }
+            .padding(.horizontal, Echno.Space.md)
+            .padding(.vertical, Echno.Space.sm)
+            .background(Echno.primaryTint, in: RoundedRectangle(cornerRadius: Echno.Radius.control))
+        }
+    }
+
+    private var described: (ScopePicker.Mode, String, String)? {
+        switch scope {
+        case .all:
+            nil
+        case .project:
+            portfolio.projects(in: scope).first.map { (.project, "building.2", $0.name) }
+        case .site(let key):
+            portfolio.sites.first { $0.key == key }.map { (.site, "mappin.and.ellipse", $0.name) }
+        }
+    }
+}
+
+/// The list to choose a project or a worksite from, with a search, the
+/// current choice ticked. Choosing one applies it and closes the sheet.
+private struct ScopePicker: View {
+    enum Mode: String, Identifiable {
+        case project, site
+        var id: String { rawValue }
+    }
+
+    let mode: Mode
+    let portfolio: Portfolio
+    let selected: PortfolioScope
+    let choose: (PortfolioScope) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var search = ""
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if isEmpty {
+                    EmptyState(title: mode == .project ? "No Projects Yet" : "No Worksites Yet", message: emptyMessage)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                } else {
+                    List {
+                        switch mode {
+                        case .project:
+                            ForEach(matchingProjects) { project in
+                                row(
+                                    title: project.name,
+                                    detail: project.place,
+                                    scope: .project(project.id)
+                                )
+                            }
+                        case .site:
+                            ForEach(matchingSites) { site in
+                                row(
+                                    title: site.name,
+                                    detail: site.projects.count == 1 ? "1 project" : "\(site.projects.count) projects",
+                                    scope: .site(site.key)
+                                )
+                            }
+                        }
+                    }
+                    .searchable(text: $search, prompt: mode == .project ? "Search projects" : "Search worksites")
+                }
+            }
+            .background(Echno.background)
+            .navigationTitle(mode == .project ? "Choose a Project" : "Choose a Worksite")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private var isEmpty: Bool {
+        mode == .project ? portfolio.projects.isEmpty : portfolio.sites.isEmpty
+    }
+
+    private var emptyMessage: String {
+        mode == .project
+            ? "There are no projects yet."
+            : "No project has a site address yet. Add one to a project to see it here."
+    }
+
+    private var matchingProjects: [ProjectSummary] {
+        let text = search.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return portfolio.projects }
+        return portfolio.projects.filter { $0.name.localizedCaseInsensitiveContains(text) }
+    }
+
+    private var matchingSites: [Site] {
+        let text = search.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return portfolio.sites }
+        return portfolio.sites.filter { $0.name.localizedCaseInsensitiveContains(text) }
+    }
+
+    private func row(title: String, detail: String?, scope: PortfolioScope) -> some View {
+        Button {
+            choose(scope)
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: Echno.Space.hairline) {
+                    Text(title)
+                        .foregroundStyle(Echno.foreground)
+                    if let detail {
+                        Text(detail)
+                            .font(.footnote)
+                            .foregroundStyle(Echno.mutedForeground)
+                    }
+                }
+                Spacer()
+                if scope == selected {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(Echno.primary)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(scope == selected ? .isSelected : [])
+    }
+}
+
+private extension PortfolioScope {
+    var isProject: Bool { if case .project = self { true } else { false } }
+    var isSite: Bool { if case .site = self { true } else { false } }
 }
 
 // MARK: - Totals
