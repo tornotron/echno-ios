@@ -65,6 +65,9 @@ public final class PortfolioStore {
         guard generation == self.generation else { return }
         isLoading = false
         switch result {
+        case .failure(let error) where ProjectStore.isCancellation(error):
+            // Called off, not failed: keep the figures and say nothing.
+            break
         case .success(let page):
             portfolio = Portfolio(projects: page.items, totalCount: page.totalCount ?? page.items.count)
         case .failure(let error):
