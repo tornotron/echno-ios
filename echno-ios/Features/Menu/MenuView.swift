@@ -168,7 +168,7 @@ struct MenuView: View {
         case .profile:
             ProfileView()
         case .organizations:
-            OrganizationSwitchView { path.removeLast() }
+            WorkspaceSwitchView { path.removeLast() }
         case .feature(let feature):
             ComingSoonView(
                 title: feature.title,
@@ -201,39 +201,5 @@ private struct GroupRule: View {
             .fill(Echno.border)
             .frame(height: Echno.Size.hairline)
             .padding(.vertical, Echno.Space.md)
-    }
-}
-
-/// Switch Workspace, from the Menu: the memberships as the picker shows them,
-/// the current one ticked. Choosing one switches and goes back.
-private struct OrganizationSwitchView: View {
-    let done: () -> Void
-
-    @Environment(SessionController.self) private var session
-    @Environment(OrganizationStore.self) private var store
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: Echno.Space.md) {
-                ForEach(store.organizations) { organization in
-                    OrganizationCard(
-                        organization: organization,
-                        isSelected: organization.id == store.selected?.id
-                    ) {
-                        Task {
-                            await session.select(organization: organization.id)
-                            done()
-                        }
-                    }
-                }
-            }
-            .frame(maxWidth: 640)
-            .padding(Echno.Space.xl)
-            .frame(maxWidth: .infinity)
-        }
-        .background(Echno.background)
-        .navigationTitle("Switch Workspace")
-        .navigationBarTitleDisplayMode(.inline)
-        .refreshable { await session.reloadOrganizations() }
     }
 }
