@@ -76,7 +76,6 @@ struct TokenStoreTests {
         TokenSet(
             accessToken: "access",
             refreshToken: "refresh",
-            idToken: "id",
             expiresAt: Date.now.addingTimeInterval(seconds)
         )
     }
@@ -107,7 +106,6 @@ struct TokenStoreTests {
         let rotated = TokenSet(
             accessToken: "rotated",
             refreshToken: "rotated-refresh",
-            idToken: nil,
             expiresAt: Date.now.addingTimeInterval(600)
         )
         try await store.save(rotated)
@@ -117,7 +115,7 @@ struct TokenStoreTests {
     @Test("A token already past its expiry is expired regardless of leeway")
     func pastExpiry() {
         let expired = TokenSet(
-            accessToken: "a", refreshToken: nil, idToken: nil,
+            accessToken: "a", refreshToken: nil,
             expiresAt: Date.now.addingTimeInterval(-1)
         )
         #expect(expired.isExpired(leeway: 0))

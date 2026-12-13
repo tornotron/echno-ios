@@ -1,21 +1,26 @@
 import Foundation
 
 /// A set of OAuth tokens plus the moment the access token stops being valid.
+///
+/// No ID token (audit F-23). Keycloak returns one because `openid` is
+/// requested, but nothing would read it: identity comes from the backend's
+/// `GET /user/web`, and sign-out ends the Keycloak session with the refresh
+/// token. Its only use would be `id_token_hint` on a logout done in the
+/// browser, which this app does not do. A credential nothing uses is still one
+/// more thing in the Keychain to leak. Sessions stored before this change
+/// carry an `idToken` key, which decoding ignores.
 public struct TokenSet: Sendable, Equatable, Codable {
     public let accessToken: String
     public let refreshToken: String?
-    public let idToken: String?
     public let expiresAt: Date
 
     public init(
         accessToken: String,
         refreshToken: String?,
-        idToken: String?,
         expiresAt: Date
     ) {
         self.accessToken = accessToken
         self.refreshToken = refreshToken
-        self.idToken = idToken
         self.expiresAt = expiresAt
     }
 

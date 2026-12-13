@@ -7,7 +7,6 @@ import Foundation
 public struct TokenResponse: Decodable, Sendable {
     public let accessToken: String
     public let refreshToken: String?
-    public let idToken: String?
 
     /// Lifetime in seconds, relative to when the response was issued.
     public let expiresIn: Int
@@ -15,7 +14,6 @@ public struct TokenResponse: Decodable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case accessToken = "access_token"
         case refreshToken = "refresh_token"
-        case idToken = "id_token"
         case expiresIn = "expires_in"
     }
 
@@ -32,7 +30,6 @@ public struct TokenResponse: Decodable, Sendable {
         TokenSet(
             accessToken: accessToken,
             refreshToken: refreshToken ?? fallbackRefreshToken,
-            idToken: idToken,
             expiresAt: issuedAt.addingTimeInterval(TimeInterval(expiresIn))
         )
     }
