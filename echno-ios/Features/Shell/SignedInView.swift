@@ -39,6 +39,7 @@ struct SignedInView: View {
         // depend on the data it needs rather than reaching through the session.
         .environment(session.users)
         .environment(session.organizations)
+        .environment(session.projects)
         .task { await session.loadWorkspace() }
     }
 
