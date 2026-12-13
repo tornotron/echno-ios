@@ -29,3 +29,13 @@ filter:
     # (ask #16), so this pulls both families in until the backend suffixes the
     # web one.
     - Users
+  # Single operations, for a module that needs one or two of a tag's
+  # operations. A whole tag brings every operation and schema under it:
+  # `Projects` alone would more than double the generated client, with
+  # create, edit, tasks, attachments and team operations nothing calls yet.
+  # Move a module to its tag once it needs most of it.
+  operations:
+    # Wave 3 — projects: the Projects tab's list and Home's portfolio. The
+    # summary listing carries the team and task counts and none of the
+    # collections, so a page of projects is cheap to read.
+    - ProjectControllerWeb_readAllProjectSummaries
