@@ -75,10 +75,7 @@ struct MainShell: View {
         case .home:
             accountStack(for: tab) { HomeView() }
         case .projects:
-            // TODO(projects module): the project list, when it is ported.
-            accountStack(for: tab) {
-                ComingSoonView(title: tab.title, message: "Projects in this organization will appear here.", isTabRoot: true)
-            }
+            accountStack(for: tab) { ProjectListView() }
         case .scan:
             accountStack(for: tab) {
                 ComingSoonView(title: tab.title, message: "Scanning on site will be available here in a later update.", isTabRoot: true)

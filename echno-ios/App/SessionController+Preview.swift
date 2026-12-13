@@ -23,9 +23,11 @@ extension SessionController {
     /// - Parameters:
     ///   - user: What loading the profile answers.
     ///   - organizations: What loading the memberships answers.
+    ///   - projects: What loading the projects answers, as one page.
     static func preview(
         user: Result<User, any Error> = .success(.preview),
-        organizations: Result<[Organization], any Error> = .success([.preview])
+        organizations: Result<[Organization], any Error> = .success([.preview]),
+        projects: Result<[ProjectSummary], any Error> = .success(ProjectSummary.previews)
     ) -> SessionController {
         make(
             configuration: KeycloakConfiguration(
@@ -37,7 +39,8 @@ extension SessionController {
             store: EphemeralTokenStore(),
             browser: WebAuthenticationSessionPresenter.shared,
             userLoader: PreviewUsers(result: user),
-            organizationLoader: PreviewOrganizations(result: organizations)
+            organizationLoader: PreviewOrganizations(result: organizations),
+            projectLoader: PreviewProjects(result: projects)
         )
     }
 }
@@ -61,6 +64,35 @@ extension Organization {
 private struct PreviewUsers: UserLoading {
     let result: Result<User, any Error>
     func currentUser() async throws -> User { try result.get() }
+}
+
+extension ProjectSummary {
+    /// Projects to show in previews: one under way, one waiting, one done.
+    static let previews = [
+        ProjectSummary(
+            id: 42, name: "Tower B, Riverside Residences", status: .open, type: .residential,
+            progress: 35, memberCount: 18, taskCount: 64, address: nil, city: "Kochi", state: "Kerala"
+        ),
+        ProjectSummary(
+            id: 43, name: "Infopark Phase 3", status: .onHold, type: .commercial,
+            progress: 12, memberCount: 6, taskCount: 21, address: nil, city: "Kakkanad", state: "Kerala"
+        ),
+        ProjectSummary(
+            id: 44, name: "Vyttila Flyover Repairs", status: .completed, type: .infrastructure,
+            progress: 100, memberCount: 1, taskCount: 1, address: nil, city: "Kochi", state: nil
+        ),
+    ]
+}
+
+private struct PreviewProjects: ProjectLoading {
+    let result: Result<[ProjectSummary], any Error>
+    func projects(page: Int, size: Int, search: String?) async throws -> Page<ProjectSummary> {
+        let items = try result.get().filter { project in
+            guard let search else { return true }
+            return project.name.localizedCaseInsensitiveContains(search)
+        }
+        return Page(items: items, number: 0, hasMore: false, totalCount: items.count)
+    }
 }
 
 private struct PreviewOrganizations: OrganizationLoading {
