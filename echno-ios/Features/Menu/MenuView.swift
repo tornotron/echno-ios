@@ -32,6 +32,7 @@ struct MenuView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    header
                     VStack(spacing: Echno.Space.md) {
                         profileCard
                         if organizations.selected != nil || organizations.organizations.count > 1 {
@@ -82,22 +83,31 @@ struct MenuView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Echno.background)
+            // Still named, for the back button on the pages it opens.
             .navigationTitle("Menu")
-            // Large and left-aligned, on the same row as Settings, rather than
-            // a large title on a row of its own under an otherwise empty bar.
-            .toolbarTitleDisplayMode(.inlineLarge)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        path.append(.feature(.settings))
-                    } label: {
-                        Image(systemName: MenuFeature.settings.symbol)
-                    }
-                    .accessibilityLabel("Settings")
-                }
-            }
+            // The top bar and the title are the page's own, as on the other
+            // tabs; the pages it opens bring the system bar back.
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: MenuRoute.self, destination: destination)
         }
+    }
+
+    // MARK: Header
+
+    /// The top bar: the mark, "Menu", and Settings.
+    private var header: some View {
+        TopBar(title: "Menu") {
+            Button {
+                path.append(.feature(.settings))
+            } label: {
+                Image(systemName: MenuFeature.settings.symbol)
+                    .font(.title3)
+                    .foregroundStyle(Echno.foreground)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Settings")
+        }
+        .padding(.bottom, Echno.Space.lg)
     }
 
     // MARK: Cards
