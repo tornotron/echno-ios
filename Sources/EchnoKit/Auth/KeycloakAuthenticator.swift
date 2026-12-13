@@ -92,7 +92,9 @@ public actor KeycloakAuthenticator: AuthenticationService {
             callbackScheme: try configuration.callbackScheme()
         )
 
-        let code = try AuthorizationCallback.code(from: callback, expectedState: state)
+        let code = try AuthorizationCallback.code(
+            from: callback, redirectURI: configuration.redirectURI, expectedState: state
+        )
         let tokens = try await endpoint.exchange(code: code, verifier: pkce.verifier)
         // Just before saving, not at the start: a sign-in the user dismisses
         // has replaced nothing.

@@ -107,6 +107,17 @@ struct AuthorizationCallbackTests {
 
     private let redirect = URL(string: "com.tornotron.echno-ios://oauth/callback")!
 
+    @Test("Matching state cannot override a different callback destination", arguments: [
+        "other://oauth/callback", "com.tornotron.echno-ios://other/callback",
+        "com.tornotron.echno-ios://oauth/other", "com.tornotron.echno-ios://oauth:80/callback"
+    ])
+    func wrongDestination(_ destination: String) throws {
+        let url = try #require(URL(string: destination + "?code=abc&state=xyz"))
+        #expect(throws: AuthError.stateMismatch) {
+            try AuthorizationCallback.code(from: url, redirectURI: redirect, expectedState: "xyz")
+        }
+    }
+
     @Test("A successful callback yields the authorization code")
     func success() throws {
         let url = URL(string: "com.tornotron.echno-ios://oauth/callback?code=abc123&state=xyz")!
