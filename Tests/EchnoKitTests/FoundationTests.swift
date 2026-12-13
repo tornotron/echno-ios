@@ -155,7 +155,6 @@ struct TokenSetTests {
         let tokens = TokenSet(
             accessToken: "a",
             refreshToken: "r",
-            idToken: nil,
             expiresAt: now.addingTimeInterval(20)
         )
         #expect(tokens.isExpired(now: now, leeway: 30))

@@ -79,8 +79,32 @@ struct TokenResponseTests {
         let response = try JSONDecoder().decode(TokenResponse.self, from: json)
         #expect(response.accessToken == "access-abc")
         #expect(response.refreshToken == "refresh-abc")
-        #expect(response.idToken == "id-abc")
         #expect(response.expiresIn == 300)
+    }
+
+    @Test("The ID token in a response is not kept")
+    func idTokenIsNotKept() throws {
+        // F-23: nothing reads it. Identity comes from the backend, and sign-out
+        // ends the Keycloak session with the refresh token. A credential that
+        // is never used is still one more thing in the Keychain to leak.
+        let tokens = try JSONDecoder().decode(TokenResponse.self, from: json).tokenSet(issuedAt: .now)
+        let stored = String(decoding: try JSONEncoder().encode(tokens), as: UTF8.self)
+        #expect(!stored.contains("id-abc"))
+    }
+
+    @Test("A session stored with an ID token still loads after the upgrade")
+    func storedSessionWithIdTokenLoads() throws {
+        // Sessions saved before F-23 carry an `idToken` key. A blob that fails
+        // to decode is cleared, which would sign every existing user out.
+        let expiry = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let legacy = try JSONSerialization.data(withJSONObject: [
+            "accessToken": "access", "refreshToken": "refresh", "idToken": "id",
+            "expiresAt": expiry.timeIntervalSinceReferenceDate,
+        ])
+        let tokens = try JSONDecoder().decode(TokenSet.self, from: legacy)
+        #expect(tokens.accessToken == "access")
+        #expect(tokens.refreshToken == "refresh")
+        #expect(tokens.expiresAt == expiry)
     }
 
     @Test("expires_in becomes an absolute expiry")

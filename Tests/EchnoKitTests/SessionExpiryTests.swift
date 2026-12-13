@@ -72,7 +72,6 @@ private func expiredTokens() -> TokenSet {
     TokenSet(
         accessToken: "stale",
         refreshToken: "spent",
-        idToken: nil,
         expiresAt: Date.now.addingTimeInterval(-60)
     )
 }
@@ -116,7 +115,6 @@ struct SessionExpiryTests {
             store: EphemeralTokenStore(tokens: TokenSet(
                 accessToken: "revoked",
                 refreshToken: "spent",
-                idToken: nil,
                 expiresAt: Date.now.addingTimeInterval(300)
             )),
             browser: UnusedBrowser()

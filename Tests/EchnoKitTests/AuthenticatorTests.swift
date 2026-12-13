@@ -85,7 +85,6 @@ extension TokenSet {
         TokenSet(
             accessToken: accessToken,
             refreshToken: refreshToken,
-            idToken: nil,
             expiresAt: Date.now.addingTimeInterval(expiresIn)
         )
     }
@@ -94,7 +93,6 @@ extension TokenSet {
         TokenSet(
             accessToken: "stale",
             refreshToken: refreshToken,
-            idToken: nil,
             expiresAt: Date.now.addingTimeInterval(-60)
         )
     }
