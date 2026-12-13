@@ -25,8 +25,12 @@ let package = Package(
         // seconds without booting a simulator. The app itself is iOS-only.
         .macOS(.v14)
     ],
+    // EchnoKit only. The generated client is EchnoKit's implementation detail:
+    // generated types never reach the app target (audit F-08). What enforces
+    // that is EchnoAPI's `package` access (openapi-generator-config.yaml);
+    // leaving it out of the product says the same thing about intent.
     products: [
-        .library(name: "EchnoKit", targets: ["EchnoKit", "EchnoAPI"])
+        .library(name: "EchnoKit", targets: ["EchnoKit"])
     ],
     // Ranges here, exact versions in the committed Package.resolved files —
     // the root one for `swift test` and Xcode's under echno-ios.xcodeproj.
@@ -82,7 +86,9 @@ let package = Package(
         ),
         .testTarget(
             name: "EchnoKitTests",
-            dependencies: ["EchnoKit"],
+            // EchnoAPI named directly: the tests build generated outputs to
+            // drive the services, and no longer get it through the product.
+            dependencies: ["EchnoKit", "EchnoAPI"],
             swiftSettings: [
                 .swiftLanguageMode(.v6)
             ]
