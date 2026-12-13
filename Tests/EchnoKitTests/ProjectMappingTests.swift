@@ -205,3 +205,16 @@ struct ProjectPageMappingTests {
         #expect(throws: MappingError.self) { try Page<ProjectSummary>(dto) }
     }
 }
+
+@Suite("Project endpoint")
+struct ProjectEndpointTests {
+
+    @Test("The project list is the summary listing")
+    func listIsTheSummaryListing() throws {
+        // The summary carries the team and task counts and none of the
+        // collections; the full listings carry every project's team, tasks
+        // and attachments, which a list does not read.
+        let document = try OpenAPIDocumentFixture.load()
+        #expect(document.path(forOperation: "ProjectControllerWeb_readAllProjectSummaries") == "/api/v1/project/web/summary")
+    }
+}
