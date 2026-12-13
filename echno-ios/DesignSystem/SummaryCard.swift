@@ -9,9 +9,14 @@ import EchnoKit
 /// card at an accessibility text size) shows only the chevron, keeping the room
 /// for the name. VoiceOver hears the label either way, as the button's hint.
 /// The whole card is the touch target.
+///
+/// A card whose own text already says what tapping does, as the organization
+/// card's "Switch Workspace" line does, can drop the chevron with
+/// `showsChevron: false`. It is still a button.
 struct SummaryCard<Leading: View, Content: View>: View {
     var actionLabel: String?
     var action: (() -> Void)?
+    var showsChevron = true
     @ViewBuilder var leading: Leading
     @ViewBuilder var content: Content
 
@@ -43,7 +48,7 @@ struct SummaryCard<Leading: View, Content: View>: View {
             leading
             VStack(alignment: .leading, spacing: Echno.Space.hairline) { content }
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if action != nil {
+            if action != nil, showsChevron {
                 HStack(spacing: Echno.Space.xs) {
                     if showsLabel, let actionLabel {
                         Text(actionLabel)
