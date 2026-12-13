@@ -43,6 +43,11 @@ public final class SessionController {
     /// signing out forgets it, and so does switching organization.
     public let projects: ProjectStore
 
+    /// The selected organization's projects as one portfolio, for Home's
+    /// figures. Separate from ``projects``, which holds the Projects tab's
+    /// pages and search. Cleared with it.
+    public let portfolio: PortfolioStore
+
     private let auth: any AuthenticationService
     private let tenant: any TenantSelecting
     private let registration: any AccountRegistering
@@ -53,7 +58,7 @@ public final class SessionController {
 
     /// The stores holding the selected organization's data. Each module's
     /// store joins this list, and is cleared on a switch and on sign-out.
-    private var tenantScoped: [any TenantScopedStore] { [projects] }
+    private var tenantScoped: [any TenantScopedStore] { [projects, portfolio] }
 
     /// - Parameters:
     ///   - events: What the authenticator announces, such as a session that
@@ -66,6 +71,7 @@ public final class SessionController {
         users: UserStore,
         organizations: OrganizationStore,
         projects: ProjectStore,
+        portfolio: PortfolioStore,
         registration: any AccountRegistering,
         events: AsyncStream<SessionEvent>,
         splash: Duration = SessionPhase.minimumSplash
@@ -75,6 +81,7 @@ public final class SessionController {
         self.users = users
         self.organizations = organizations
         self.projects = projects
+        self.portfolio = portfolio
         self.registration = registration
         self.splash = splash
 
@@ -116,6 +123,7 @@ public final class SessionController {
         )
         let credentials = SessionCredentials(authenticator: authenticator)
         let client = EchnoClient.make(environment: server, credentials: credentials)
+        let projectLoader = projectLoader ?? ProjectService(client: client)
         return SessionController(
             auth: authenticator,
             tenant: credentials,
@@ -123,7 +131,8 @@ public final class SessionController {
             organizations: OrganizationStore(
                 loader: organizationLoader ?? OrganizationService(client: client)
             ),
-            projects: ProjectStore(loader: projectLoader ?? ProjectService(client: client)),
+            projects: ProjectStore(loader: projectLoader),
+            portfolio: PortfolioStore(loader: projectLoader),
             registration: RegistrationService(client: client),
             events: authenticator.sessionEvents
         )
