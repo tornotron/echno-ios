@@ -17,7 +17,8 @@ private func summaryDTO(
     taskCount: Int64? = 30,
     address: String? = "Plot 14, Marine Drive",
     city: String? = "Kochi",
-    state: String? = "Kerala"
+    state: String? = "Kerala",
+    postalCode: String? = "682031"
 ) -> ProjectSummaryDTO {
     ProjectSummaryDTO(
         id: id,
@@ -26,6 +27,7 @@ private func summaryDTO(
         projectAddress: address,
         projectCity: city,
         projectName: name,
+        projectPostalCode: postalCode,
         projectState: state,
         projectType: type,
         status: status,
@@ -49,6 +51,7 @@ struct ProjectSummaryMappingTests {
         #expect(project.address == "Plot 14, Marine Drive")
         #expect(project.city == "Kochi")
         #expect(project.state == "Kerala")
+        #expect(project.postalCode == "682031")
     }
 
     @Test(
