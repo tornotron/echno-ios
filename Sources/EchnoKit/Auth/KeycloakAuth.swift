@@ -141,6 +141,10 @@ public enum AuthError: Error, Sendable, Equatable {
     /// The callback's `state` was absent or did not match the one we issued.
     /// Treated as hostile, not as a glitch.
     case stateMismatch
+    /// The callback came to another address than the registered redirect URI.
+    /// Apart from ``stateMismatch``, because the likely cause is a
+    /// misconfigured redirect URI.
+    case redirectMismatch
     /// The callback carried neither an authorization code nor an error.
     case missingAuthorizationCode
     /// A PKCE verifier outside the length RFC 7636 permits.
@@ -158,7 +162,7 @@ extension AuthError: LocalizedError {
         case .sessionExpired: "Your session has ended. Please sign in again."
         case .provider(let message): message
         case .keychain: "The device could not store your session securely."
-        case .stateMismatch: "The sign-in response could not be verified."
+        case .stateMismatch, .redirectMismatch: "The sign-in response could not be verified."
         case .missingAuthorizationCode: "The sign-in response was incomplete."
         case .invalidVerifier: "The sign-in request could not be prepared."
         case .invalidRedirectURI: "The sign-in request is misconfigured."
