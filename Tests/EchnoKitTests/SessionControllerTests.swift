@@ -95,6 +95,15 @@ struct SessionControllerTests {
         #expect(session.phase == .signedOut)
     }
 
+    @Test("A Keychain failure keeps sign-out retryable")
+    func signOutFailedLocally() async {
+        let session = makeSession(auth: FakeAuth(signOut: AuthError.keychain(-50)))
+        await session.signIn()
+        await session.signOut()
+        #expect(session.phase == .signedIn)
+        #expect(session.signOutFailed)
+    }
+
     // MARK: A session that ends on its own
 
     @Test("An expired session tears down and says so")

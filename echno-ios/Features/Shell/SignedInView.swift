@@ -47,6 +47,12 @@ struct SignedInView: View {
         .environment(session.unreadNotifications)
         .environment(session.inspections)
         .task { await session.loadWorkspace() }
+        .alert("Couldn’t Sign Out", isPresented: Bindable(session).signOutFailed) {
+            Button("Try Again") { Task { await session.signOut() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Your saved session could not be removed from this device. Please try again.")
+        }
     }
 
     private var failureMessage: String {

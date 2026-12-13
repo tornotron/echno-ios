@@ -257,12 +257,34 @@ public final class SessionController {
         }
     }
 
-    /// Ends the session at Keycloak, then forgets it on the device.
+    /// Whether the last sign-out could not remove the session from the
+    /// Keychain, which leaves the user signed in. The view offers to try again.
+    ///
+    /// Cleared when the next sign-out starts, and by the view when its alert is
+    /// dismissed.
+    public var signOutFailed = false
+    private var signingOut = false
+
+    /// Signs out, clearing the device before attempting the remote logout.
     ///
     /// The remote logout may fail, offline for instance. The device is cleared
     /// anyway: someone who signed out must not still be signed in on the phone.
+    /// Only a Keychain failure stops it; see ``signOutFailed``.
     public func signOut() async {
-        try? await auth.signOut()
+        guard !signingOut else { return }
+        signingOut = true
+        defer { signingOut = false }
+        signOutFailed = false
+        do {
+            try await auth.signOut()
+        } catch is URLError {
+            // A guard: KeycloakAuthenticator handles a failed remote logout
+            // itself, but the protocol lets another service throw it. Being
+            // offline must not keep anyone signed in on the phone.
+        } catch {
+            signOutFailed = true
+            return
+        }
         await teardown.run()
         phase = .signedOut
     }
