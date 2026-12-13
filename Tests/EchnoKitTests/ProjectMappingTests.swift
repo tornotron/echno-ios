@@ -159,3 +159,49 @@ struct ProjectStatusTests {
         #expect(type.label == label)
     }
 }
+
+@Suite("Project page mapping")
+struct ProjectPageMappingTests {
+
+    @Test("A page carries its projects, its number, and whether more follow")
+    func mapsAPage() throws {
+        let dto = Components.Schemas.PageProjectSummaryDto(
+            content: [summaryDTO(id: 1), summaryDTO(id: 2)],
+            last: false,
+            number: 0,
+            totalElements: 5
+        )
+        let page = try Page<ProjectSummary>(dto)
+        #expect(page.items.map(\.id) == [1, 2])
+        #expect(page.number == 0)
+        #expect(page.hasMore)
+        #expect(page.totalCount == 5)
+    }
+
+    @Test("The last page says nothing follows")
+    func lastPage() throws {
+        let page = try Page<ProjectSummary>(.init(content: [summaryDTO()], last: true, number: 2, totalElements: 21))
+        #expect(!page.hasMore)
+    }
+
+    @Test("A page with no content is an empty page, not a failure")
+    func emptyPage() throws {
+        let page = try Page<ProjectSummary>(.init(content: nil, last: true, number: 0, totalElements: 0))
+        #expect(page.items.isEmpty)
+        #expect(!page.hasMore)
+    }
+
+    @Test("A page that does not say whether it is the last is treated as the last")
+    func unknownLastIsLast() throws {
+        // Asking again for a page that may not exist would loop on an empty
+        // list; stopping is the safe reading.
+        let page = try Page<ProjectSummary>(.init(content: [summaryDTO()], last: nil, number: 0, totalElements: nil))
+        #expect(!page.hasMore)
+    }
+
+    @Test("One malformed project fails the page rather than vanishing from it")
+    func malformedRowFailsThePage() {
+        let dto = Components.Schemas.PageProjectSummaryDto(content: [summaryDTO(), summaryDTO(name: nil)], last: true)
+        #expect(throws: MappingError.self) { try Page<ProjectSummary>(dto) }
+    }
+}
