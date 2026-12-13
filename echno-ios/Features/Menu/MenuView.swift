@@ -11,8 +11,8 @@ enum MenuRoute: Hashable {
 /// The last tab: everything that is not a tab, and the account — Android's
 /// Menu.
 ///
-/// A card for you, opening the profile, and one for your organization,
-/// switching it when there is another. Then the places to go, grouped under a
+/// A card for you, opening the profile, and one for your organization, opening
+/// Switch Workspace. Then the places to go, grouped under a
 /// label with a rule between groups, and signing out last. Places not built yet
 /// open a Coming Soon page; Projects, which is a tab, switches to it.
 ///
@@ -129,24 +129,32 @@ struct MenuView: View {
         }
     }
 
-    /// The organization you are working in, switching it when there is
-    /// another to switch to.
+    /// The organization you are working in, and under it "Switch Workspace",
+    /// laid out as the profile card lays out a name and a role.
+    ///
+    /// Offered even with one membership: the list it opens shows that one,
+    /// ticked, and pulling it to refresh finds an organization that has invited
+    /// the user since.
     private var organizationCard: some View {
-        let canSwitch = organizations.organizations.count > 1
-        return SummaryCard(
-            // Without a name, "Switch Organization" is already the title.
-            actionLabel: organizations.selected == nil ? nil : "Switch Organization",
-            action: canSwitch ? { path.append(.organizations) } : nil
-        ) {
+        // Neither a trailing label nor a chevron: the "Switch Workspace" line
+        // already says what tapping the card does.
+        SummaryCard(action: { path.append(.organizations) }, showsChevron: false) {
             IconTile(systemImage: "building.2", tone: .navy, size: 56)
         } content: {
-            Text(organizations.selected?.name ?? "Switch Organization")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Echno.foreground)
-                .lineLimit(2)
-            if organizations.selected == nil {
+            if let organization = organizations.selected {
+                Text(organization.name)
+                    .font(.headline)
+                    .foregroundStyle(Echno.foreground)
+                    .lineLimit(2)
+                Text("Switch Workspace")
+                    .font(.subheadline)
+                    .foregroundStyle(Echno.foreground)
+            } else {
+                Text("Switch Workspace")
+                    .font(.headline)
+                    .foregroundStyle(Echno.foreground)
                 Text("Work in another of your organizations")
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(Echno.mutedForeground)
             }
         }
@@ -196,8 +204,8 @@ private struct GroupRule: View {
     }
 }
 
-/// Switching organization from the Menu: the memberships as the picker shows
-/// them, the current one ticked. Choosing one switches and goes back.
+/// Switch Workspace, from the Menu: the memberships as the picker shows them,
+/// the current one ticked. Choosing one switches and goes back.
 private struct OrganizationSwitchView: View {
     let done: () -> Void
 
@@ -224,7 +232,7 @@ private struct OrganizationSwitchView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Echno.background)
-        .navigationTitle("Switch Organization")
+        .navigationTitle("Switch Workspace")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await session.reloadOrganizations() }
     }
