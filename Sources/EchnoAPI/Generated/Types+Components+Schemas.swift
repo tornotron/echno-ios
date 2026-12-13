@@ -803,6 +803,83 @@ extension Components {
                 case projects
             }
         }
+        /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto`.
+        package struct PageProjectSummaryDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto/content`.
+            package var content: [Components.Schemas.ProjectSummaryDto]?
+            /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto/empty`.
+            package var empty: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto/first`.
+            package var first: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto/last`.
+            package var last: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto/number`.
+            package var number: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto/numberOfElements`.
+            package var numberOfElements: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto/pageable`.
+            package var pageable: Components.Schemas.PageableObject?
+            /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto/size`.
+            package var size: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto/sort`.
+            package var sort: Components.Schemas.SortObject?
+            /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto/totalElements`.
+            package var totalElements: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto/totalPages`.
+            package var totalPages: Swift.Int32?
+            /// Creates a new `PageProjectSummaryDto`.
+            ///
+            /// - Parameters:
+            ///   - content:
+            ///   - empty:
+            ///   - first:
+            ///   - last:
+            ///   - number:
+            ///   - numberOfElements:
+            ///   - pageable:
+            ///   - size:
+            ///   - sort:
+            ///   - totalElements:
+            ///   - totalPages:
+            package init(
+                content: [Components.Schemas.ProjectSummaryDto]? = nil,
+                empty: Swift.Bool? = nil,
+                first: Swift.Bool? = nil,
+                last: Swift.Bool? = nil,
+                number: Swift.Int32? = nil,
+                numberOfElements: Swift.Int32? = nil,
+                pageable: Components.Schemas.PageableObject? = nil,
+                size: Swift.Int32? = nil,
+                sort: Components.Schemas.SortObject? = nil,
+                totalElements: Swift.Int64? = nil,
+                totalPages: Swift.Int32? = nil
+            ) {
+                self.content = content
+                self.empty = empty
+                self.first = first
+                self.last = last
+                self.number = number
+                self.numberOfElements = numberOfElements
+                self.pageable = pageable
+                self.size = size
+                self.sort = sort
+                self.totalElements = totalElements
+                self.totalPages = totalPages
+            }
+            package enum CodingKeys: String, CodingKey {
+                case content
+                case empty
+                case first
+                case last
+                case number
+                case numberOfElements
+                case pageable
+                case size
+                case sort
+                case totalElements
+                case totalPages
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/PageUserDto`.
         package struct PageUserDto: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/PageUserDto/content`.
@@ -1210,6 +1287,204 @@ extension Components {
                 case startDate
                 case status
                 case tasks
+                case updatedAt
+                case updatedBy
+            }
+        }
+        /// A project as it appears in a list: every scalar field of the full project view, without the team, the tasks or the attachments. Progress still means what it means on the full view, the mean of the project's task progress, but it is read for the whole page in one aggregate rather than by loading each project's tasks. The member and task counts are read the same way.
+        ///
+        /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto`.
+        package struct ProjectSummaryDto: Codable, Hashable, Sendable {
+            /// Creation timestamp.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/createdAt`.
+            package var createdAt: Foundation.Date?
+            /// Id of the user who created the project. Null on projects created before this was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/createdBy`.
+            package var createdBy: Swift.Int64?
+            /// Finance customer the project is billed to. Null when no client is set.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/customerId`.
+            package var customerId: Swift.String?
+            /// Planned completion date of the project.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/endDate`.
+            package var endDate: Foundation.Date?
+            /// Unique project id.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/id`.
+            package var id: Swift.Int64?
+            /// How many employees are on the project team. The size of the team the full project view carries, read for the whole page in one aggregate.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/memberCount`.
+            package var memberCount: Swift.Int64?
+            /// Overall completion of the project, as a percentage from 0 to 100. The same figure the full project view reports.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/progress`.
+            package var progress: Swift.Double?
+            /// Street address of the site, as one line.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/projectAddress`.
+            package var projectAddress: Swift.String?
+            /// Town or city the site is in. Null when not recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/projectCity`.
+            package var projectCity: Swift.String?
+            /// Site latitude in decimal degrees.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/projectLatitude`.
+            package var projectLatitude: Swift.Float?
+            /// Site longitude in decimal degrees.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/projectLongitude`.
+            package var projectLongitude: Swift.Float?
+            /// Project name.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/projectName`.
+            package var projectName: Swift.String?
+            /// Postal (PIN) code of the site. Null when not recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/projectPostalCode`.
+            package var projectPostalCode: Swift.String?
+            /// Indian state or union territory the site is in, used to match statutory compliances. Null when not recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/projectState`.
+            package var projectState: Swift.String?
+            /// Construction category of the project.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/projectType`.
+            @frozen package enum projectTypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case RESIDENTIAL = "RESIDENTIAL"
+                case COMMERCIAL = "COMMERCIAL"
+                case INDUSTRIAL = "INDUSTRIAL"
+                case INFRASTRUCTURE = "INFRASTRUCTURE"
+                case INSTITUTIONAL = "INSTITUTIONAL"
+                case MIXED_USE = "MIXED_USE"
+                case OTHER = "OTHER"
+            }
+            /// Construction category of the project.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/projectType`.
+            package var projectType: Components.Schemas.ProjectSummaryDto.projectTypePayload?
+            /// Planned start date of the project.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/startDate`.
+            package var startDate: Foundation.Date?
+            /// Current project status.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/status`.
+            @frozen package enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case open = "open"
+                case closed = "closed"
+                case upcoming = "upcoming"
+                case completed = "completed"
+                case dropped = "dropped"
+                case onHold = "onHold"
+                case cancelled = "cancelled"
+                case approved = "approved"
+            }
+            /// Current project status.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/status`.
+            package var status: Components.Schemas.ProjectSummaryDto.statusPayload?
+            /// How many tasks the project has. The size of the task list the full project view carries, read for the whole page in one aggregate.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/taskCount`.
+            package var taskCount: Swift.Int64?
+            /// When the project was last written. Null on projects not written since this was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/updatedAt`.
+            package var updatedAt: Foundation.Date?
+            /// Id of the user who last wrote the project.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProjectSummaryDto/updatedBy`.
+            package var updatedBy: Swift.Int64?
+            /// Creates a new `ProjectSummaryDto`.
+            ///
+            /// - Parameters:
+            ///   - createdAt: Creation timestamp.
+            ///   - createdBy: Id of the user who created the project. Null on projects created before this was recorded.
+            ///   - customerId: Finance customer the project is billed to. Null when no client is set.
+            ///   - endDate: Planned completion date of the project.
+            ///   - id: Unique project id.
+            ///   - memberCount: How many employees are on the project team. The size of the team the full project view carries, read for the whole page in one aggregate.
+            ///   - progress: Overall completion of the project, as a percentage from 0 to 100. The same figure the full project view reports.
+            ///   - projectAddress: Street address of the site, as one line.
+            ///   - projectCity: Town or city the site is in. Null when not recorded.
+            ///   - projectLatitude: Site latitude in decimal degrees.
+            ///   - projectLongitude: Site longitude in decimal degrees.
+            ///   - projectName: Project name.
+            ///   - projectPostalCode: Postal (PIN) code of the site. Null when not recorded.
+            ///   - projectState: Indian state or union territory the site is in, used to match statutory compliances. Null when not recorded.
+            ///   - projectType: Construction category of the project.
+            ///   - startDate: Planned start date of the project.
+            ///   - status: Current project status.
+            ///   - taskCount: How many tasks the project has. The size of the task list the full project view carries, read for the whole page in one aggregate.
+            ///   - updatedAt: When the project was last written. Null on projects not written since this was recorded.
+            ///   - updatedBy: Id of the user who last wrote the project.
+            package init(
+                createdAt: Foundation.Date? = nil,
+                createdBy: Swift.Int64? = nil,
+                customerId: Swift.String? = nil,
+                endDate: Foundation.Date? = nil,
+                id: Swift.Int64? = nil,
+                memberCount: Swift.Int64? = nil,
+                progress: Swift.Double? = nil,
+                projectAddress: Swift.String? = nil,
+                projectCity: Swift.String? = nil,
+                projectLatitude: Swift.Float? = nil,
+                projectLongitude: Swift.Float? = nil,
+                projectName: Swift.String? = nil,
+                projectPostalCode: Swift.String? = nil,
+                projectState: Swift.String? = nil,
+                projectType: Components.Schemas.ProjectSummaryDto.projectTypePayload? = nil,
+                startDate: Foundation.Date? = nil,
+                status: Components.Schemas.ProjectSummaryDto.statusPayload? = nil,
+                taskCount: Swift.Int64? = nil,
+                updatedAt: Foundation.Date? = nil,
+                updatedBy: Swift.Int64? = nil
+            ) {
+                self.createdAt = createdAt
+                self.createdBy = createdBy
+                self.customerId = customerId
+                self.endDate = endDate
+                self.id = id
+                self.memberCount = memberCount
+                self.progress = progress
+                self.projectAddress = projectAddress
+                self.projectCity = projectCity
+                self.projectLatitude = projectLatitude
+                self.projectLongitude = projectLongitude
+                self.projectName = projectName
+                self.projectPostalCode = projectPostalCode
+                self.projectState = projectState
+                self.projectType = projectType
+                self.startDate = startDate
+                self.status = status
+                self.taskCount = taskCount
+                self.updatedAt = updatedAt
+                self.updatedBy = updatedBy
+            }
+            package enum CodingKeys: String, CodingKey {
+                case createdAt
+                case createdBy
+                case customerId
+                case endDate
+                case id
+                case memberCount
+                case progress
+                case projectAddress
+                case projectCity
+                case projectLatitude
+                case projectLongitude
+                case projectName
+                case projectPostalCode
+                case projectState
+                case projectType
+                case startDate
+                case status
+                case taskCount
                 case updatedAt
                 case updatedBy
             }
