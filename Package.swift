@@ -36,7 +36,7 @@ let package = Package(
     // the root one for `swift test` and Xcode's under echno-ios.xcodeproj.
     // Updating is deliberate and gets its own commit: `swift package update`,
     // then File › Packages › Update to Latest Package Versions in Xcode so
-    // both lock files move together (DependencyPinTests checks they agree),
+    // both lock files move together (DependencyPinTests checks shared revisions),
     // then `Scripts/sync-openapi.sh`, because a new generator can change the
     // generated EchnoAPI and `--check` will say so.
     dependencies: [
