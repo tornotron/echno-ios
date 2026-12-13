@@ -9,13 +9,21 @@ import EchnoKit
 /// session clears the store on a switch, so the previous organization's
 /// projects never show here.
 ///
+/// Status filters sit above the search. The backend cannot filter by status,
+/// so with a status chosen the list comes from the session's
+/// ``EchnoKit/PortfolioStore``, the whole organization in one request,
+/// filtered in the app; with none it is the paged list as before.
+///
 /// A project does not open yet: its detail endpoint is untyped in the
 /// backend's document, so there is nothing the app can read it into.
 struct ProjectListView: View {
 
     @Environment(ProjectStore.self) private var store
+    @Environment(PortfolioStore.self) private var portfolio
     @Environment(OrganizationStore.self) private var organizations
     @State private var searchText = ""
+    /// The status filter; `nil` for every project.
+    @State private var status: ProjectStatus?
 
     /// How many cards before the end the next page is asked for, so it is
     /// usually there before the list runs out.
@@ -25,13 +33,21 @@ struct ProjectListView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Echno.Space.lg) {
                 TopBar(title: "Projects") { AccountButton() }
-                SearchField(text: $searchText, prompt: "Search projects")
-                // A reload or a search of a list already shown. The first load
-                // has its own state in place of the list.
-                if store.isLoading, store.hasLoaded {
-                    UpdatingIndicator()
+                if let loaded = portfolio.portfolio, !loaded.projects.isEmpty {
+                    StatusFilters(portfolio: loaded, selected: $status)
+                        .padding(.horizontal, -Echno.Space.xl)
                 }
-                content
+                SearchField(text: $searchText, prompt: "Search projects")
+                if let status {
+                    filtered(status)
+                } else {
+                    // A reload or a search of a list already shown. The first
+                    // load has its own state in place of the list.
+                    if store.isLoading, store.hasLoaded {
+                        UpdatingIndicator()
+                    }
+                    content
+                }
             }
             .padding(.horizontal, Echno.Space.xl)
             .padding(.bottom, Echno.Space.xxl)
@@ -45,16 +61,68 @@ struct ProjectListView: View {
         // the refresh's own task when the screen redraws during it, and the
         // reload makes it redraw; the cancelled request then read as "Couldn't
         // refresh the projects".
-        .refreshable { await Task { await store.reload() }.value }
-        // Keyed on the organization: a switch clears the store, and this asks
-        // for the new organization's first page.
-        .task(id: organizations.selected?.id) { await store.load() }
+        .refreshable {
+            await Task {
+                async let list: Void = store.reload()
+                async let counts: Void = portfolio.reload()
+                _ = await (list, counts)
+            }.value
+        }
+        // Keyed on the organization: a switch clears both stores, and this
+        // asks for the new organization's first page and its counts. The
+        // filter goes too: the next organization may have no such projects.
+        .task(id: organizations.selected?.id) {
+            status = nil
+            async let list: Void = store.load()
+            async let counts: Void = portfolio.load()
+            _ = await (list, counts)
+        }
         // A short pause after typing, so each keystroke is not a request.
         .task(id: searchText) {
             guard searchText.trimmingCharacters(in: .whitespacesAndNewlines) != store.query else { return }
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
             await store.search(searchText)
+        }
+    }
+
+    /// The projects with `status`, from the portfolio, narrowed by the search
+    /// as it is typed. All of them at once: the portfolio is already whole.
+    @ViewBuilder
+    private func filtered(_ status: ProjectStatus) -> some View {
+        if let loaded = portfolio.portfolio {
+            let matches = loaded.projects(status: status, search: searchText)
+            if portfolio.isLoading {
+                UpdatingIndicator()
+            }
+            if loaded.isPartial {
+                Text("Filters cover the newest \(loaded.projects.count) of \(loaded.totalCount) projects.")
+                    .font(.footnote)
+                    .foregroundStyle(Echno.mutedForeground)
+            }
+            if matches.isEmpty {
+                let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+                if query.isEmpty {
+                    EmptyState(title: "No \(status.label) Projects", message: "No project in this organization is \(status.label.lowercased()).")
+                } else {
+                    EmptyState(title: "No Matching Projects", message: "No \(status.label.lowercased()) project matches “\(query)”.")
+                }
+            } else {
+                LazyVStack(spacing: Echno.Space.md) {
+                    ForEach(matches) { ProjectCard(project: $0) }
+                }
+            }
+        } else if let error = portfolio.error {
+            ErrorState(
+                title: "Couldn't Load the Projects",
+                message: (error as? LocalizedError)?.errorDescription
+                    ?? "Echno could not be reached. Check your connection and try again."
+            ) {
+                Task { await portfolio.reload() }
+            }
+        } else {
+            LoadingState()
+                .frame(minHeight: 240)
         }
     }
 
@@ -100,6 +168,60 @@ struct ProjectListView: View {
                 }
             }
         }
+    }
+}
+
+/// All, then a chip for each status that has projects, with its count, in a
+/// row that scrolls sideways when it does not fit. The chosen one is filled.
+/// VoiceOver reads each as a button, the chosen one as selected.
+private struct StatusFilters: View {
+    let portfolio: Portfolio
+    @Binding var selected: ProjectStatus?
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Echno.Space.sm) {
+                chip("All", count: portfolio.totalCount, tone: nil, isSelected: selected == nil) {
+                    selected = nil
+                }
+                ForEach(portfolio.statusCounts) { entry in
+                    chip(entry.status.label, count: entry.count, tone: entry.status.tone, isSelected: selected == entry.status) {
+                        selected = entry.status
+                    }
+                }
+            }
+            .padding(.horizontal, Echno.Space.xl)
+        }
+    }
+
+    private func chip(
+        _ title: String,
+        count: Int,
+        tone: Tone?,
+        isSelected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if let tone, tone != .neutral, !isSelected {
+                    StatusDot(tone: tone)
+                }
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                Text(count, format: .number)
+                    .font(.subheadline)
+                    .foregroundStyle(isSelected ? Echno.onPrimary.opacity(Echno.Opacity.primary) : Echno.mutedForeground)
+            }
+            .foregroundStyle(isSelected ? Echno.onPrimary : Echno.foreground)
+            .padding(.horizontal, Echno.Space.md)
+            .frame(minHeight: 36)
+            .background(isSelected ? Echno.primary : Echno.card, in: Capsule())
+            .overlay(Capsule().stroke(isSelected ? .clear : Echno.border, lineWidth: Echno.Size.hairline))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(count) \(count == 1 ? "project" : "projects")")
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }
 
@@ -199,6 +321,7 @@ private func projectsPreview(_ projects: Result<[ProjectSummary], any Error> = .
         .environment(session.users)
         .environment(session.organizations)
         .environment(session.projects)
+        .environment(session.portfolio)
         .task { await session.loadWorkspace() }
 }
 
