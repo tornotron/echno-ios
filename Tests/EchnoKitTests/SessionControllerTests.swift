@@ -135,6 +135,77 @@ struct SessionControllerTests {
         #expect(session.phase == .signedOut)
     }
 
+    // MARK: The workspace and the tenant
+
+    @Test("A single membership is selected and scopes every request")
+    func singleMembershipScopes() async {
+        let tenant = RecordingTenant()
+        let session = makeSession(tenant: tenant, organizations: [.fixture(id: 7)])
+        await session.loadWorkspace()
+        #expect(session.organizations.selected?.id == 7)
+        #expect(await tenant.current == 7)
+        #expect(session.organizationGate == .ready)
+    }
+
+    @Test("Several memberships and no choice send no tenant")
+    func ambiguityLeavesTheTenantUnset() async {
+        // Sending a header would pick a tenant on the user's behalf.
+        let tenant = RecordingTenant()
+        let session = makeSession(tenant: tenant, organizations: [.fixture(id: 1), .fixture(id: 2)])
+        await session.loadWorkspace()
+        #expect(await tenant.current == nil)
+        #expect(session.organizationGate == .choose)
+    }
+
+    @Test("Choosing an organization scopes requests to it")
+    func choosingScopes() async {
+        let tenant = RecordingTenant()
+        let session = makeSession(tenant: tenant, organizations: [.fixture(id: 1), .fixture(id: 2)])
+        await session.loadWorkspace()
+        await session.select(organization: 2)
+        #expect(await tenant.current == 2)
+    }
+
+    @Test("An organization the user does not belong to is never sent")
+    func strangerIsNotSent() async {
+        let tenant = RecordingTenant()
+        let session = makeSession(tenant: tenant, organizations: [.fixture(id: 1), .fixture(id: 2)])
+        await session.loadWorkspace()
+        await session.select(organization: 99)
+        #expect(await tenant.current == nil)
+    }
+
+    @Test("A profile that will not load is a failure at the gate, not an endless wait")
+    func profileFailureReachesTheGate() async {
+        let session = makeSession(user: .failure(APIError(message: "no", status: 500)))
+        await session.loadWorkspace()
+        #expect(session.organizationGate == .failed)
+    }
+
+    @Test("Check Again finds a membership that has arrived since")
+    func reloadFindsANewMembership() async {
+        let organizations = ScriptedOrganizations([], [.fixture(id: 7)])
+        let tenant = RecordingTenant()
+        let session = makeSession(tenant: tenant, organizationLoader: organizations)
+        await session.loadWorkspace()
+        #expect(session.organizationGate == .join)
+
+        await session.reloadWorkspace()
+
+        #expect(session.organizationGate == .ready)
+        #expect(await tenant.current == 7)
+    }
+
+    // MARK: Registering
+
+    @Test("Registering hands the draft to the registration service")
+    func registers() async throws {
+        let registration = RecordingRegistration()
+        let session = makeSession(registration: registration)
+        try await session.register(RegistrationDraft(name: "Ravi"))
+        #expect(await registration.drafts.map(\.name) == ["Ravi"])
+    }
+
     // MARK: -
 
     /// What a signed-in session holds: a profile, memberships and a tenant.
