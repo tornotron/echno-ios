@@ -10,7 +10,7 @@ import EchnoKit
 /// the user nothing true. Until then the card under the greeting says so.
 struct HomeView: View {
 
-    @Environment(AuthSession.self) private var session
+    @Environment(SessionController.self) private var session
     @Environment(UserStore.self) private var store
     @Environment(OrganizationStore.self) private var organizations
 
@@ -66,7 +66,7 @@ struct HomeView: View {
 
 @MainActor
 private func homePreview(user: Result<User, any Error> = .success(.preview)) -> some View {
-    let session = AuthSession.preview(user: user)
+    let session = SessionController.preview(user: user)
     return NavigationStack { HomeView() }
         .environment(session)
         .environment(session.users)

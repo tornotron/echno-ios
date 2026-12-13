@@ -23,7 +23,7 @@ struct MenuView: View {
     /// Switches to the Projects tab.
     let openProjects: () -> Void
 
-    @Environment(AuthSession.self) private var session
+    @Environment(SessionController.self) private var session
     @Environment(UserStore.self) private var users
     @Environment(OrganizationStore.self) private var organizations
     @State private var path: [MenuRoute] = []
@@ -198,7 +198,7 @@ private struct GroupRule: View {
 private struct OrganizationSwitchView: View {
     let done: () -> Void
 
-    @Environment(AuthSession.self) private var session
+    @Environment(SessionController.self) private var session
     @Environment(OrganizationStore.self) private var store
 
     var body: some View {

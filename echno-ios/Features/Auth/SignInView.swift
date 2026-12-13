@@ -5,8 +5,8 @@ import EchnoKit
 /// The auth flow: the splash while a stored session is checked, then the
 /// welcome screen, then the app.
 struct AuthFlowView: View {
-    /// Owned by the app; a preview passes ``AuthSession/preview(user:organizations:)``.
-    let session: AuthSession
+    /// Owned by the app; a preview passes ``SessionController/preview(user:organizations:)``.
+    let session: SessionController
 
     var body: some View {
         Group {
@@ -43,7 +43,7 @@ struct AuthFlowView: View {
 struct SignInView: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(AuthSession.self) private var session
+    @Environment(SessionController.self) private var session
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @State private var showRegister = false
     /// Set by a registration that succeeded, and acted on once its sheet has
