@@ -25,6 +25,8 @@ public struct ProjectSummary: Sendable, Hashable, Identifiable {
     public let city: String?
     /// The Indian state or union territory the site is in.
     public let state: String?
+    /// The site's postal (PIN) code.
+    public let postalCode: String?
 
     public init(
         id: Int64,
@@ -36,7 +38,8 @@ public struct ProjectSummary: Sendable, Hashable, Identifiable {
         taskCount: Int,
         address: String?,
         city: String?,
-        state: String?
+        state: String?,
+        postalCode: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -48,6 +51,7 @@ public struct ProjectSummary: Sendable, Hashable, Identifiable {
         self.address = address
         self.city = city
         self.state = state
+        self.postalCode = postalCode
     }
 
     /// Where the project is, as "Kochi, Kerala": the city and state, whichever
@@ -96,7 +100,8 @@ extension ProjectSummary {
             taskCount: Int(try require(dto.taskCount, "taskCount", in: Self.dtoName)),
             address: dto.projectAddress,
             city: dto.projectCity,
-            state: dto.projectState
+            state: dto.projectState,
+            postalCode: dto.projectPostalCode
         )
     }
 }
