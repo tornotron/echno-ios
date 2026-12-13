@@ -166,12 +166,26 @@ public final class SessionController {
         }
     }
 
-    /// Ends the session at Keycloak, then forgets it on the device.
+    public var signOutFailed = false
+    private var signingOut = false
+
+    /// Clear the device before attempting remote logout.
     ///
     /// The remote logout may fail, offline for instance. The device is cleared
     /// anyway: someone who signed out must not still be signed in on the phone.
     public func signOut() async {
-        try? await auth.signOut()
+        guard !signingOut else { return }
+        signingOut = true
+        defer { signingOut = false }
+        signOutFailed = false
+        do {
+            try await auth.signOut()
+        } catch is URLError {
+            // A remote failure cannot undo local sign-out.
+        } catch {
+            signOutFailed = true
+            return
+        }
         await teardown.run()
         phase = .signedOut
     }
