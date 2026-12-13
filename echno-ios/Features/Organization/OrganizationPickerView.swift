@@ -10,7 +10,7 @@ import EchnoKit
 /// come.
 struct OrganizationPickerView: View {
 
-    @Environment(AuthSession.self) private var session
+    @Environment(SessionController.self) private var session
     @Environment(OrganizationStore.self) private var store
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -124,7 +124,7 @@ struct OrganizationCard: View {
 /// which cannot be done in the app.
 private struct NoOrganizationView: View {
 
-    @Environment(AuthSession.self) private var session
+    @Environment(SessionController.self) private var session
     @Environment(\.openURL) private var openURL
     @State private var isChecking = false
 

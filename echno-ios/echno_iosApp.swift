@@ -1,12 +1,13 @@
 import SwiftUI
+import EchnoKit
 
 @main
 struct EchnoApp: App {
 
     /// The app's one session, created once, here. Not in ``AuthFlowView``,
     /// so a preview can hand that view a session of its own — see
-    /// `AuthSession+Preview.swift`.
-    @State private var session = AuthSession()
+    /// `SessionController+Preview.swift`.
+    @State private var session = SessionController.live()
 
     init() {
         NavigationBarAppearance.apply()

@@ -2,7 +2,7 @@ import Foundation
 import EchnoKit
 
 // Sessions for SwiftUI previews, which must never touch the Keychain or a
-// server (audit F-17). A preview used to build a real `AuthSession()`: the
+// server (audit F-17). A preview used to build a real session: the
 // Keychain token store, the network client and the staging URLs, with
 // `AuthFlowView`'s preview restoring a session from the Keychain on every
 // render. And it built its own stores beside the session's, so a view that
@@ -16,7 +16,7 @@ import EchnoKit
 // `#Preview` bodies too, so a Debug-only factory breaks them. Nothing here can
 // reach anything.
 
-extension AuthSession {
+extension SessionController {
 
     /// A session for a preview.
     ///
@@ -26,8 +26,8 @@ extension AuthSession {
     static func preview(
         user: Result<User, any Error> = .success(.preview),
         organizations: Result<[Organization], any Error> = .success([.preview])
-    ) -> AuthSession {
-        AuthSession(
+    ) -> SessionController {
+        make(
             configuration: KeycloakConfiguration(
                 issuer: URL(string: "https://auth.preview.invalid/realms/preview")!,
                 clientID: "echno-ios-client",
@@ -35,6 +35,7 @@ extension AuthSession {
             ),
             server: .custom(URL(string: "https://backend.preview.invalid")!),
             store: EphemeralTokenStore(),
+            browser: WebAuthenticationSessionPresenter.shared,
             userLoader: PreviewUsers(result: user),
             organizationLoader: PreviewOrganizations(result: organizations)
         )

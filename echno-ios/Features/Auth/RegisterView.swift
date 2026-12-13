@@ -17,7 +17,7 @@ struct RegisterView: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dismiss) private var dismiss
-    @Environment(AuthSession.self) private var session
+    @Environment(SessionController.self) private var session
     /// Called when the account exists. The presenter signs the new user in
     /// once this sheet has gone — not from here, because the hosted login
     /// presents over the window of the view that asks for it.
@@ -383,13 +383,13 @@ private struct PasswordStrengthMeter: View {
 
 #Preview("iPhone — light") {
     RegisterView()
-        .environment(AuthSession.preview())
+        .environment(SessionController.preview())
         .preferredColorScheme(.light)
 }
 
 #Preview("iPhone — dark") {
     RegisterView()
-        .environment(AuthSession.preview())
+        .environment(SessionController.preview())
         .preferredColorScheme(.dark)
 }
 
@@ -397,7 +397,7 @@ private struct PasswordStrengthMeter: View {
 // iPad in the canvas. For a true iPad rendering, pick one in the device picker.
 #Preview("Regular width") {
     RegisterView()
-        .environment(AuthSession.preview())
+        .environment(SessionController.preview())
         .environment(\.horizontalSizeClass, .regular)
         .preferredColorScheme(.dark)
 }

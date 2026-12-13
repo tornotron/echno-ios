@@ -9,7 +9,7 @@ import EchnoKit
 /// from. Which one is ``EchnoKit/OrganizationGate``'s decision, tested there.
 struct SignedInView: View {
 
-    @Environment(AuthSession.self) private var session
+    @Environment(SessionController.self) private var session
 
     var body: some View {
         Group {
@@ -52,7 +52,7 @@ struct SignedInView: View {
 /// Sign Out, in the bar of a screen the user may be stuck on — the
 /// organization step, or its failure. Android's header pill.
 struct SignOutButton: ToolbarContent {
-    @Environment(AuthSession.self) private var session
+    @Environment(SessionController.self) private var session
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
