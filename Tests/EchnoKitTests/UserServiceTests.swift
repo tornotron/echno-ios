@@ -8,7 +8,7 @@ import EchnoAPI
 /// Implements only the three operations `UserService` calls, which is the point
 /// of the narrow endpoint protocols — adding a module's tag to the generator
 /// config cannot break this.
-private final class StubUserEndpoint: UserEndpoint, @unchecked Sendable {
+final class StubUserEndpoint: UserEndpoint, @unchecked Sendable {
     private let lock = NSLock()
     private var _currentUserCalls = 0
 

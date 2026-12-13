@@ -49,84 +49,42 @@ public actor UserService {
 
         switch output {
         case .ok(let response):
-            guard case .any(let body) = response.body else {
-                throw Self.failure(0, "The server sent a profile in a form the app could not read.")
-            }
-            return try User(await Self.decode(body))
+            return try User(await Self.decode(try response.body.any))
 
-        // Every status the document declares is named. Collapsing them into one
-        // message is how "Could not load your profile" ends up on screen with
-        // nothing — not a log line, not a status code — to say whether the
-        // server was down, the account lacks access, or the record is missing.
-        case .unauthorized:
-            throw Self.failure(401, "Your session has ended. Please sign in again.")
-        case .forbidden:
+        // Every status the document declares is named, so a status it adds
+        // later is a compile error here, not a silent fallthrough.
+        case .unauthorized(let response):
+            throw await Self.failure.error(401, body: try? response.body.any)
+        case .forbidden(let response):
             // The likeliest cause on a fresh Keycloak client: the access token
             // carries no `groups` claim, so the backend can derive no
             // organization membership and refuses. See keycloak-setup.md §4.
-            throw Self.failure(403, "Your account does not have access to this profile.")
-        case .notFound:
-            throw Self.failure(404, "No profile exists for this account.")
-        case .badRequest:
-            throw Self.failure(400, "The profile request was rejected.")
-        case .conflict:
-            throw Self.failure(409, "The profile could not be read right now.")
-        case .unprocessableContent:
-            throw Self.failure(422, "The profile request was rejected.")
-        case .code402:
-            throw Self.failure(402, "This organization's subscription does not cover that.")
+            throw await Self.failure.error(403, body: try? response.body.any)
+        case .notFound(let response):
+            throw await Self.failure.error(404, body: try? response.body.any)
+        case .badRequest(let response):
+            throw await Self.failure.error(400, body: try? response.body.any)
+        case .conflict(let response):
+            throw await Self.failure.error(409, body: try? response.body.any)
+        case .unprocessableContent(let response):
+            throw await Self.failure.error(422, body: try? response.body.any)
+        case .code402(let response):
+            throw await Self.failure.error(402, body: try? response.body.any)
         case .internalServerError(let response):
-            guard case .any(let body) = response.body else {
-                throw Self.failure(500, "The server had a problem. Try again shortly.")
-            }
-            throw await Self.failure(500, "The server had a problem. Try again shortly.", body: body)
+            throw await Self.failure.error(500, body: try? response.body.any)
         case .badGateway(let response):
-            guard case .any(let body) = response.body else {
-                throw Self.failure(502, "The server is unreachable. Try again shortly.")
-            }
-            throw await Self.failure(502, "The server is unreachable. Try again shortly.", body: body)
+            throw await Self.failure.error(502, body: try? response.body.any)
         case .undocumented(let statusCode, _):
-            throw Self.failure(statusCode, HTTPURLResponse.localizedString(forStatusCode: statusCode))
+            throw await Self.failure.error(statusCode)
         }
     }
 
-    /// Builds the error and records it.
-    ///
-    /// The log line is the point. Without it a failure reaching the user is
-    /// undiagnosable — the screen says something went wrong and nothing anywhere
-    /// says what.
-    private static func failure(_ status: Int, _ message: String) -> APIError {
-        Log.network.error(
-            "getCurrentUser failed: \(status, privacy: .public) — \(message, privacy: .public)"
-        )
-        return APIError(message: message, status: status)
-    }
-
-    /// As above, but reads the `ProblemDetail` the backend sent.
-    ///
-    /// The backend's catch-all handler puts the real cause in `detail` —
-    /// literally `"An unexpected error occurred: " + ex.getMessage()`. Throwing
-    /// that away and logging a canned string means the one party who knows what
-    /// broke has told us, and we did not listen.
-    ///
-    /// It reaches the **log only**, never the user: a 500's detail is an
-    /// exception message, which is for whoever is debugging and not for whoever
-    /// is holding the phone.
-    private static func failure(
-        _ status: Int,
-        _ message: String,
-        body: OpenAPIRuntime.HTTPBody
-    ) async -> APIError {
-        var reported = message
-        if let problem = try? await decode(body, as: Components.Schemas.ProblemDetail.self) {
-            let parts = [problem.title, problem.detail].compactMap(\.self).filter { !$0.isEmpty }
-            if !parts.isEmpty { reported = parts.joined(separator: ": ") }
-        }
-        Log.network.error(
-            "getCurrentUser failed: \(status, privacy: .public) — \(reported, privacy: .public)"
-        )
-        return APIError(message: message, status: status)
-    }
+    /// The messages only this operation can give; every other status gets
+    /// ``ResponseFailure``'s shared wording.
+    private static let failure = ResponseFailure("getCurrentUser", messages: [
+        403: "Your account does not have access to this profile.",
+        404: "No profile exists for this account.",
+    ])
 
     /// Reads a raw response body — see ``ResponseBody/decode(_:as:)``.
     ///
