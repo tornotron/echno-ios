@@ -12,18 +12,18 @@ public struct SessionTeardown {
 
     private let users: UserStore
     private let organizations: OrganizationStore
-    private let credentials: SessionCredentials
+    private let tenant: any TenantSelecting
 
-    public init(users: UserStore, organizations: OrganizationStore, credentials: SessionCredentials) {
+    public init(users: UserStore, organizations: OrganizationStore, tenant: any TenantSelecting) {
         self.users = users
         self.organizations = organizations
-        self.credentials = credentials
+        self.tenant = tenant
     }
 
     /// The tenant first, so no request that starts while the stores are being
     /// cleared can still be scoped to the old organization.
     public func run() async {
-        await credentials.select(organization: nil)
+        await tenant.select(organization: nil)
         users.clear()
         organizations.clear()
     }

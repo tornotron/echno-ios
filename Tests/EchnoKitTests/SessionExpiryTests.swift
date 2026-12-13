@@ -150,7 +150,7 @@ struct SessionExpiryTests {
         let selected = try #require(organizations.selected)
         await credentials.select(organization: selected.id)
 
-        await SessionTeardown(users: users, organizations: organizations, credentials: credentials).run()
+        await SessionTeardown(users: users, organizations: organizations, tenant: credentials).run()
 
         #expect(users.currentUser == nil)
         #expect(organizations.organizations.isEmpty)
