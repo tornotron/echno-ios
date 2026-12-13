@@ -29,7 +29,7 @@ public actor UserService {
 
     private let client: any UserEndpoint
 
-    public init(client: any UserEndpoint) {
+    package init(client: any UserEndpoint) {
         self.client = client
     }
 
