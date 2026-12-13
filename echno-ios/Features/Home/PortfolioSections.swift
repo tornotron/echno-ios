@@ -261,73 +261,156 @@ private extension PortfolioScope {
 
 // MARK: - Totals
 
-/// Projects, worksites and workforce: two across on a phone, three when there
-/// is room.
+/// Projects, worksites, workforce and open issues: four across when each card
+/// has room for its words, otherwise two by two. The cards in a row are the
+/// same height, so their chips line up.
 private struct StatCards: View {
     let summary: PortfolioSummary
 
+    @State private var width: CGFloat = 0
+
+    /// The narrowest a card can be with four across, scaled with the text.
+    @ScaledMetric(relativeTo: .body) private var minimumCardWidth: CGFloat = 82
+
+    private static let gap = Echno.Space.sm
+
+    private var across: Int {
+        (width - Self.gap * 3) / 4 >= minimumCardWidth ? 4 : 2
+    }
+
     var body: some View {
-        LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 150), spacing: Echno.Space.sm)],
-            spacing: Echno.Space.sm
-        ) {
-            StatCard(
-                systemImage: MainTab.projects.symbol, tone: .info,
-                figure: summary.projectCount, label: "Projects",
-                fact: "\(summary.activeCount) active"
-            )
-            StatCard(
-                systemImage: "mappin.and.ellipse", tone: .success,
-                figure: summary.siteCount, label: "Worksites",
-                fact: summary.cityCount > 0
-                    ? (summary.cityCount == 1 ? "1 city" : "\(summary.cityCount) cities")
-                    : nil
-            )
-            StatCard(
-                systemImage: "person.2", tone: .violet,
-                figure: summary.teamMemberCount, label: "Workforce",
-                fact: summary.teamCount > 0
-                    ? (summary.teamCount == 1 ? "1 team" : "\(summary.teamCount) teams")
-                    : nil
-            )
+        let cards = self.cards
+        Grid(horizontalSpacing: Self.gap, verticalSpacing: Self.gap) {
+            ForEach(Array(stride(from: 0, to: cards.count, by: across)), id: \.self) { start in
+                GridRow {
+                    ForEach(start..<min(start + across, cards.count), id: \.self) { index in
+                        StatCard(card: cards[index])
+                    }
+                }
+            }
         }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+
+    private var cards: [StatCard.Model] {
+        [
+            .init(
+                systemImage: MainTab.projects.symbol, tone: .info, ground: .info,
+                figure: summary.projectCount, label: "Projects",
+                chip: .good("\(summary.activeCount) Active")
+            ),
+            .init(
+                systemImage: "mappin.and.ellipse", tone: .success, ground: .success,
+                figure: summary.siteCount, label: "Worksites",
+                chip: summary.cityCount > 0
+                    ? .good(summary.cityCount == 1 ? "1 city" : "\(summary.cityCount) Cities")
+                    : nil
+            ),
+            .init(
+                systemImage: "person.2", tone: .info, ground: .violet,
+                figure: summary.teamCount > 0 ? summary.teamMemberCount : nil, label: "Workforce",
+                chip: summary.teamCount > 0
+                    ? .good(summary.teamCount == 1 ? "1 team" : "\(summary.teamCount) Teams")
+                    : nil
+            ),
+            // TODO(issues step): the open and blocked counts, from
+            // GET /api/v1/issues/web/stats.
+            .init(
+                systemImage: "exclamationmark.triangle", tone: .danger, ground: .warning,
+                figure: nil, label: "Open Issues",
+                chip: .plain("Coming Soon")
+            ),
+        ]
     }
 }
 
-/// One figure: its icon, the number, what it counts, and a fact that goes
-/// with it. A fact, not a change: the backend keeps no history to compare
-/// with.
+/// One figure on a pale tint with a faint edge of its colour: the icon, the
+/// number (a dash while it is not known), what it counts, and a chip at the
+/// bottom, level across the row. A fact, not a change: the backend keeps no
+/// history to compare with.
 private struct StatCard: View {
-    let systemImage: String
-    let tone: Tone
-    let figure: Int
-    let label: String
-    let fact: String?
+
+    struct Model {
+        enum Chip {
+            /// Green: a fact in good standing.
+            case good(String)
+            /// Red: something needing attention.
+            case bad(String)
+            /// Grey: no figure to give.
+            case plain(String)
+        }
+
+        let systemImage: String
+        /// The icon's colour.
+        let tone: Tone
+        /// The card's ground.
+        let ground: Tone
+        let figure: Int?
+        let label: String
+        let chip: Chip?
+    }
+
+    let card: Model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Echno.Space.sm) {
-            IconTile(systemImage: systemImage, tone: tone, size: 36)
-            VStack(alignment: .leading, spacing: Echno.Space.hairline) {
-                Text(figure, format: .number)
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(Echno.foreground)
-                Text(label)
-                    .font(.subheadline)
-                    .foregroundStyle(Echno.mutedForeground)
+        VStack(alignment: .leading, spacing: 0) {
+            Image(systemName: card.systemImage)
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(Color(card.tone.mark))
+                .frame(height: 24)
+                .accessibilityHidden(true)
+                .padding(.bottom, 6)
+            Group {
+                if let figure = card.figure {
+                    Text(figure, format: .number)
+                        .foregroundStyle(Echno.foreground)
+                } else {
+                    Text("–")
+                        .foregroundStyle(Echno.mutedForeground)
+                }
             }
-            if let fact {
-                Text(fact)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Echno.foreground)
-                    .padding(.horizontal, Echno.Space.sm)
-                    .padding(.vertical, Echno.Space.hairline)
-                    .background(Color(tone.tint), in: Capsule())
+            .font(.title3.weight(.bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            Text(card.label)
+                .font(.caption)
+                .foregroundStyle(Echno.mutedForeground)
+                .lineLimit(2)
+            Spacer(minLength: 6)
+            if let chip = card.chip {
+                ChipLabel(chip: chip)
             }
         }
-        .padding(Echno.Space.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .echnoCard()
+        .padding(.horizontal, 10)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color(card.ground.tint), in: RoundedRectangle(cornerRadius: Echno.Radius.tile))
+        .overlay(
+            RoundedRectangle(cornerRadius: Echno.Radius.tile)
+                .stroke(Color(card.tone.mark).opacity(0.14), lineWidth: Echno.Size.hairline)
+        )
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The small pill at the bottom of a figure card.
+private struct ChipLabel: View {
+    let chip: StatCard.Model.Chip
+
+    var body: some View {
+        let (text, ink, ground): (String, Color, Color) = switch chip {
+        case .good(let text): (text, Color(Tone.success.mark), Color(Tone.success.tint))
+        case .bad(let text): (text, Color(Tone.danger.mark), Color(Tone.danger.tint))
+        case .plain(let text): (text, Echno.mutedForeground, Echno.track)
+        }
+        Text(text)
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(ink)
+            .lineLimit(1)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(ground, in: Capsule())
     }
 }
 
