@@ -708,6 +708,47 @@ extension Components {
                 case updatedAt
             }
         }
+        /// - Remark: Generated from `#/components/schemas/IssueStatsDto`.
+        package struct IssueStatsDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/IssueStatsDto/byStatus`.
+            package struct byStatusPayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                package var additionalProperties: [String: Swift.Int64]
+                /// Creates a new `byStatusPayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                package init(additionalProperties: [String: Swift.Int64] = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                package func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/IssueStatsDto/byStatus`.
+            package var byStatus: Components.Schemas.IssueStatsDto.byStatusPayload?
+            /// - Remark: Generated from `#/components/schemas/IssueStatsDto/total`.
+            package var total: Swift.Int64?
+            /// Creates a new `IssueStatsDto`.
+            ///
+            /// - Parameters:
+            ///   - byStatus:
+            ///   - total:
+            package init(
+                byStatus: Components.Schemas.IssueStatsDto.byStatusPayload? = nil,
+                total: Swift.Int64? = nil
+            ) {
+                self.byStatus = byStatus
+                self.total = total
+            }
+            package enum CodingKeys: String, CodingKey {
+                case byStatus
+                case total
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/OrganizationDto`.
         package struct OrganizationDto: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/OrganizationDto/attachments`.
