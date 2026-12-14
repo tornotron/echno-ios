@@ -5,8 +5,8 @@ import EchnoKit
 /// and that organization's projects in figures.
 ///
 /// Built on what the app actually knows. The portfolio comes from the
-/// projects and the open issues from their counts; approvals and activity
-/// arrive with those modules, rather
+/// projects, the open issues and what needs attention from their counts;
+/// activity arrives with its module, rather
 /// than from mock data that would make the screen look finished while telling
 /// the user nothing true.
 struct HomeView: View {
@@ -14,6 +14,7 @@ struct HomeView: View {
     @Environment(SessionController.self) private var session
     @Environment(PortfolioStore.self) private var portfolio
     @Environment(IssueCountStore.self) private var issues
+    @Environment(AttentionStore.self) private var attention
     @Environment(UserStore.self) private var store
     @Environment(OrganizationStore.self) private var organizations
     @Environment(\.selectTab) private var selectTab
@@ -37,6 +38,8 @@ struct HomeView: View {
                 }
                 PortfolioSections()
                     .padding(.top, Echno.Space.lg)
+                AttentionSection()
+                    .padding(.top, Echno.Space.xl)
             }
             .padding(.horizontal, Echno.Space.xl)
             .padding(.bottom, Echno.Space.xxl)
@@ -54,15 +57,21 @@ struct HomeView: View {
         .refreshable {
             await Task {
                 await session.reloadWorkspace()
+                async let needs: Void = attention.reload()
                 await portfolio.reload()
                 if let loaded = portfolio.portfolio {
                     await issues.reload(portfolio.scope, in: loaded)
                 }
+                await needs
             }.value
         }
-        // Keyed on the organization: a switch clears the portfolio, and this
-        // asks for the new organization's.
-        .task(id: organizations.selected?.id) { await portfolio.load() }
+        // Keyed on the organization: a switch clears the portfolio and what
+        // waits on the user, and this asks for the new organization's.
+        .task(id: organizations.selected?.id) {
+            async let needs: Void = attention.load()
+            await portfolio.load()
+            await needs
+        }
         // The issue count follows the figures: whenever the scope changes,
         // or a portfolio arrives, for a new organization or after a switch.
         // A scope already counted is not asked for again.
@@ -110,6 +119,7 @@ private func homePreview(user: Result<User, any Error> = .success(.preview)) -> 
         .environment(session.organizations)
         .environment(session.portfolio)
         .environment(session.issues)
+        .environment(session.attention)
         .task { await session.loadWorkspace() }
 }
 
