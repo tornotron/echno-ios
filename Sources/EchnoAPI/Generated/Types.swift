@@ -11,6 +11,20 @@ package import struct Foundation.Date
 #endif
 /// A type that performs HTTP operations defined by the OpenAPI document.
 package protocol APIProtocol: Sendable {
+    /// List asset documents that are about to expire
+    ///
+    /// Returns every asset document in the organization whose expiry falls on or before the given number of days from today, soonest first. Documents that have already lapsed are included, since those are the ones that most need chasing. Capped at 500 rows.
+    ///
+    /// - Remark: HTTP `GET /api/v1/assets/documents/expiring`.
+    /// - Remark: Generated from `#/paths//api/v1/assets/documents/expiring/get(AssetController_readExpiringDocuments)`.
+    func AssetController_readExpiringDocuments(_ input: Operations.AssetController_readExpiringDocuments.Input) async throws -> Operations.AssetController_readExpiringDocuments.Output
+    /// Count the attendance days waiting on you
+    ///
+    /// Returns how many attendance days are awaiting a decision from the signed-in caller, for the badge a client draws on the menu. Counted over the same set the listing serves.
+    ///
+    /// - Remark: HTTP `GET /api/v1/attendance/pending-approvals/count`.
+    /// - Remark: Generated from `#/paths//api/v1/attendance/pending-approvals/count/get(AttendanceController_getPendingApprovalCount)`.
+    func AttendanceController_getPendingApprovalCount(_ input: Operations.AttendanceController_getPendingApprovalCount.Input) async throws -> Operations.AttendanceController_getPendingApprovalCount.Output
     /// Register a new user
     ///
     /// Creates a Keycloak identity and a user record from the given registration details. Open to unauthenticated callers. Answers only where the identity provider takes self-registration; elsewhere people arrive by invitation and this is 404.
@@ -25,6 +39,13 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/v1/issues/web/stats`.
     /// - Remark: Generated from `#/paths//api/v1/issues/web/stats/get(IssueControllerWeb_readIssueStats)`.
     func IssueControllerWeb_readIssueStats(_ input: Operations.IssueControllerWeb_readIssueStats.Input) async throws -> Operations.IssueControllerWeb_readIssueStats.Output
+    /// Count the requests waiting on you
+    ///
+    /// Returns the number of leave requests currently awaiting a decision from the signed-in caller, for the badge a client draws on the menu.
+    ///
+    /// - Remark: HTTP `GET /api/v1/leave-requests/pending-approvals/count`.
+    /// - Remark: Generated from `#/paths//api/v1/leave-requests/pending-approvals/count/get(LeaveRequestController_getPendingApprovalCount)`.
+    func LeaveRequestController_getPendingApprovalCount(_ input: Operations.LeaveRequestController_getPendingApprovalCount.Input) async throws -> Operations.LeaveRequestController_getPendingApprovalCount.Output
     /// List projects as summaries, paginated and filtered
     ///
     /// Returns a single page of projects carrying every scalar field of the full project view and none of its collections: no team, no tasks, no attachments. Progress is the same figure the full view reports. Use this for lists and tables; use the full listing when the response is read for its contents. pageSize is clamped to 500.
@@ -127,6 +148,30 @@ package protocol APIProtocol: Sendable {
 
 /// Convenience overloads for operation inputs.
 extension APIProtocol {
+    /// List asset documents that are about to expire
+    ///
+    /// Returns every asset document in the organization whose expiry falls on or before the given number of days from today, soonest first. Documents that have already lapsed are included, since those are the ones that most need chasing. Capped at 500 rows.
+    ///
+    /// - Remark: HTTP `GET /api/v1/assets/documents/expiring`.
+    /// - Remark: Generated from `#/paths//api/v1/assets/documents/expiring/get(AssetController_readExpiringDocuments)`.
+    package func AssetController_readExpiringDocuments(
+        query: Operations.AssetController_readExpiringDocuments.Input.Query = .init(),
+        headers: Operations.AssetController_readExpiringDocuments.Input.Headers = .init()
+    ) async throws -> Operations.AssetController_readExpiringDocuments.Output {
+        try await AssetController_readExpiringDocuments(Operations.AssetController_readExpiringDocuments.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Count the attendance days waiting on you
+    ///
+    /// Returns how many attendance days are awaiting a decision from the signed-in caller, for the badge a client draws on the menu. Counted over the same set the listing serves.
+    ///
+    /// - Remark: HTTP `GET /api/v1/attendance/pending-approvals/count`.
+    /// - Remark: Generated from `#/paths//api/v1/attendance/pending-approvals/count/get(AttendanceController_getPendingApprovalCount)`.
+    package func AttendanceController_getPendingApprovalCount(headers: Operations.AttendanceController_getPendingApprovalCount.Input.Headers = .init()) async throws -> Operations.AttendanceController_getPendingApprovalCount.Output {
+        try await AttendanceController_getPendingApprovalCount(Operations.AttendanceController_getPendingApprovalCount.Input(headers: headers))
+    }
     /// Register a new user
     ///
     /// Creates a Keycloak identity and a user record from the given registration details. Open to unauthenticated callers. Answers only where the identity provider takes self-registration; elsewhere people arrive by invitation and this is 404.
@@ -156,6 +201,15 @@ extension APIProtocol {
             query: query,
             headers: headers
         ))
+    }
+    /// Count the requests waiting on you
+    ///
+    /// Returns the number of leave requests currently awaiting a decision from the signed-in caller, for the badge a client draws on the menu.
+    ///
+    /// - Remark: HTTP `GET /api/v1/leave-requests/pending-approvals/count`.
+    /// - Remark: Generated from `#/paths//api/v1/leave-requests/pending-approvals/count/get(LeaveRequestController_getPendingApprovalCount)`.
+    package func LeaveRequestController_getPendingApprovalCount(headers: Operations.LeaveRequestController_getPendingApprovalCount.Input.Headers = .init()) async throws -> Operations.LeaveRequestController_getPendingApprovalCount.Output {
+        try await LeaveRequestController_getPendingApprovalCount(Operations.LeaveRequestController_getPendingApprovalCount.Input(headers: headers))
     }
     /// List projects as summaries, paginated and filtered
     ///
