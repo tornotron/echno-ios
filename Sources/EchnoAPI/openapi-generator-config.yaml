@@ -43,3 +43,9 @@ filter:
     # organization or one project; the mobile controller has no listing or
     # count at all, so this is web.
     - IssueControllerWeb_readIssueStats
+    # Home's Needs Attention: the user's own approval queues, counted, and
+    # the asset documents about to lapse. Mobile, the app's own contract;
+    # each matches its web twin exactly.
+    - LeaveRequestController_getPendingApprovalCount
+    - AttendanceController_getPendingApprovalCount
+    - AssetController_readExpiringDocuments
