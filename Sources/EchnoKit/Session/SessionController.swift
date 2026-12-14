@@ -12,7 +12,7 @@ import EchnoAPI
 /// This used to be the app target's `AuthSession`, which no test could reach,
 /// although it held real rules (audit F-02). The app keeps only what needs
 /// UIKit or its own bundle: the hosted login's presenter and the build
-/// configuration's values, passed to ``make(configuration:server:store:browser:userLoader:organizationLoader:)``.
+/// configuration's values, passed to ``make(configuration:server:store:browser:userLoader:organizationLoader:projectLoader:issueLoader:)``.
 @Observable
 @MainActor
 public final class SessionController {
@@ -48,6 +48,10 @@ public final class SessionController {
     /// pages and search. Cleared with it.
     public let portfolio: PortfolioStore
 
+    /// Open and blocked issues for the part of the portfolio Home shows.
+    /// Belongs to one organization, like ``portfolio``, and is cleared with it.
+    public let issues: IssueCountStore
+
     private let auth: any AuthenticationService
     private let tenant: any TenantSelecting
     private let registration: any AccountRegistering
@@ -58,7 +62,7 @@ public final class SessionController {
 
     /// The stores holding the selected organization's data. Each module's
     /// store joins this list, and is cleared on a switch and on sign-out.
-    private var tenantScoped: [any TenantScopedStore] { [projects, portfolio] }
+    private var tenantScoped: [any TenantScopedStore] { [projects, portfolio, issues] }
 
     /// - Parameters:
     ///   - events: What the authenticator announces, such as a session that
@@ -72,6 +76,7 @@ public final class SessionController {
         organizations: OrganizationStore,
         projects: ProjectStore,
         portfolio: PortfolioStore,
+        issues: IssueCountStore,
         registration: any AccountRegistering,
         events: AsyncStream<SessionEvent>,
         splash: Duration = SessionPhase.minimumSplash
@@ -82,6 +87,7 @@ public final class SessionController {
         self.organizations = organizations
         self.projects = projects
         self.portfolio = portfolio
+        self.issues = issues
         self.registration = registration
         self.splash = splash
 
@@ -106,6 +112,7 @@ public final class SessionController {
     ///     loads it from the backend; previews pass a stub.
     ///   - organizationLoader: The same, for the memberships.
     ///   - projectLoader: The same, for the projects.
+    ///   - issueLoader: The same, for the issue counts.
     public static func make(
         configuration: KeycloakConfiguration,
         server: ServerEnvironment,
@@ -113,7 +120,8 @@ public final class SessionController {
         browser: any WebAuthenticationPresenting,
         userLoader: (any UserLoading)? = nil,
         organizationLoader: (any OrganizationLoading)? = nil,
-        projectLoader: (any ProjectLoading)? = nil
+        projectLoader: (any ProjectLoading)? = nil,
+        issueLoader: (any IssueCountLoading)? = nil
     ) -> SessionController {
         let authenticator = KeycloakAuthenticator(
             configuration: configuration,
@@ -133,6 +141,7 @@ public final class SessionController {
             ),
             projects: ProjectStore(loader: projectLoader),
             portfolio: PortfolioStore(loader: projectLoader),
+            issues: IssueCountStore(loader: issueLoader ?? IssueService(client: client)),
             registration: RegistrationService(client: client),
             events: authenticator.sessionEvents
         )
