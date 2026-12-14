@@ -118,19 +118,10 @@ jobs:
         run: |
           commit="$(awk '$1 == "commit" { print $2 }' Sources/EchnoAPI/openapi.source)"
           if [[ ! "$commit" =~ ^[0-9a-f]{40}$ ]] || grep -q "uncommitted" Sources/EchnoAPI/openapi.source; then
-            echo "::error file=Sources/EchnoAPI/openapi.source::The stamp must name a full, committed echno-backend SHA. Re-run Scripts/sync-openapi.sh from a clean backend checkout."
+            echo "::error file=Sources/EchnoAPI/openapi.source::The stamp must name a full, committed echno-backend SHA. Re-run Scripts/sync-openapi.sh --ref <commit>, or from a clean backend checkout."
             exit 1
           fi
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
-
-      - name: Check out echno-backend at that commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: tornotron/echno-backend
-          ref: ${{ steps.stamp.outputs.commit }}
-          path: echno-backend
-          sparse-checkout: docs/openapi.json
-          sparse-checkout-cone-mode: false
 
       - name: Cache packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -138,8 +129,13 @@ jobs:
           path: .build
           key: spm-${{ runner.os }}-xcode-27.0-${{ hashFiles('Package.resolved') }}
 
+      # The script fetches the document at the stamped commit itself: shallow,
+      # without blobs, from the public repository. Passed through the
+      # environment rather than interpolated into the command.
       - name: Check
-        run: Scripts/sync-openapi.sh --check echno-backend
+        env:
+          BACKEND_COMMIT: ${{ steps.stamp.outputs.commit }}
+        run: Scripts/sync-openapi.sh --check --ref "$BACKEND_COMMIT"
 
   ci:
     name: CI
