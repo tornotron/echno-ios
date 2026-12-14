@@ -18,6 +18,13 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /api/v1/auth/register`.
     /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)`.
     func AuthController_registerUser(_ input: Operations.AuthController_registerUser.Input) async throws -> Operations.AuthController_registerUser.Output
+    /// Get issue counts
+    ///
+    /// Returns the total matching issue count and a per-status breakdown, computed over the same project/search/type filters as the paginated listing, so the dashboard stats stay accurate under server-side paging.
+    ///
+    /// - Remark: HTTP `GET /api/v1/issues/web/stats`.
+    /// - Remark: Generated from `#/paths//api/v1/issues/web/stats/get(IssueControllerWeb_readIssueStats)`.
+    func IssueControllerWeb_readIssueStats(_ input: Operations.IssueControllerWeb_readIssueStats.Input) async throws -> Operations.IssueControllerWeb_readIssueStats.Output
     /// List projects as summaries, paginated and filtered
     ///
     /// Returns a single page of projects carrying every scalar field of the full project view and none of its collections: no team, no tasks, no attachments. Progress is the same figure the full view reports. Use this for lists and tables; use the full listing when the response is read for its contents. pageSize is clamped to 500.
@@ -133,6 +140,21 @@ extension APIProtocol {
         try await AuthController_registerUser(Operations.AuthController_registerUser.Input(
             headers: headers,
             body: body
+        ))
+    }
+    /// Get issue counts
+    ///
+    /// Returns the total matching issue count and a per-status breakdown, computed over the same project/search/type filters as the paginated listing, so the dashboard stats stay accurate under server-side paging.
+    ///
+    /// - Remark: HTTP `GET /api/v1/issues/web/stats`.
+    /// - Remark: Generated from `#/paths//api/v1/issues/web/stats/get(IssueControllerWeb_readIssueStats)`.
+    package func IssueControllerWeb_readIssueStats(
+        query: Operations.IssueControllerWeb_readIssueStats.Input.Query = .init(),
+        headers: Operations.IssueControllerWeb_readIssueStats.Input.Headers = .init()
+    ) async throws -> Operations.IssueControllerWeb_readIssueStats.Output {
+        try await IssueControllerWeb_readIssueStats(Operations.IssueControllerWeb_readIssueStats.Input(
+            query: query,
+            headers: headers
         ))
     }
     /// List projects as summaries, paginated and filtered
