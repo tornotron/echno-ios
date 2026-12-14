@@ -40,7 +40,8 @@ extension SessionController {
             browser: WebAuthenticationSessionPresenter.shared,
             userLoader: PreviewUsers(result: user),
             organizationLoader: PreviewOrganizations(result: organizations),
-            projectLoader: PreviewProjects(result: projects)
+            projectLoader: PreviewProjects(result: projects),
+            issueLoader: PreviewIssues()
         )
     }
 }
@@ -92,6 +93,16 @@ private struct PreviewProjects: ProjectLoading {
             return project.name.localizedCaseInsensitiveContains(search)
         }
         return Page(items: items, number: 0, hasMore: false, totalCount: items.count)
+    }
+}
+
+/// A handful of issues per project, a few blocked; the organization's count
+/// is larger than the projects shown add up to, as it would be past the
+/// newest few.
+private struct PreviewIssues: IssueCountLoading {
+    func issueCounts(projectID: Int64?) async throws -> IssueCounts {
+        guard let projectID else { return IssueCounts(open: 23, blocked: 3) }
+        return IssueCounts(open: Int(projectID % 5) + 1, blocked: projectID % 3 == 0 ? 1 : 0)
     }
 }
 
