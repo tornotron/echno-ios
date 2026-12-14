@@ -11,6 +11,7 @@ import EchnoKit
 struct PortfolioSections: View {
 
     @Environment(PortfolioStore.self) private var store
+    @Environment(IssueCountStore.self) private var issues
     @Environment(\.selectTab) private var selectTab
 
     /// Which list the picker sheet offers, while it is open.
@@ -30,7 +31,7 @@ struct PortfolioSections: View {
                 if store.isLoading {
                     UpdatingIndicator()
                 }
-                StatCards(summary: summary)
+                StatCards(summary: summary, issues: issues.counts(for: store.scope))
                 if portfolio.isPartial, store.scope == .all {
                     Text("Figures cover the newest \(portfolio.projects.count) of \(portfolio.totalCount) projects.")
                         .font(.footnote)
@@ -266,6 +267,9 @@ private extension PortfolioScope {
 /// same height, so their chips line up.
 private struct StatCards: View {
     let summary: PortfolioSummary
+    /// The open and blocked issues in the same scope; `nil` until counted,
+    /// or when they could not be.
+    let issues: IssueCounts?
 
     @State private var width: CGFloat = 0
 
@@ -314,12 +318,12 @@ private struct StatCards: View {
                     ? .good(summary.teamCount == 1 ? "1 team" : "\(summary.teamCount) Teams")
                     : nil
             ),
-            // TODO(issues step): the open and blocked counts, from
-            // GET /api/v1/issues/web/stats.
+            // How many of them are blocked, red when any are. No chip while
+            // the count is unknown: a dash says enough.
             .init(
                 systemImage: "exclamationmark.triangle", tone: .danger, ground: .warning,
-                figure: nil, label: "Open Issues",
-                chip: .plain("Coming Soon")
+                figure: issues?.open, label: "Open Issues",
+                chip: issues.map { $0.blocked > 0 ? .bad("\($0.blocked) Blocked") : .good("0 Blocked") }
             ),
         ]
     }

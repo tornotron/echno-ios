@@ -5,13 +5,15 @@ import EchnoKit
 /// and that organization's projects in figures.
 ///
 /// Built on what the app actually knows. The portfolio comes from the
-/// projects; issues, approvals and activity arrive with those modules, rather
+/// projects and the open issues from their counts; approvals and activity
+/// arrive with those modules, rather
 /// than from mock data that would make the screen look finished while telling
 /// the user nothing true.
 struct HomeView: View {
 
     @Environment(SessionController.self) private var session
     @Environment(PortfolioStore.self) private var portfolio
+    @Environment(IssueCountStore.self) private var issues
     @Environment(UserStore.self) private var store
     @Environment(OrganizationStore.self) private var organizations
     @Environment(\.selectTab) private var selectTab
@@ -53,11 +55,28 @@ struct HomeView: View {
             await Task {
                 await session.reloadWorkspace()
                 await portfolio.reload()
+                if let loaded = portfolio.portfolio {
+                    await issues.reload(portfolio.scope, in: loaded)
+                }
             }.value
         }
         // Keyed on the organization: a switch clears the portfolio, and this
         // asks for the new organization's.
         .task(id: organizations.selected?.id) { await portfolio.load() }
+        // The issue count follows the figures: whenever the scope changes,
+        // or a portfolio arrives, for a new organization or after a switch.
+        // A scope already counted is not asked for again.
+        .task(id: IssueCountKey(organization: organizations.selected?.id, scope: portfolio.scope, isLoaded: portfolio.portfolio != nil)) {
+            guard let loaded = portfolio.portfolio else { return }
+            await issues.load(portfolio.scope, in: loaded)
+        }
+    }
+
+    /// What the issue count depends on, for its `.task`.
+    private struct IssueCountKey: Equatable {
+        let organization: Int64?
+        let scope: PortfolioScope
+        let isLoaded: Bool
     }
 
     /// The bell, opening Notifications, as on Android. No unread count yet:
@@ -90,6 +109,7 @@ private func homePreview(user: Result<User, any Error> = .success(.preview)) -> 
         .environment(session.users)
         .environment(session.organizations)
         .environment(session.portfolio)
+        .environment(session.issues)
         .task { await session.loadWorkspace() }
 }
 
