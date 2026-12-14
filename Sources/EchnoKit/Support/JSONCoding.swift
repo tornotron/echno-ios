@@ -71,7 +71,7 @@ public enum EchnoDate {
     ///
     /// That is a default, not a setting: a `TZ=Asia/Kolkata` on the deployment
     /// would move every timestamp 5 h 30 m with no change to the contract.
-    /// The backend is asked to pin it (backend-mobile-api-gaps #23).
+    /// The backend is asked to pin it (echno-backend #1109).
     ///
     /// TODO(attendance port): not every `LocalDateTime` is a UTC instant.
     /// Attendance clock events, check-ins and movement records are the site's

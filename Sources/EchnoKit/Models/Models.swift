@@ -4,5 +4,4 @@
 // with non-optional invariants, the mapping that unwraps them once, the service
 // actor, and the observable store.
 //
-// The contract is the backend's OpenAPI document, not any client library. See
-// `local-docs/ios-action-plan.md` §1.
+// The contract is the backend's OpenAPI document, not any client library.

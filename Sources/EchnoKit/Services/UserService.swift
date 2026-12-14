@@ -22,8 +22,8 @@ import EchnoAPI
 /// from that, so 129 of the 133 generated response bodies are raw
 /// `HTTPBody` — including every one here. The schemas themselves are still
 /// generated and typed, so the work is to decode the bytes into
-/// `Components.Schemas.UserDto` and map from there. Tracked as backend ask #19;
-/// when responses are declared `application/json` these decodes collapse into
+/// `Components.Schemas.UserDto` and map from there. When the backend declares
+/// its responses `application/json` these decodes collapse into
 /// `response.body.json`.
 public actor UserService {
 
@@ -36,9 +36,9 @@ public actor UserService {
     /// The signed-in user.
     ///
     /// Calls `GET /api/v1/user/web`, which `TenantFilter` exempts from tenant
-    /// scoping. The mobile twin `GET /api/v1/user` is not exempt and answers
-    /// 400 for anyone belonging to more than one organization — which is every
-    /// bootstrap. See `backend-mobile-api-gaps.md` §2.
+    /// scoping, so it answers before an organization is chosen — at every
+    /// bootstrap. As of staging `57ae7dd4` the mobile `GET /api/v1/user` is
+    /// exempt too.
     public func currentUser() async throws -> User {
         let output: Operations.UserControllerWeb_getCurrentUser.Output
         do {
@@ -58,7 +58,7 @@ public actor UserService {
         case .forbidden(let response):
             // The likeliest cause on a fresh Keycloak client: the access token
             // carries no `groups` claim, so the backend can derive no
-            // organization membership and refuses. See keycloak-setup.md §4.
+            // organization membership and refuses.
             throw await Self.failure.error(403, body: try? response.body.any)
         case .notFound(let response):
             throw await Self.failure.error(404, body: try? response.body.any)
@@ -100,16 +100,13 @@ public actor UserService {
 
 // MARK: - Updating a profile
 //
-// Deliberately not implemented. `PATCH /api/v1/user/web/{id}` takes a
-// multipart body, and the document describes it in a way the generator cannot
-// model: `Operations.UserControllerWeb_partialUpdateAUser.Input` has no `body` property at all,
-// so calling the generated operation would send an empty request and silently
-// change nothing.
-//
-// This is not something the client can work around by encoding more carefully —
-// the capability is absent from the generated surface. It needs the backend to
-// declare the multipart body so it can be modelled. Tracked as ask #20 in
-// `local-docs/backend-mobile-api-gaps.md`.
+// Not implemented yet. It once could not be: the document described the
+// multipart body of `PATCH /api/v1/user/web/{id}` in a way the generator could
+// not model, so the generated operation had no body and would have sent an
+// empty request. As of staging `57ae7dd4` the body is declared (a `data` part
+// and optional `cv` and `profilePicture` files), and the mobile
+// `PATCH /api/v1/user/{id}` takes the same fields as plain JSON, which is the
+// simpler one to build on.
 //
 // The store's replace-on-full-Dto rule is exercised directly in the meantime,
 // since that discipline is about caching and does not depend on the request

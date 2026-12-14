@@ -49,8 +49,7 @@ final class StubUserEndpoint: UserEndpoint, @unchecked Sendable {
     func UserControllerWeb_partialUpdateAUser(
         _ input: Operations.UserControllerWeb_partialUpdateAUser.Input
     ) async throws -> Operations.UserControllerWeb_partialUpdateAUser.Output {
-        // Unreachable: the generated Input carries no body, so the operation
-        // cannot send an update. Tracked as backend ask #20.
+        // Unreachable: the service does not update a profile yet.
         .undocumented(statusCode: 501, .init())
     }
 

@@ -12,4 +12,4 @@
 // regeneration is traceable.
 //
 // Consumers do not use these types directly. EchnoKit maps them into domain
-// types first — see local-docs/ios-action-plan.md §1 for why.
+// types first, unwrapping once the invariants the schemas leave optional.
