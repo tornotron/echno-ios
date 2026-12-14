@@ -260,6 +260,34 @@ struct SessionControllerTests {
         #expect(session.portfolio.portfolio == nil)
     }
 
+    @Test("Switching organization forgets the previous one's issue counts")
+    func switchingForgetsIssueCounts() async throws {
+        let session = makeSession(organizations: [.fixture(id: 1), .fixture(id: 2)])
+        await session.loadWorkspace()
+        await session.select(organization: 1)
+        await session.portfolio.load()
+        let portfolio = try #require(session.portfolio.portfolio)
+        await session.issues.load(.all, in: portfolio)
+        #expect(session.issues.counts(for: .all) != nil)
+
+        await session.select(organization: 2)
+
+        #expect(session.issues.counts(for: .all) == nil)
+    }
+
+    @Test("Signing out forgets the issue counts")
+    func signOutForgetsIssueCounts() async throws {
+        let session = makeSession()
+        await session.loadWorkspace()
+        await session.portfolio.load()
+        let portfolio = try #require(session.portfolio.portfolio)
+        await session.issues.load(.all, in: portfolio)
+
+        await session.signOut()
+
+        #expect(session.issues.counts(for: .all) == nil)
+    }
+
     @Test("Choosing the organization already selected keeps its projects")
     func reselectingKeepsProjects() async {
         let session = makeSession(organizations: [.fixture(id: 1), .fixture(id: 2)])
@@ -313,6 +341,7 @@ struct SessionControllerTests {
             ),
             projects: ProjectStore(loader: StubProjects()),
             portfolio: PortfolioStore(loader: StubProjects()),
+            issues: IssueCountStore(loader: StubIssues()),
             registration: registration,
             events: events,
             splash: .zero
@@ -321,6 +350,10 @@ struct SessionControllerTests {
 }
 
 // MARK: - Fakes
+
+private struct StubIssues: IssueCountLoading {
+    func issueCounts(projectID: Int64?) async throws -> IssueCounts { IssueCounts(open: 2, blocked: 1) }
+}
 
 private struct StubProjects: ProjectLoading {
     func projects(page: Int, size: Int, search: String?) async throws -> Page<ProjectSummary> {
