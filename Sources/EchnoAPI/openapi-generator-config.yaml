@@ -39,3 +39,7 @@ filter:
     # summary listing carries the team and task counts and none of the
     # collections, so a page of projects is cheap to read.
     - ProjectControllerWeb_readAllProjectSummaries
+    # Wave 3 — issues: Home's Open Issues figure. Counts per status for the
+    # organization or one project; the mobile controller has no listing or
+    # count at all, so this is web.
+    - IssueControllerWeb_readIssueStats
