@@ -112,4 +112,16 @@ package protocol ProjectEndpoint: Sendable {
     ) async throws -> Operations.ProjectControllerWeb_readAllProjectSummaries.Output
 }
 
-extension Client: RegistrationEndpoint, UserEndpoint, OrganizationEndpoint, ProjectEndpoint {}
+/// What ``IssueService`` calls.
+///
+/// The counts per status, `GET /api/v1/issues/web/stats`. Web, because the
+/// mobile issue controller has no listing or count at all. Guarded by
+/// `@access.can('issues', 'read')`, which the backend resolves from its own
+/// tables, so a PKCE token is enough.
+package protocol IssueEndpoint: Sendable {
+    func IssueControllerWeb_readIssueStats(
+        _ input: Operations.IssueControllerWeb_readIssueStats.Input
+    ) async throws -> Operations.IssueControllerWeb_readIssueStats.Output
+}
+
+extension Client: RegistrationEndpoint, UserEndpoint, OrganizationEndpoint, ProjectEndpoint, IssueEndpoint {}
