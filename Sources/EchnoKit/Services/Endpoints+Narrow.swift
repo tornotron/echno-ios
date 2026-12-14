@@ -133,4 +133,26 @@ package protocol IssueEndpoint: Sendable {
     ) async throws -> Operations.IssueControllerWeb_readIssueStats.Output
 }
 
-extension Client: RegistrationEndpoint, UserEndpoint, OrganizationEndpoint, ProjectEndpoint, IssueEndpoint {}
+/// What ``AttentionService`` calls: the user's two approval queues, counted,
+/// and the asset documents about to lapse.
+///
+/// Mobile. Each matches its web twin exactly: the same guard,
+/// `@access.can` on `leave`, `team` and `assets` (each `read`), and the same
+/// service call; the mobile asset controller is a subclass of the web one.
+/// Each answers 403 to a user with no such queue — no approvals, or no
+/// employee record in the organization.
+package protocol AttentionEndpoint: Sendable {
+    func LeaveRequestController_getPendingApprovalCount(
+        _ input: Operations.LeaveRequestController_getPendingApprovalCount.Input
+    ) async throws -> Operations.LeaveRequestController_getPendingApprovalCount.Output
+
+    func AttendanceController_getPendingApprovalCount(
+        _ input: Operations.AttendanceController_getPendingApprovalCount.Input
+    ) async throws -> Operations.AttendanceController_getPendingApprovalCount.Output
+
+    func AssetController_readExpiringDocuments(
+        _ input: Operations.AssetController_readExpiringDocuments.Input
+    ) async throws -> Operations.AssetController_readExpiringDocuments.Output
+}
+
+extension Client: RegistrationEndpoint, UserEndpoint, OrganizationEndpoint, ProjectEndpoint, IssueEndpoint, AttentionEndpoint {}
