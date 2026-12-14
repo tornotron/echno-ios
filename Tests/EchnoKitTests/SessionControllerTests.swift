@@ -288,6 +288,30 @@ struct SessionControllerTests {
         #expect(session.issues.counts(for: .all) == nil)
     }
 
+    @Test("Switching organization forgets what waited on the user there")
+    func switchingForgetsAttention() async {
+        let session = makeSession(organizations: [.fixture(id: 1), .fixture(id: 2)])
+        await session.loadWorkspace()
+        await session.select(organization: 1)
+        await session.attention.load()
+        #expect(!session.attention.attention.items.isEmpty)
+
+        await session.select(organization: 2)
+
+        #expect(session.attention.attention == Attention())
+    }
+
+    @Test("Signing out forgets what waited on the user")
+    func signOutForgetsAttention() async {
+        let session = makeSession()
+        await session.loadWorkspace()
+        await session.attention.load()
+
+        await session.signOut()
+
+        #expect(session.attention.attention == Attention())
+    }
+
     @Test("Choosing the organization already selected keeps its projects")
     func reselectingKeepsProjects() async {
         let session = makeSession(organizations: [.fixture(id: 1), .fixture(id: 2)])
@@ -342,6 +366,7 @@ struct SessionControllerTests {
             projects: ProjectStore(loader: StubProjects()),
             portfolio: PortfolioStore(loader: StubProjects()),
             issues: IssueCountStore(loader: StubIssues()),
+            attention: AttentionStore(loader: StubAttention()),
             registration: registration,
             events: events,
             splash: .zero
@@ -350,6 +375,12 @@ struct SessionControllerTests {
 }
 
 // MARK: - Fakes
+
+private struct StubAttention: AttentionLoading {
+    func pendingLeaveApprovals() async throws -> Int { 2 }
+    func pendingAttendanceApprovals() async throws -> Int { 0 }
+    func expiringDocuments(withinDays: Int) async throws -> Int { 1 }
+}
 
 private struct StubIssues: IssueCountLoading {
     func issueCounts(projectID: Int64?) async throws -> IssueCounts { IssueCounts(open: 2, blocked: 1) }
