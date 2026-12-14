@@ -3,11 +3,13 @@
 # Vendors the backend's OpenAPI document and regenerates the Swift client from
 # it, writing both into Sources/EchnoAPI/.
 #
-# The document is NOT fetched over the network. `springdoc.swagger-ui
+# The document is NOT fetched from the running backend. `springdoc.swagger-ui
 # .public-access` defaults to false and the edge vhost 404s the docs paths —
-# deliberately, since the document is the entire endpoint surface. The committed
-# copy in echno-backend is the source, and the backend's OpenApiSnapshotTest
-# fails its build if that copy drifts from what the code serves. Vendoring it is
+# deliberately, since the document is the entire endpoint surface. The copy
+# committed in echno-backend's repository is the source, read from a local
+# checkout or fetched from the repository with --ref, and the backend's
+# OpenApiSnapshotTest fails its build if that copy drifts from what the code
+# serves. Vendoring it is
 # therefore as trustworthy as calling the endpoint would be.
 #
 # Generation runs HERE rather than as a build-tool plugin. Xcode gates build
@@ -18,44 +20,93 @@
 # as a reviewable diff.
 #
 # Usage:
-#   Scripts/sync-openapi.sh [path-to-echno-backend]
-#   Scripts/sync-openapi.sh --check [path-to-echno-backend]
+#   Scripts/sync-openapi.sh [--check] [path-to-echno-backend]
+#   Scripts/sync-openapi.sh [--check] --ref <commit>
 #
 # --check regenerates into a temporary directory and fails if the committed
 # output differs. Run it in CI so a stale client cannot merge.
+#
+# --ref fetches the document at <commit> from the backend repository instead of
+# reading a local checkout, so no clean backend worktree is needed. A full or
+# short SHA, a branch or a tag; the stamp always records the full SHA it
+# resolved to. The repository is public, so this needs no credentials.
+# ECHNO_BACKEND_URL overrides where it is fetched from.
 
 set -euo pipefail
 
 CHECK=false
-if [[ "${1:-}" == "--check" ]]; then
-  CHECK=true
-  shift
+REF=""
+BACKEND=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --check) CHECK=true; shift ;;
+    --ref)
+      [[ -n "${2:-}" ]] || { echo "error: --ref needs a commit, branch or tag" >&2; exit 1; }
+      REF="$2"; shift 2 ;;
+    --ref=*) REF="${1#--ref=}"; shift ;;
+    -*) echo "error: unknown option $1" >&2; exit 1 ;;
+    *) BACKEND="$1"; shift ;;
+  esac
+done
+if [[ -n "$REF" && -n "$BACKEND" ]]; then
+  echo "error: pass either --ref or a backend path, not both" >&2
+  exit 1
 fi
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-BACKEND="${1:-$(dirname "$REPO")/echno-backend}"
-SOURCE="$BACKEND/docs/openapi.json"
 API_DIR="$REPO/Sources/EchnoAPI"
 DOCUMENT="$API_DIR/openapi.json"
 CONFIG="$API_DIR/openapi-generator-config.yaml"
 GENERATED="$API_DIR/Generated"
 STAMP="$API_DIR/openapi.source"
 
-if [[ ! -f "$SOURCE" ]]; then
-  echo "error: no OpenAPI document at $SOURCE" >&2
-  echo "       pass the echno-backend path as the first argument" >&2
-  exit 1
-fi
+# Removed on exit: the fetched document, and --check's output.
+SCRATCH="$(mktemp -d)"
+trap 'rm -rf "$SCRATCH"' EXIT
 
 # The full SHA goes in the stamp: CI checks the backend out at exactly that
 # commit to run --check, and a fetch needs the whole hash. The short form is
 # for messages.
-FULL_SHA="$(git -C "$BACKEND" rev-parse HEAD 2>/dev/null || echo unknown)"
-SHA="${FULL_SHA:0:8}"
 DIRTY=""
-if ! git -C "$BACKEND" diff --quiet -- docs/openapi.json 2>/dev/null; then
-  DIRTY=" (uncommitted local changes)"
+if [[ -n "$REF" ]]; then
+  URL="${ECHNO_BACKEND_URL:-https://github.com/tornotron/echno-backend.git}"
+  FETCHED="$SCRATCH/backend"
+  echo "Fetching echno-backend @ ${REF}…"
+  git init -q "$FETCHED"
+  # Shallow and without blobs: only the one file is read, from the object
+  # store, so this costs a few hundred kilobytes rather than the repository.
+  # A short SHA cannot be fetched directly; if the server refuses it, fetch
+  # every branch's history (still without blobs) and resolve it there.
+  if git -C "$FETCHED" fetch -q --depth 1 --filter=blob:none "$URL" "$REF" 2>/dev/null; then
+    FULL_SHA="$(git -C "$FETCHED" rev-parse FETCH_HEAD)"
+  elif [[ "$REF" =~ ^[0-9a-f]{4,39}$ ]] \
+       && git -C "$FETCHED" fetch -q --filter=blob:none "$URL" '+refs/heads/*:refs/remotes/origin/*' 2>/dev/null \
+       && FULL_SHA="$(git -C "$FETCHED" rev-parse -q --verify "$REF^{commit}")"; then
+    :
+  else
+    echo "error: could not fetch $REF from $URL" >&2
+    echo "       is it a commit, branch or tag on echno-backend, and pushed?" >&2
+    exit 1
+  fi
+  SOURCE="$SCRATCH/openapi.source.json"
+  if ! git -C "$FETCHED" show "$FULL_SHA:docs/openapi.json" >"$SOURCE" 2>/dev/null; then
+    echo "error: echno-backend @ ${FULL_SHA:0:8} has no docs/openapi.json" >&2
+    exit 1
+  fi
+else
+  BACKEND="${BACKEND:-$(dirname "$REPO")/echno-backend}"
+  SOURCE="$BACKEND/docs/openapi.json"
+  if [[ ! -f "$SOURCE" ]]; then
+    echo "error: no OpenAPI document at $SOURCE" >&2
+    echo "       pass the echno-backend path, or --ref <commit> to fetch it" >&2
+    exit 1
+  fi
+  FULL_SHA="$(git -C "$BACKEND" rev-parse HEAD 2>/dev/null || echo unknown)"
+  if ! git -C "$BACKEND" diff --quiet -- docs/openapi.json 2>/dev/null; then
+    DIRTY=" (uncommitted local changes)"
+  fi
 fi
+SHA="${FULL_SHA:0:8}"
 
 normalise() {
   python3 - "$SOURCE" "$1" <<'PY'
@@ -112,8 +163,8 @@ generate() {
 }
 
 if [[ "$CHECK" == true ]]; then
-  TEMP="$(mktemp -d)"
-  trap 'rm -rf "$TEMP"' EXIT
+  TEMP="$SCRATCH/check"
+  mkdir -p "$TEMP"
   normalise "$TEMP/openapi.json" >/dev/null
   generate "$TEMP/openapi.json" "$TEMP/Generated"
   if diff -rq "$GENERATED" "$TEMP/Generated" >/dev/null 2>&1 \
