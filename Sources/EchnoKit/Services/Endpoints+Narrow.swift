@@ -29,21 +29,28 @@ import EchnoAPI
 // (`UserEndpointTests`), because a regeneration can rename operations and
 // nothing else would notice.
 //
-// Call `/web` unless a module's mobile controller is cleared. 20 mobile
-// controllers (168 endpoints) authorize with `hasAuthority('<resource>:<scope>')`,
-// a claim only a Keycloak RPT carries and a PKCE token does not, so they answer
-// this app with 403; and 73 operations exist only on web. Cleared, as of the
-// gap analysis in `local-docs/backend-mobile-api-gaps.md` — re-check against
-// the backend before porting:
+// Call the mobile operation where one exists and matches its web twin; call
+// `/web` only where mobile has no such operation, or behaves differently.
+// Mobile is the contract meant for the apps, and the one Android calls, so a
+// backend change reaches both apps alike; the web family follows the web app.
 //
-// - attendance, attendance-regularizations, attendance-settings,
-//   shift-timings, movement-records, project/{projectId}/wbs.
-// - Migrated but with caveats: leave-requests, leave-balances and
-//   leave-policies differ in path shape from their web twins (§4.3), so port
-//   against one and stay there; `/api/v1/user` is not tenant-exempt the way
-//   `/api/v1/user/web` is (§2), which breaks multi-org bootstrap;
-//   purchase-orders and purchase-order-items each miss an endpoint the app
-//   will want.
+// This rule used to run the other way. Mobile controllers authorized with
+// `hasAuthority('<resource>:<scope>')`, a claim only a Keycloak RPT carries,
+// so they answered this app's PKCE token with 403. As of staging `57ae7dd4`
+// every controller authorizes with `@access.can(...)`, which the backend
+// resolves from its own tables, the same for both families; the
+// `hasAuthority` guards left are commented out.
+//
+// Before choosing, compare the twins in openapi.json: parameters, request
+// body and response. Where they differ, say which and why at the protocol.
+// Known exceptions, on web for now:
+//
+// - `UserEndpoint`: on web since before the rule changed. Its twins match,
+//   except the profile update, which is multipart on web and JSON on mobile;
+//   moving it is ours to do.
+// - `ProjectEndpoint`: the summary listing exists only on web. A mobile one
+//   is to be asked of the backend.
+// - `IssueEndpoint`: the issue counts exist only on web. Likewise.
 //
 // This used to be an `Endpoints` enum that claimed to make the decision, but
 // nothing called it — editing it changed nothing (audit F-15).
@@ -57,10 +64,12 @@ package protocol RegistrationEndpoint: Sendable {
 
 /// The operations ``UserService`` calls.
 ///
-/// These are the `/web` variants deliberately. `GET /api/v1/user/web` is the
-/// only current-user endpoint `TenantFilter` exempts from tenant scoping, so
-/// the mobile twin `GET /api/v1/user` answers 400 for anyone who belongs to
-/// more than one organization — see `backend-mobile-api-gaps.md` §2.
+/// The `/web` variants, chosen when `GET /api/v1/user/web` was the only
+/// current-user lookup `TenantFilter` exempted from tenant scoping. As of
+/// staging `57ae7dd4` it exempts the mobile `GET /api/v1/user` as well, and
+/// the lookup and memberships match their mobile twins; the profile update
+/// does not (multipart on web, JSON on mobile). Moving to mobile is its own
+/// change, with the update's body to rework.
 ///
 /// The generated names now say which controller an operation belongs to —
 /// `UserControllerWeb_` here, `UserController_` for the mobile twins. They
