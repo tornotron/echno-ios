@@ -41,7 +41,8 @@ extension SessionController {
             userLoader: PreviewUsers(result: user),
             organizationLoader: PreviewOrganizations(result: organizations),
             projectLoader: PreviewProjects(result: projects),
-            issueLoader: PreviewIssues()
+            issueLoader: PreviewIssues(),
+            attentionLoader: PreviewAttention()
         )
     }
 }
@@ -104,6 +105,14 @@ private struct PreviewIssues: IssueCountLoading {
         guard let projectID else { return IssueCounts(open: 23, blocked: 3) }
         return IssueCounts(open: Int(projectID % 5) + 1, blocked: projectID % 3 == 0 ? 1 : 0)
     }
+}
+
+/// Two leave requests to approve and an expiring document; no attendance
+/// queue, as for a role that approves no attendance.
+private struct PreviewAttention: AttentionLoading {
+    func pendingLeaveApprovals() async throws -> Int { 2 }
+    func pendingAttendanceApprovals() async throws -> Int { throw APIError(message: "No queue", status: 403) }
+    func expiringDocuments(withinDays: Int) async throws -> Int { 1 }
 }
 
 private struct PreviewOrganizations: OrganizationLoading {
