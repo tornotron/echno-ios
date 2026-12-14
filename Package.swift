@@ -14,8 +14,7 @@ import PackageDescription
 /// This app talks to the Spring Boot backend directly. It does **not** depend on
 /// `@tornotron/echno-core`, the TypeScript package the web client uses — the
 /// contract comes from the OpenAPI document instead, so drift shows up as a
-/// compile error rather than as a runtime surprise. See
-/// `local-docs/ios-action-plan.md` §1.
+/// compile error rather than as a runtime surprise.
 let package = Package(
     name: "EchnoKit",
     platforms: [

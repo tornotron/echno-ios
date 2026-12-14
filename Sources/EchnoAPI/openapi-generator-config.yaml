@@ -5,8 +5,9 @@
 # and a build to match. Each module wave adds its tags here instead, so the
 # generated surface grows with the app.
 #
-# Caveat while backend ask #16 is open: six tags are shared by a mobile and a
-# web controller, so filtering on `Employees`, `Issues`, `Issue Comments`,
+# Caveat until the backend gives each web controller its own "(Web)" tag: six
+# tags are shared by a mobile and a web controller, so filtering on
+# `Employees`, `Issues`, `Issue Comments`,
 # `Projects`, `Tasks` or `Users` pulls in both families.
 
 generate:
@@ -25,9 +26,8 @@ filter:
     # Phase 0.5 — registration, so the register screen can stop being a stub.
     - Auth
     # Phase 2 / Wave 1 — the user module, the reference for every later port.
-    # `Users` is one of the six tags shared by a mobile and a web controller
-    # (ask #16), so this pulls both families in until the backend suffixes the
-    # web one.
+    # `Users` is one of the six tags shared by a mobile and a web controller,
+    # so this pulls both families in until the backend suffixes the web one.
     - Users
   # Single operations, for a module that needs one or two of a tag's
   # operations. A whole tag brings every operation and schema under it:

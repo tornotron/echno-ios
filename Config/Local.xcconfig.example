@@ -9,8 +9,7 @@
 // to use these values, NSAppTransportSecurity / NSAllowsLocalNetworking has to
 // be allowed for Debug as well, which this project does not do yet.
 //
-// The Keycloak realm needs echno-ios-client registered with this redirect URI;
-// see local-docs/keycloak-setup.md.
+// The Keycloak realm needs echno-ios-client registered with this redirect URI.
 
 ECHNO_ENVIRONMENT = Local
 ECHNO_API_BASE_URL = http:/$()/localhost:8080

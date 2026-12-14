@@ -24,7 +24,7 @@ public protocol APICredentialProvider: Sendable {
     /// The organization the caller is acting in, sent as `X-Organization-Id`.
     ///
     /// `nil` only during bootstrap, before an organization has been chosen.
-    /// The backend's `TenantFilter` 400s a multi-org user who omits it — see
-    /// `local-docs/backend-mobile-api-gaps.md` §2.
+    /// The backend's `TenantFilter` 400s a multi-org user who omits it, on
+    /// every path but the current-user lookups.
     func currentOrganizationID() async -> Int64?
 }

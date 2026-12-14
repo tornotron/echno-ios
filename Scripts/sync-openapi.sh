@@ -68,8 +68,8 @@ doc = json.load(open(source))
 # whole document otherwise. Six controller pairs declare the same @Tag on both
 # the mobile and the web controller where the other 26 suffix the web one with
 # "(Web)". Dropping the duplicate declaration unblocks generation; it does NOT
-# fix filtering, because the operations still share a tag. Tracked as ask #16 in
-# local-docs/backend-mobile-api-gaps.md — delete this block once it lands.
+# fix filtering, because the operations still share a tag. Delete this block
+# once the backend gives each web controller its own "(Web)" tag.
 seen, unique, dropped = set(), [], []
 for tag in doc.get("tags", []):
     if tag["name"] in seen:

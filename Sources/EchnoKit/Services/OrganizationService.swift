@@ -7,7 +7,7 @@ import EchnoAPI
 /// Follows the shape ``UserService`` establishes: an `actor`, a narrow endpoint
 /// protocol, domain types out, `APIError` for every failure. Responses are
 /// decoded by hand for the same reason — the document declares `*/*`, so the
-/// generator emits a raw body (backend ask #19).
+/// generator emits a raw body.
 public actor OrganizationService {
 
     private let client: any OrganizationEndpoint

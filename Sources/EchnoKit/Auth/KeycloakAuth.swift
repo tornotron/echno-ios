@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Values come from the app's build configuration, never from source. The iOS
 /// client is a **public** client using authorization code + PKCE, so it holds
-/// no secret — see `local-docs/ios-action-plan.md` §3.
+/// no secret.
 public struct KeycloakConfiguration: Sendable, Equatable {
 
     /// e.g. `https://auth.echno.in/realms/echno-realm`

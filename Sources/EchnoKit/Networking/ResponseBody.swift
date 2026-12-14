@@ -7,9 +7,9 @@ import OpenAPIRuntime
 /// as `*/*` rather than `application/json`: `swift-openapi-generator` cannot
 /// produce a typed body from that, so 129 of the 133 generated response bodies
 /// arrive as raw `HTTPBody`. The schemas are still generated and typed, so the
-/// work is to collect the bytes and decode them. Tracked as backend ask #19 —
-/// when responses are declared `application/json` this disappears and the
-/// services use `response.body.json`.
+/// work is to collect the bytes and decode them. When the backend declares its
+/// responses `application/json` this disappears and the services use
+/// `response.body.json`.
 ///
 /// It lives here rather than on a service because the second service to need it
 /// would otherwise borrow it from the first, and a module reaching into another
