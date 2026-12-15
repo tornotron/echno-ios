@@ -30,6 +30,12 @@ public struct BuildEnvironment: Sendable, Equatable {
 
     /// "Staging", "Production", "Local" — as the build configuration says.
     public let name: String
+
+    /// Legacy unscoped tokens have no trustworthy issuer or API binding.
+    public var sessionAccount: String {
+        let identifiers = [name, apiBaseURL.absoluteString, keycloak.issuer.absoluteString, keycloak.clientID]
+        return "keycloak-session:" + identifiers.map { "\($0.utf8.count):\($0)" }.joined()
+    }
     /// The API origin.
     public let apiBaseURL: URL
     public let keycloak: KeycloakConfiguration

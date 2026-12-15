@@ -3,6 +3,18 @@ import Foundation
 /// Reads the redirect Keycloak sends back after the hosted login.
 public enum AuthorizationCallback {
 
+    /// Verify the entire registered destination before parsing the OAuth response.
+    public static func code(from url: URL, redirectURI: URL, expectedState: String) throws -> String {
+        guard var destination = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            throw AuthError.stateMismatch
+        }
+        destination.query = nil
+        guard destination.string == redirectURI.absoluteString else {
+            throw AuthError.stateMismatch
+        }
+        return try code(from: url, expectedState: expectedState)
+    }
+
     /// Extracts the authorization code, having first checked the callback is one
     /// we asked for.
     ///
