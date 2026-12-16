@@ -45,6 +45,10 @@ extension IssueCounts {
     /// statuses that have issues.
     ///
     /// - Throws: ``MappingError`` naming the field when one is null.
+    ///
+    /// TODO(echno-backend#1130): a stopgap. What counts as open is decided
+    /// here, from ``finishedStatuses``; read `open` and `blocked` from the
+    /// response once the backend serves them.
     init(_ dto: Components.Schemas.IssueStatsDto) throws {
         let total = try require(dto.total, "total", in: Self.dtoName)
         let byStatus = try require(dto.byStatus, "byStatus", in: Self.dtoName).additionalProperties

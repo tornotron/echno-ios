@@ -45,6 +45,10 @@ public struct Portfolio: Sendable, Hashable {
 
     /// The worksites, in the order their first project appears. A project
     /// with no address recorded is at none.
+    ///
+    /// TODO(echno-backend#1130): a stopgap. The backend has no site, so one is
+    /// made here from a normalised address: two spellings of one address are
+    /// two sites. Replace with the site record the issue asks for.
     public var sites: [Site] {
         var order: [String] = []
         var atSite: [String: [ProjectSummary]] = [:]
@@ -102,6 +106,11 @@ public struct Site: Sendable, Hashable, Identifiable {
 }
 
 /// The figures Home shows for a ``Portfolio``.
+///
+/// TODO(echno-backend#1130): a stopgap. Counted here from the newest
+/// ``Portfolio/pageSize`` projects, so every figure but the project count is
+/// wrong past that, and what "active" means is decided in the app. They
+/// should come from a project stats endpoint.
 public struct PortfolioSummary: Sendable, Hashable {
 
     /// Every project the organization has, past the ones loaded.

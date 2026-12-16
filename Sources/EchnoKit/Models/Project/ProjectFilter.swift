@@ -18,6 +18,10 @@ extension Portfolio {
     /// Each status that has projects, with how many, in the order statuses are
     /// listed. A status with none is left out, so no filter is offered that
     /// can only come back empty.
+    ///
+    /// TODO(echno-backend#1130): a stopgap, counted from the newest
+    /// ``Portfolio/pageSize`` projects. Read `byStatus` from a project stats
+    /// endpoint instead.
     public var statusCounts: [StatusCount] {
         ProjectStatus.allCases.compactMap { status in
             let count = projects.count { $0.status == status }
@@ -35,6 +39,9 @@ extension Portfolio {
     ///
     /// The search matches the name, the address or the city, ignoring case,
     /// accents and surrounding spaces. A blank one matches everything.
+    ///
+    /// TODO(echno-backend#1130): a stopgap. Page from the server once the
+    /// project listing takes a `status` filter.
     public func projects(status: ProjectStatus?, search: String) -> [ProjectSummary] {
         let text = search.trimmingCharacters(in: .whitespacesAndNewlines)
         return projects.filter { project in

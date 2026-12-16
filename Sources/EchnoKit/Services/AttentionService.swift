@@ -82,8 +82,8 @@ public actor AttentionService {
     ///
     /// - Throws: ``APIError``, 403 when the user may not read assets.
     ///
-    /// TODO(backend ask: expiring asset document count): a stopgap. The count
-    /// should come from the backend, which would also lift the 500-row cap.
+    /// TODO(echno-backend#1130): a stopgap. The count should come from an
+    /// asset document stats endpoint, which would also lift the 500-row cap.
     public func expiringDocuments(withinDays: Int) async throws -> Int {
         let output: Operations.AssetController_readExpiringDocuments.Output
         do {
