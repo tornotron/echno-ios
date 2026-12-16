@@ -22,6 +22,9 @@ extension IssueService: IssueCountLoading {}
 ///   backend counts by project only. If any of them fails the site has no
 ///   figure: part of a site's issues would look better than the site is.
 ///
+/// TODO(echno-backend#1130): a stopgap. Ask for a site's count in one request,
+/// by `siteId`, once sites are a record and the stats take that filter.
+///
 /// Tenant-scoped like the portfolio: the session clears it on sign-out and
 /// when the organization changes, and a load running then cannot land
 /// afterwards.
