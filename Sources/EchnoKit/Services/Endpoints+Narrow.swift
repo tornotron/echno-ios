@@ -47,8 +47,6 @@ import EchnoAPI
 //
 // - `UserEndpoint`: only the web current-user lookup links an accepted
 //   invitation. To be asked of the backend.
-// - `OrganizationEndpoint`: on web since before the rule changed. Its twins
-//   match; moving it is ours to do.
 // - `ProjectEndpoint`: the summary listing exists only on web. A mobile one
 //   is to be asked of the backend.
 // - `IssueEndpoint`: the issue counts exist only on web. Likewise.
@@ -84,22 +82,25 @@ package protocol UserEndpoint: Sendable {
     ) async throws -> Operations.UserControllerWeb_getCurrentUser.Output
 }
 
-/// What ``OrganizationService`` calls.
+/// What ``OrganizationService`` calls: mobile
+/// `GET /api/v1/user/{userId}/organizations`.
 ///
-/// The operation lives on the *user* controller — `GET
-/// /api/v1/user/web/{userId}/organizations` — because it is the multi-org
+/// The operation lives on the *user* controller because it is the multi-org
 /// bootstrap: the client cannot send `X-Organization-Id` until it knows which
-/// organizations exist, so the call has to be answerable without one.
-/// `TenantFilter` exempts `/api/v1/user/web` for exactly that reason, and the
-/// mobile twin at `/api/v1/user/{userId}/organizations` is not exempt.
+/// organizations exist, so the call has to be answerable without one. As of
+/// staging `57ae7dd4` it is not: `TenantFilter` exempts only the exact
+/// current-user paths, not the paths beneath them, so this lookup is
+/// tenant-filtered on mobile and web alike, and a member of two or more
+/// organizations is refused without the header (echno-backend#1112). The
+/// twins match in guard, service call and response.
 ///
 /// It gets its own protocol rather than borrowing ``UserEndpoint`` so the
 /// organization service depends on the one operation it calls, and a later
 /// addition to the user module cannot break its test doubles.
 package protocol OrganizationEndpoint: Sendable {
-    func UserControllerWeb_readAllOrganizationsForCurrentUser(
-        _ input: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input
-    ) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output
+    func UserController_readAllOrganizationsForCurrentUser(
+        _ input: Operations.UserController_readAllOrganizationsForCurrentUser.Input
+    ) async throws -> Operations.UserController_readAllOrganizationsForCurrentUser.Output
 }
 
 /// What ``ProjectService`` calls.
