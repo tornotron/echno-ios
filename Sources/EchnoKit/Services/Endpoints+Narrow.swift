@@ -43,13 +43,15 @@ import EchnoAPI
 //
 // Before choosing, compare the twins in openapi.json: parameters, request
 // body and response. Where they differ, say which and why at the protocol.
-// Known exceptions, on web for now:
+// A web call also raises the gap with the backend and carries a
+// `TODO(echno-backend#<n>)` naming that issue at the protocol, so it moves
+// to mobile once the fix ships. Known exceptions, on web for now:
 //
 // - `UserEndpoint`: only the web current-user lookup links an accepted
-//   invitation. To be asked of the backend.
-// - `ProjectEndpoint`: the summary listing exists only on web. A mobile one
-//   is to be asked of the backend.
-// - `IssueEndpoint`: the issue counts exist only on web. Likewise.
+//   invitation (echno-backend#1143).
+// - `ProjectEndpoint`: the summary listing exists only on web
+//   (echno-backend#856).
+// - `IssueEndpoint`: the issue counts exist only on web (echno-backend#856).
 //
 // This used to be an `Endpoints` enum that claimed to make the decision, but
 // nothing called it — editing it changed nothing (audit F-15).
@@ -71,6 +73,9 @@ package protocol RegistrationEndpoint: Sendable {
 /// invited person becomes a member. On the mobile one they are not found, and
 /// stay that way. `UserEndpointTests` reads this from the operations'
 /// descriptions, so it notices when the mobile lookup catches up.
+///
+/// TODO(echno-backend#1143): switch to `UserController_readAnUser` once the
+/// mobile lookup links accepted invitations too.
 ///
 /// The generated names now say which controller an operation belongs to —
 /// `UserControllerWeb_` here, `UserController_` for the mobile twins. They
@@ -106,11 +111,15 @@ package protocol OrganizationEndpoint: Sendable {
 /// What ``ProjectService`` calls.
 ///
 /// The summary listing, `GET /api/v1/project/web/summary`: every scalar field
-/// of a project and counts in place of its team and tasks. The full listings,
-/// mobile and web, carry every project's team, tasks and attachments, which a
-/// list never reads. Both families are guarded the same way, by
+/// of a project and counts in place of its team and tasks. Web, because the
+/// summary exists only there. The full listings, mobile and web, carry every
+/// project's team, tasks and attachments, which a list never reads. Both
+/// families are guarded the same way, by
 /// `@access.can('projects', 'read')`, which the backend resolves from its own
 /// tables, so the web one is as open to this app as the mobile one.
+///
+/// TODO(echno-backend#856): switch to the mobile summary listing once the
+/// backend serves one.
 package protocol ProjectEndpoint: Sendable {
     func ProjectControllerWeb_readAllProjectSummaries(
         _ input: Operations.ProjectControllerWeb_readAllProjectSummaries.Input
@@ -123,6 +132,9 @@ package protocol ProjectEndpoint: Sendable {
 /// mobile issue controller has no listing or count at all. Guarded by
 /// `@access.can('issues', 'read')`, which the backend resolves from its own
 /// tables, so a PKCE token is enough.
+///
+/// TODO(echno-backend#856): switch to the mobile issue counts once the backend
+/// serves them.
 package protocol IssueEndpoint: Sendable {
     func IssueControllerWeb_readIssueStats(
         _ input: Operations.IssueControllerWeb_readIssueStats.Input
