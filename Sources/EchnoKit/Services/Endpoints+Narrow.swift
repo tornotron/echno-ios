@@ -45,9 +45,10 @@ import EchnoAPI
 // body and response. Where they differ, say which and why at the protocol.
 // Known exceptions, on web for now:
 //
-// - `UserEndpoint`: on web since before the rule changed. Its twins match,
-//   except the profile update, which is multipart on web and JSON on mobile;
-//   moving it is ours to do.
+// - `UserEndpoint`: only the web current-user lookup links an accepted
+//   invitation. To be asked of the backend.
+// - `OrganizationEndpoint`: on web since before the rule changed. Its twins
+//   match; moving it is ours to do.
 // - `ProjectEndpoint`: the summary listing exists only on web. A mobile one
 //   is to be asked of the backend.
 // - `IssueEndpoint`: the issue counts exist only on web. Likewise.
@@ -62,14 +63,16 @@ package protocol RegistrationEndpoint: Sendable {
     ) async throws -> Operations.AuthController_registerUser.Output
 }
 
-/// The operations ``UserService`` calls.
+/// The operation ``UserService`` calls: the current-user lookup, web
+/// `GET /api/v1/user/web`.
 ///
-/// The `/web` variants, chosen when `GET /api/v1/user/web` was the only
-/// current-user lookup `TenantFilter` exempted from tenant scoping. As of
-/// staging `57ae7dd4` it exempts the mobile `GET /api/v1/user` as well, and
-/// the lookup and memberships match their mobile twins; the profile update
-/// does not (multipart on web, JSON on mobile). Moving to mobile is its own
-/// change, with the update's body to rework.
+/// Web, though the mobile `GET /api/v1/user` has the same response and
+/// statuses and is as exempt from tenant scoping, because the two differ in
+/// what they do. As of staging `57ae7dd4` only the web lookup links an
+/// invitation the caller accepted (`IdentityLinkService`), which is how an
+/// invited person becomes a member. On the mobile one they are not found, and
+/// stay that way. `UserEndpointTests` reads this from the operations'
+/// descriptions, so it notices when the mobile lookup catches up.
 ///
 /// The generated names now say which controller an operation belongs to —
 /// `UserControllerWeb_` here, `UserController_` for the mobile twins. They
@@ -79,14 +82,6 @@ package protocol UserEndpoint: Sendable {
     func UserControllerWeb_getCurrentUser(
         _ input: Operations.UserControllerWeb_getCurrentUser.Input
     ) async throws -> Operations.UserControllerWeb_getCurrentUser.Output
-
-    func UserControllerWeb_partialUpdateAUser(
-        _ input: Operations.UserControllerWeb_partialUpdateAUser.Input
-    ) async throws -> Operations.UserControllerWeb_partialUpdateAUser.Output
-
-    func UserControllerWeb_readAllOrganizationsForCurrentUser(
-        _ input: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input
-    ) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output
 }
 
 /// What ``OrganizationService`` calls.

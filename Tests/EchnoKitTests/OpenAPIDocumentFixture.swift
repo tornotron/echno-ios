@@ -12,12 +12,18 @@ enum OpenAPIDocumentFixture {
 
     struct Document {
         private let operationPaths: [String: String]
+        private let operationDescriptions: [String: String]
 
-        init(operationPaths: [String: String]) {
+        init(operationPaths: [String: String], operationDescriptions: [String: String] = [:]) {
             self.operationPaths = operationPaths
+            self.operationDescriptions = operationDescriptions
         }
 
         func path(forOperation id: String) -> String? { operationPaths[id] }
+
+        /// What the backend says the operation does, where twins that share a
+        /// path shape differ in behaviour the schema cannot show.
+        func description(forOperation id: String) -> String? { operationDescriptions[id] }
     }
 
     /// Walks up from this file to the repository root, so the test does not
@@ -43,6 +49,7 @@ enum OpenAPIDocumentFixture {
         else { throw FixtureError.malformed }
 
         var operationPaths: [String: String] = [:]
+        var operationDescriptions: [String: String] = [:]
         for (path, methods) in paths {
             for (method, operation) in methods {
                 guard ["get", "post", "put", "patch", "delete"].contains(method),
@@ -50,9 +57,10 @@ enum OpenAPIDocumentFixture {
                       let id = operation["operationId"] as? String
                 else { continue }
                 operationPaths[id] = path
+                operationDescriptions[id] = operation["description"] as? String
             }
         }
-        return Document(operationPaths: operationPaths)
+        return Document(operationPaths: operationPaths, operationDescriptions: operationDescriptions)
     }
 
     enum FixtureError: Error { case documentNotFound, malformed }

@@ -5,7 +5,7 @@ import Testing
 @testable import EchnoKit
 import EchnoAPI
 
-/// Implements only the three operations `UserService` calls, which is the point
+/// Implements only the one operation `UserService` calls, which is the point
 /// of the narrow endpoint protocols — adding a module's tag to the generator
 /// config cannot break this.
 final class StubUserEndpoint: UserEndpoint, @unchecked Sendable {
@@ -44,19 +44,6 @@ final class StubUserEndpoint: UserEndpoint, @unchecked Sendable {
     ) async throws -> Operations.UserControllerWeb_getCurrentUser.Output {
         lock.withLock { _currentUserCalls += 1 }
         return try currentUserResult()
-    }
-
-    func UserControllerWeb_partialUpdateAUser(
-        _ input: Operations.UserControllerWeb_partialUpdateAUser.Input
-    ) async throws -> Operations.UserControllerWeb_partialUpdateAUser.Output {
-        // Unreachable: the service does not update a profile yet.
-        .undocumented(statusCode: 501, .init())
-    }
-
-    func UserControllerWeb_readAllOrganizationsForCurrentUser(
-        _ input: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input
-    ) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output {
-        .undocumented(statusCode: 501, .init())
     }
 }
 
