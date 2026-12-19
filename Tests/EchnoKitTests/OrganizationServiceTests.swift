@@ -11,10 +11,10 @@ final class StubOrganizationEndpoint: OrganizationEndpoint, @unchecked Sendable 
     private var _calls = 0
     private var _lastUserID: Int64?
 
-    var result: @Sendable () throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output
+    var result: @Sendable () throws -> Operations.UserController_readAllOrganizationsForCurrentUser.Output
 
     init(
-        result: @escaping @Sendable () throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output
+        result: @escaping @Sendable () throws -> Operations.UserController_readAllOrganizationsForCurrentUser.Output
             = { .ok(.init(body: .any(HTTPBody(StubOrganizationEndpoint.encoded([
                 StubOrganizationEndpoint.organization()
             ]))))) }
@@ -41,9 +41,9 @@ final class StubOrganizationEndpoint: OrganizationEndpoint, @unchecked Sendable 
     var calls: Int { lock.withLock { _calls } }
     var lastUserID: Int64? { lock.withLock { _lastUserID } }
 
-    func UserControllerWeb_readAllOrganizationsForCurrentUser(
-        _ input: Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Input
-    ) async throws -> Operations.UserControllerWeb_readAllOrganizationsForCurrentUser.Output {
+    func UserController_readAllOrganizationsForCurrentUser(
+        _ input: Operations.UserController_readAllOrganizationsForCurrentUser.Input
+    ) async throws -> Operations.UserController_readAllOrganizationsForCurrentUser.Output {
         lock.withLock { _calls += 1; _lastUserID = input.path.userId }
         return try result()
     }

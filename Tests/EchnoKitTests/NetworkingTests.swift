@@ -350,6 +350,22 @@ struct GeneratedClientTests {
         // The exemption must hold end to end, not only in the middleware test.
         #expect(request.headerFields[.authorization] == nil)
     }
+
+    // The URL a service's own call reaches, through the real client: an
+    // operation renamed or a protocol pointed at the wrong twin changes it,
+    // and only a test that reads the URL notices.
+    @Test("Memberships are read from the mobile operation")
+    func membershipsUseMobileOperation() async throws {
+        let transport = RecordingTransport(status: 200, body: "[]")
+        let service = OrganizationService(client: EchnoClient.make(credentials: StubCredentials(), transport: transport))
+        let userID: Int64 = 42
+
+        _ = try? await service.organizations(forUser: userID)
+
+        let request = try #require(await transport.recorded())
+        #expect(request.method == .get)
+        #expect(await transport.recordedURL() == "https://backend.echno.in/api/v1/user/\(userID)/organizations")
+    }
 }
 
 @Suite("Server environment")

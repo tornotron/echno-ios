@@ -108,7 +108,7 @@ struct UserEndpointTests {
     // fails here instead of the app silently calling the wrong controller.
     @Test("Each user operation the app calls is pinned to its path", arguments: [
         ("UserControllerWeb_getCurrentUser", "/api/v1/user/web"),
-        ("UserControllerWeb_readAllOrganizationsForCurrentUser", "/api/v1/user/web/{userId}/organizations")
+        ("UserController_readAllOrganizationsForCurrentUser", "/api/v1/user/{userId}/organizations")
     ])
     func operationsArePinned(operationID: String, path: String) throws {
         let document = try OpenAPIDocumentFixture.load()
