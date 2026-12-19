@@ -46,6 +46,18 @@ struct PortfolioScopeTests {
         #expect(site?.name == "MG Road")
     }
 
+    @Test("A worksite search matches its name, ignoring case, accents and surrounding spaces")
+    func siteSearch() throws {
+        let kakkanad = try #require(portfolio.sites.last)
+        #expect(portfolio.sites(matching: "  KAKKANAD ").map(\.key) == [kakkanad.key])
+        #expect(portfolio.sites(matching: "kâkkanad").map(\.key) == [kakkanad.key])
+    }
+
+    @Test("A blank worksite search matches every worksite")
+    func blankSiteSearch() {
+        #expect(portfolio.sites(matching: " ") == portfolio.sites)
+    }
+
     // MARK: Figures in scope
 
     @Test("All projects counts the organization's total")

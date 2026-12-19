@@ -60,6 +60,19 @@ public struct Portfolio: Sendable, Hashable {
         return order.map { Site(key: $0, projects: atSite[$0] ?? []) }
     }
 
+    /// The worksites whose ``Site/name`` contains `search`, ignoring case,
+    /// accents and surrounding spaces, in ``sites`` order. A blank search
+    /// matches every one.
+    ///
+    /// TODO(echno-backend#1130): a stopgap. Searches the sites made from the
+    /// newest ``pageSize`` projects, so a site only older projects are at
+    /// cannot be found. Search the site record the issue asks for instead.
+    public func sites(matching search: String) -> [Site] {
+        let text = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return sites }
+        return sites.filter { $0.name.range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+    }
+
     /// The projects `scope` covers.
     public func projects(in scope: PortfolioScope) -> [ProjectSummary] {
         switch scope {
@@ -109,8 +122,9 @@ public struct Site: Sendable, Hashable, Identifiable {
 ///
 /// TODO(echno-backend#1130): a stopgap. Counted here from the newest
 /// ``Portfolio/pageSize`` projects, so every figure but the project count is
-/// wrong past that, and what "active" means is decided in the app. They
-/// should come from a project stats endpoint.
+/// wrong past that. Two rules are decided in the app: what "active" means,
+/// and that dropped and cancelled projects are left out of the average
+/// progress. They should come from a project stats endpoint.
 public struct PortfolioSummary: Sendable, Hashable {
 
     /// Every project the organization has, past the ones loaded.
