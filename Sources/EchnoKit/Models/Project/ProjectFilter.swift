@@ -40,8 +40,10 @@ extension Portfolio {
     /// The search matches the name, the address or the city, ignoring case,
     /// accents and surrounding spaces. A blank one matches everything.
     ///
-    /// TODO(echno-backend#1130): a stopgap. Page from the server once the
-    /// project listing takes a `status` filter.
+    /// TODO(echno-backend#1130): a stopgap. The search, like the filter,
+    /// covers only the newest ``Portfolio/pageSize`` projects. Page from the
+    /// server, which already searches, once the project listing takes a
+    /// `status` filter.
     public func projects(status: ProjectStatus?, search: String) -> [ProjectSummary] {
         let text = search.trimmingCharacters(in: .whitespacesAndNewlines)
         return projects.filter { project in

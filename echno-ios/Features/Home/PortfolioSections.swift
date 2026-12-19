@@ -217,15 +217,11 @@ private struct ScopePicker: View {
     }
 
     private var matchingProjects: [ProjectSummary] {
-        let text = search.trimmingCharacters(in: .whitespaces)
-        guard !text.isEmpty else { return portfolio.projects }
-        return portfolio.projects.filter { $0.name.localizedCaseInsensitiveContains(text) }
+        portfolio.projects(status: nil, search: search)
     }
 
     private var matchingSites: [Site] {
-        let text = search.trimmingCharacters(in: .whitespaces)
-        guard !text.isEmpty else { return portfolio.sites }
-        return portfolio.sites.filter { $0.name.localizedCaseInsensitiveContains(text) }
+        portfolio.sites(matching: search)
     }
 
     private func row(title: String, detail: String?, scope: PortfolioScope) -> some View {
