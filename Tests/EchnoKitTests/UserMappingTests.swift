@@ -106,24 +106,29 @@ struct UserEndpointTests {
     // carried a `_1` suffix that followed document order rather than the /web
     // split. These stay read off openapi.json, so a rename or a reshuffle
     // fails here instead of the app silently calling the wrong controller.
-    @Test("The operations the user service calls are the /web ones", arguments: [
+    @Test("Each user operation the app calls is pinned to its path", arguments: [
         ("UserControllerWeb_getCurrentUser", "/api/v1/user/web"),
-        ("UserControllerWeb_partialUpdateAUser", "/api/v1/user/web/{id}"),
         ("UserControllerWeb_readAllOrganizationsForCurrentUser", "/api/v1/user/web/{userId}/organizations")
     ])
-    func operationsTargetWebControllers(operationID: String, path: String) throws {
+    func operationsArePinned(operationID: String, path: String) throws {
         let document = try OpenAPIDocumentFixture.load()
         #expect(document.path(forOperation: operationID) == path)
     }
 
-    @Test("The current-user call is the tenant-exempt one")
-    func currentUserIsTenantExempt() throws {
-        // TenantFilter.preTenantReason exempts /api/v1/user/web only. The
-        // mobile twin /api/v1/user is tenant-scoped, so it answers 400 for a
-        // user in more than one organization — which is every bootstrap.
+    // Both lookups answer `UserDto` with the same statuses, and both are
+    // exempt from tenant scoping, so the schema alone would call them twins.
+    // They are not: only the web one links an invitation the caller accepted,
+    // turning the account into an employee. On the mobile one an invited
+    // user is "not found" for good. When the mobile lookup links too, this
+    // fails, and the user service can move to it.
+    @Test("The current-user call is the one that links an accepted invitation")
+    func currentUserLinksInvitations() throws {
         let document = try OpenAPIDocumentFixture.load()
-        #expect(document.path(forOperation: "UserControllerWeb_getCurrentUser") == "/api/v1/user/web")
-        #expect(document.path(forOperation: "UserController_readAnUser") == "/api/v1/user")
+        let links = { (id: String) in
+            document.description(forOperation: id)?.contains("accepted invitation") == true
+        }
+        #expect(links("UserControllerWeb_getCurrentUser"))
+        #expect(!links("UserController_readAnUser"))
     }
 }
 
