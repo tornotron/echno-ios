@@ -7,7 +7,7 @@ import EchnoAPI
 
 /// Records the request it is handed and answers with a canned response, so a
 /// middleware can be tested without a backend.
-private actor RecordingTransport: ClientTransport {
+actor RecordingTransport: ClientTransport {
     private(set) var lastRequest: HTTPRequest?
     private(set) var lastBaseURL: URL?
     private let status: Int
@@ -44,7 +44,7 @@ private actor RecordingTransport: ClientTransport {
     }
 }
 
-private struct StubCredentials: APICredentialProvider {
+struct StubCredentials: APICredentialProvider {
     var token = "test-token"
     var organizationID: Int64? = 42
 
