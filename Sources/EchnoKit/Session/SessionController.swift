@@ -12,7 +12,7 @@ import EchnoAPI
 /// This used to be the app target's `AuthSession`, which no test could reach,
 /// although it held real rules (audit F-02). The app keeps only what needs
 /// UIKit or its own bundle: the hosted login's presenter and the build
-/// configuration's values, passed to ``make(configuration:server:store:browser:userLoader:organizationLoader:projectLoader:issueLoader:attentionLoader:)``.
+/// configuration's values, passed to ``make(configuration:server:store:browser:userLoader:organizationLoader:projectLoader:issueLoader:attentionLoader:notificationLoader:)``.
 @Observable
 @MainActor
 public final class SessionController {
@@ -57,6 +57,14 @@ public final class SessionController {
     /// cleared with the rest.
     public let attention: AttentionStore
 
+    /// The user's notification inbox in the selected organization, for the
+    /// Notifications tab. Cleared with the rest.
+    public let notifications: NotificationInboxStore
+
+    /// The unread count the inbox keeps current, for Home's bell. The inbox's
+    /// own, so what is read there clears the bell at once.
+    public var unreadNotifications: UnreadNotificationStore { notifications.unread }
+
     private let auth: any AuthenticationService
     private let tenant: any TenantSelecting
     private let registration: any AccountRegistering
@@ -67,7 +75,9 @@ public final class SessionController {
 
     /// The stores holding the selected organization's data. Each module's
     /// store joins this list, and is cleared on a switch and on sign-out.
-    private var tenantScoped: [any TenantScopedStore] { [projects, portfolio, issues, attention] }
+    private var tenantScoped: [any TenantScopedStore] {
+        [projects, portfolio, issues, attention, notifications, unreadNotifications]
+    }
 
     /// - Parameters:
     ///   - events: What the authenticator announces, such as a session that
@@ -83,6 +93,7 @@ public final class SessionController {
         portfolio: PortfolioStore,
         issues: IssueCountStore,
         attention: AttentionStore,
+        notifications: NotificationInboxStore,
         registration: any AccountRegistering,
         events: AsyncStream<SessionEvent>,
         splash: Duration = SessionPhase.minimumSplash
@@ -95,6 +106,7 @@ public final class SessionController {
         self.portfolio = portfolio
         self.issues = issues
         self.attention = attention
+        self.notifications = notifications
         self.registration = registration
         self.splash = splash
 
@@ -121,6 +133,7 @@ public final class SessionController {
     ///   - projectLoader: The same, for the projects.
     ///   - issueLoader: The same, for the issue counts.
     ///   - attentionLoader: The same, for what waits on the user.
+    ///   - notificationLoader: The same, for the inbox and its unread count.
     public static func make(
         configuration: KeycloakConfiguration,
         server: ServerEnvironment,
@@ -130,7 +143,8 @@ public final class SessionController {
         organizationLoader: (any OrganizationLoading)? = nil,
         projectLoader: (any ProjectLoading)? = nil,
         issueLoader: (any IssueCountLoading)? = nil,
-        attentionLoader: (any AttentionLoading)? = nil
+        attentionLoader: (any AttentionLoading)? = nil,
+        notificationLoader: (any NotificationLoading & UnreadCountLoading)? = nil
     ) -> SessionController {
         let authenticator = KeycloakAuthenticator(
             configuration: configuration,
@@ -141,6 +155,7 @@ public final class SessionController {
         let credentials = SessionCredentials(authenticator: authenticator)
         let client = EchnoClient.make(environment: server, credentials: credentials)
         let projectLoader = projectLoader ?? ProjectService(client: client)
+        let notificationLoader = notificationLoader ?? NotificationService(client: client)
         return SessionController(
             auth: authenticator,
             tenant: credentials,
@@ -152,6 +167,10 @@ public final class SessionController {
             portfolio: PortfolioStore(loader: projectLoader),
             issues: IssueCountStore(loader: issueLoader ?? IssueService(client: client)),
             attention: AttentionStore(loader: attentionLoader ?? AttentionService(client: client)),
+            notifications: NotificationInboxStore(
+                loader: notificationLoader,
+                unread: UnreadNotificationStore(loader: notificationLoader)
+            ),
             registration: RegistrationService(client: client),
             events: authenticator.sessionEvents
         )

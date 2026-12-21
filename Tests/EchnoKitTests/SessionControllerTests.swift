@@ -312,6 +312,34 @@ struct SessionControllerTests {
         #expect(session.attention.attention == Attention())
     }
 
+    @Test("Switching organization forgets the inbox and its unread count")
+    func switchingForgetsNotifications() async {
+        // One company's notifications must not show inside another's.
+        let session = makeSession(organizations: [.fixture(id: 1), .fixture(id: 2)])
+        await session.loadWorkspace()
+        await session.select(organization: 1)
+        await session.notifications.load()
+        #expect(!session.notifications.notifications.isEmpty)
+        #expect(session.unreadNotifications.count == 1)
+
+        await session.select(organization: 2)
+
+        #expect(session.notifications.notifications.isEmpty)
+        #expect(session.unreadNotifications.count == nil)
+    }
+
+    @Test("Signing out forgets the inbox and its unread count")
+    func signOutForgetsNotifications() async {
+        let session = makeSession()
+        await session.loadWorkspace()
+        await session.notifications.load()
+
+        await session.signOut()
+
+        #expect(session.notifications.notifications.isEmpty)
+        #expect(session.unreadNotifications.count == nil)
+    }
+
     @Test("Choosing the organization already selected keeps its projects")
     func reselectingKeepsProjects() async {
         let session = makeSession(organizations: [.fixture(id: 1), .fixture(id: 2)])
@@ -367,6 +395,10 @@ struct SessionControllerTests {
             portfolio: PortfolioStore(loader: StubProjects()),
             issues: IssueCountStore(loader: StubIssues()),
             attention: AttentionStore(loader: StubAttention()),
+            notifications: NotificationInboxStore(
+                loader: StubNotifications(),
+                unread: UnreadNotificationStore(loader: StubNotifications())
+            ),
             registration: registration,
             events: events,
             splash: .zero
@@ -380,6 +412,15 @@ private struct StubAttention: AttentionLoading {
     func pendingLeaveApprovals() async throws -> Int { 2 }
     func pendingAttendanceApprovals() async throws -> Int { 0 }
     func expiringDocuments(withinDays: Int) async throws -> Int { 1 }
+}
+
+private struct StubNotifications: NotificationLoading, UnreadCountLoading {
+    func notifications(page: Int, size: Int, unreadOnly: Bool) async throws -> Page<InboxNotification> {
+        Page(items: [InboxNotification(id: 1)], number: 0, hasMore: false, totalCount: 1)
+    }
+    func markAsRead(_ id: Int64) async throws {}
+    func markAllAsRead() async throws -> Int { 0 }
+    func unreadCount() async throws -> Int { 1 }
 }
 
 private struct StubIssues: IssueCountLoading {
