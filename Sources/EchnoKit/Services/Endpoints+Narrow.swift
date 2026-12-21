@@ -163,4 +163,34 @@ package protocol AttentionEndpoint: Sendable {
     ) async throws -> Operations.AssetController_readExpiringDocuments.Output
 }
 
-extension Client: RegistrationEndpoint, UserEndpoint, OrganizationEndpoint, ProjectEndpoint, IssueEndpoint, AttentionEndpoint {}
+/// What ``NotificationService`` calls: the signed-in user's inbox in the
+/// selected organization.
+///
+/// Mobile. Every operation answers about the caller, so none takes an
+/// employee id, and each is guarded by `@access.isMember()`. Each answers 403
+/// when the user has no employee record in the organization: there is no
+/// inbox to serve.
+package protocol NotificationEndpoint: Sendable {
+    func NotificationController_getNotifications(
+        _ input: Operations.NotificationController_getNotifications.Input
+    ) async throws -> Operations.NotificationController_getNotifications.Output
+
+    func NotificationController_getUnreadNotifications(
+        _ input: Operations.NotificationController_getUnreadNotifications.Input
+    ) async throws -> Operations.NotificationController_getUnreadNotifications.Output
+
+    func NotificationController_getUnreadCount(
+        _ input: Operations.NotificationController_getUnreadCount.Input
+    ) async throws -> Operations.NotificationController_getUnreadCount.Output
+
+    func NotificationController_markAsRead(
+        _ input: Operations.NotificationController_markAsRead.Input
+    ) async throws -> Operations.NotificationController_markAsRead.Output
+
+    func NotificationController_markAllAsRead(
+        _ input: Operations.NotificationController_markAllAsRead.Input
+    ) async throws -> Operations.NotificationController_markAllAsRead.Output
+}
+
+extension Client: RegistrationEndpoint, UserEndpoint, OrganizationEndpoint, ProjectEndpoint, IssueEndpoint, AttentionEndpoint,
+    NotificationEndpoint {}
