@@ -15,6 +15,8 @@ struct HomeView: View {
     @Environment(PortfolioStore.self) private var portfolio
     @Environment(IssueCountStore.self) private var issues
     @Environment(AttentionStore.self) private var attention
+    @Environment(UnreadNotificationStore.self) private var unread
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(UserStore.self) private var store
     @Environment(OrganizationStore.self) private var organizations
     @Environment(\.selectTab) private var selectTab
@@ -58,19 +60,29 @@ struct HomeView: View {
             await Task {
                 await session.reloadWorkspace()
                 async let needs: Void = attention.reload()
+                async let bell: Void = unread.reload()
                 await portfolio.reload()
                 if let loaded = portfolio.portfolio {
                     await issues.reload(portfolio.scope, in: loaded)
                 }
                 await needs
+                await bell
             }.value
         }
         // Keyed on the organization: a switch clears the portfolio and what
         // waits on the user, and this asks for the new organization's.
         .task(id: organizations.selected?.id) {
             async let needs: Void = attention.load()
+            async let bell: Void = unread.load()
             await portfolio.load()
             await needs
+            await bell
+        }
+        // Tabs stay alive, so Home does not reappear on a tab switch. Coming
+        // back to the app is when the bell may be out of date; the store asks
+        // no more than once a minute.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await unread.load() } }
         }
         // The issue count follows the figures: whenever the scope changes,
         // or a portfolio arrives, for a new organization or after a switch.
@@ -88,18 +100,27 @@ struct HomeView: View {
         let isLoaded: Bool
     }
 
-    /// The bell, opening Notifications, as on Android. No unread count yet:
-    /// there are no notifications to count until that module is ported.
+    /// The bell, opening Notifications, with an amber dot while anything is
+    /// unread, as on Android. VoiceOver says how many.
     private var notificationsButton: some View {
-        Button {
+        let count = unread.count ?? 0
+        return Button {
             selectTab(.notifications)
         } label: {
             Image(systemName: MainTab.notifications.symbol)
                 .font(.title3)
                 .foregroundStyle(Echno.foreground)
+                .overlay(alignment: .topTrailing) {
+                    if count > 0 {
+                        Circle()
+                            .fill(Echno.warning)
+                            .frame(width: 10, height: 10)
+                            .offset(x: 3, y: -3)
+                    }
+                }
                 .frame(width: 44, height: 44)
         }
-        .accessibilityLabel("Notifications")
+        .accessibilityLabel(count > 0 ? "Notifications, \(count) unread" : "Notifications")
     }
 }
 
@@ -120,6 +141,8 @@ private func homePreview(user: Result<User, any Error> = .success(.preview)) -> 
         .environment(session.portfolio)
         .environment(session.issues)
         .environment(session.attention)
+        .environment(session.notifications)
+        .environment(session.unreadNotifications)
         .task { await session.loadWorkspace() }
 }
 
