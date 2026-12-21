@@ -13,10 +13,16 @@ enum OpenAPIDocumentFixture {
     struct Document {
         private let operationPaths: [String: String]
         private let operationDescriptions: [String: String]
+        private let schemas: [String: [String: Any]]
 
-        init(operationPaths: [String: String], operationDescriptions: [String: String] = [:]) {
+        init(
+            operationPaths: [String: String],
+            operationDescriptions: [String: String] = [:],
+            schemas: [String: [String: Any]] = [:]
+        ) {
             self.operationPaths = operationPaths
             self.operationDescriptions = operationDescriptions
+            self.schemas = schemas
         }
 
         func path(forOperation id: String) -> String? { operationPaths[id] }
@@ -24,6 +30,13 @@ enum OpenAPIDocumentFixture {
         /// What the backend says the operation does, where twins that share a
         /// path shape differ in behaviour the schema cannot show.
         func description(forOperation id: String) -> String? { operationDescriptions[id] }
+
+        /// The values a schema's string property is limited to, for an enum
+        /// the app reads leniently and must still know in full.
+        func enumValues(ofProperty property: String, inSchema schema: String) -> [String]? {
+            let properties = schemas[schema]?["properties"] as? [String: [String: Any]]
+            return properties?[property]?["enum"] as? [String]
+        }
     }
 
     /// Walks up from this file to the repository root, so the test does not
@@ -60,7 +73,9 @@ enum OpenAPIDocumentFixture {
                 operationDescriptions[id] = operation["description"] as? String
             }
         }
-        return Document(operationPaths: operationPaths, operationDescriptions: operationDescriptions)
+        let components = root["components"] as? [String: Any]
+        let schemas = components?["schemas"] as? [String: [String: Any]] ?? [:]
+        return Document(operationPaths: operationPaths, operationDescriptions: operationDescriptions, schemas: schemas)
     }
 
     enum FixtureError: Error { case documentNotFound, malformed }
