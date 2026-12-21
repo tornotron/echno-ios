@@ -46,6 +46,41 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/v1/leave-requests/pending-approvals/count`.
     /// - Remark: Generated from `#/paths//api/v1/leave-requests/pending-approvals/count/get(LeaveRequestController_getPendingApprovalCount)`.
     func LeaveRequestController_getPendingApprovalCount(_ input: Operations.LeaveRequestController_getPendingApprovalCount.Input) async throws -> Operations.LeaveRequestController_getPendingApprovalCount.Output
+    /// List your notifications
+    ///
+    /// Returns a page of the notifications addressed to the signed-in caller, newest first. The recipient used to be a query parameter under a guard that only asked for an authority nothing grants; a caller that still sends employeeId is served their own inbox, because a query parameter no handler declares is ignored.
+    ///
+    /// - Remark: HTTP `GET /api/v1/notifications`.
+    /// - Remark: Generated from `#/paths//api/v1/notifications/get(NotificationController_getNotifications)`.
+    func NotificationController_getNotifications(_ input: Operations.NotificationController_getNotifications.Input) async throws -> Operations.NotificationController_getNotifications.Output
+    /// Mark all of your notifications as read
+    ///
+    /// Marks every unread notification addressed to the signed-in caller as read and returns how many were updated.
+    ///
+    /// - Remark: HTTP `POST /api/v1/notifications/mark-all-read`.
+    /// - Remark: Generated from `#/paths//api/v1/notifications/mark-all-read/post(NotificationController_markAllAsRead)`.
+    func NotificationController_markAllAsRead(_ input: Operations.NotificationController_markAllAsRead.Input) async throws -> Operations.NotificationController_markAllAsRead.Output
+    /// List your unread notifications
+    ///
+    /// Returns the notifications addressed to the signed-in caller that have not yet been marked read, one page at a time, newest first.
+    ///
+    /// - Remark: HTTP `GET /api/v1/notifications/unread`.
+    /// - Remark: Generated from `#/paths//api/v1/notifications/unread/get(NotificationController_getUnreadNotifications)`.
+    func NotificationController_getUnreadNotifications(_ input: Operations.NotificationController_getUnreadNotifications.Input) async throws -> Operations.NotificationController_getUnreadNotifications.Output
+    /// Count your unread notifications
+    ///
+    /// Returns the number of notifications addressed to the signed-in caller that have not yet been marked read, for the badge a client draws on the menu.
+    ///
+    /// - Remark: HTTP `GET /api/v1/notifications/unread-count`.
+    /// - Remark: Generated from `#/paths//api/v1/notifications/unread-count/get(NotificationController_getUnreadCount)`.
+    func NotificationController_getUnreadCount(_ input: Operations.NotificationController_getUnreadCount.Input) async throws -> Operations.NotificationController_getUnreadCount.Output
+    /// Mark one of your notifications as read
+    ///
+    /// Marks the given notification read and records the time it was read. Ownership is settled in NotificationService against the recipient stored on the row: this handler names no employee, so there is nothing here for a self-check to read. The recipient is the only person who may mark it, because the damage from marking somebody else's notification read is that they never see it.
+    ///
+    /// - Remark: HTTP `PATCH /api/v1/notifications/{notificationId}/read`.
+    /// - Remark: Generated from `#/paths//api/v1/notifications/{notificationId}/read/patch(NotificationController_markAsRead)`.
+    func NotificationController_markAsRead(_ input: Operations.NotificationController_markAsRead.Input) async throws -> Operations.NotificationController_markAsRead.Output
     /// List projects as summaries, paginated and filtered
     ///
     /// Returns a single page of projects carrying every scalar field of the full project view and none of its collections: no team, no tasks, no attachments. Progress is the same figure the full view reports. Use this for lists and tables; use the full listing when the response is read for its contents. pageSize is clamped to 500.
@@ -210,6 +245,69 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//api/v1/leave-requests/pending-approvals/count/get(LeaveRequestController_getPendingApprovalCount)`.
     package func LeaveRequestController_getPendingApprovalCount(headers: Operations.LeaveRequestController_getPendingApprovalCount.Input.Headers = .init()) async throws -> Operations.LeaveRequestController_getPendingApprovalCount.Output {
         try await LeaveRequestController_getPendingApprovalCount(Operations.LeaveRequestController_getPendingApprovalCount.Input(headers: headers))
+    }
+    /// List your notifications
+    ///
+    /// Returns a page of the notifications addressed to the signed-in caller, newest first. The recipient used to be a query parameter under a guard that only asked for an authority nothing grants; a caller that still sends employeeId is served their own inbox, because a query parameter no handler declares is ignored.
+    ///
+    /// - Remark: HTTP `GET /api/v1/notifications`.
+    /// - Remark: Generated from `#/paths//api/v1/notifications/get(NotificationController_getNotifications)`.
+    package func NotificationController_getNotifications(
+        query: Operations.NotificationController_getNotifications.Input.Query = .init(),
+        headers: Operations.NotificationController_getNotifications.Input.Headers = .init()
+    ) async throws -> Operations.NotificationController_getNotifications.Output {
+        try await NotificationController_getNotifications(Operations.NotificationController_getNotifications.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Mark all of your notifications as read
+    ///
+    /// Marks every unread notification addressed to the signed-in caller as read and returns how many were updated.
+    ///
+    /// - Remark: HTTP `POST /api/v1/notifications/mark-all-read`.
+    /// - Remark: Generated from `#/paths//api/v1/notifications/mark-all-read/post(NotificationController_markAllAsRead)`.
+    package func NotificationController_markAllAsRead(headers: Operations.NotificationController_markAllAsRead.Input.Headers = .init()) async throws -> Operations.NotificationController_markAllAsRead.Output {
+        try await NotificationController_markAllAsRead(Operations.NotificationController_markAllAsRead.Input(headers: headers))
+    }
+    /// List your unread notifications
+    ///
+    /// Returns the notifications addressed to the signed-in caller that have not yet been marked read, one page at a time, newest first.
+    ///
+    /// - Remark: HTTP `GET /api/v1/notifications/unread`.
+    /// - Remark: Generated from `#/paths//api/v1/notifications/unread/get(NotificationController_getUnreadNotifications)`.
+    package func NotificationController_getUnreadNotifications(
+        query: Operations.NotificationController_getUnreadNotifications.Input.Query = .init(),
+        headers: Operations.NotificationController_getUnreadNotifications.Input.Headers = .init()
+    ) async throws -> Operations.NotificationController_getUnreadNotifications.Output {
+        try await NotificationController_getUnreadNotifications(Operations.NotificationController_getUnreadNotifications.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Count your unread notifications
+    ///
+    /// Returns the number of notifications addressed to the signed-in caller that have not yet been marked read, for the badge a client draws on the menu.
+    ///
+    /// - Remark: HTTP `GET /api/v1/notifications/unread-count`.
+    /// - Remark: Generated from `#/paths//api/v1/notifications/unread-count/get(NotificationController_getUnreadCount)`.
+    package func NotificationController_getUnreadCount(headers: Operations.NotificationController_getUnreadCount.Input.Headers = .init()) async throws -> Operations.NotificationController_getUnreadCount.Output {
+        try await NotificationController_getUnreadCount(Operations.NotificationController_getUnreadCount.Input(headers: headers))
+    }
+    /// Mark one of your notifications as read
+    ///
+    /// Marks the given notification read and records the time it was read. Ownership is settled in NotificationService against the recipient stored on the row: this handler names no employee, so there is nothing here for a self-check to read. The recipient is the only person who may mark it, because the damage from marking somebody else's notification read is that they never see it.
+    ///
+    /// - Remark: HTTP `PATCH /api/v1/notifications/{notificationId}/read`.
+    /// - Remark: Generated from `#/paths//api/v1/notifications/{notificationId}/read/patch(NotificationController_markAsRead)`.
+    package func NotificationController_markAsRead(
+        path: Operations.NotificationController_markAsRead.Input.Path,
+        headers: Operations.NotificationController_markAsRead.Input.Headers = .init()
+    ) async throws -> Operations.NotificationController_markAsRead.Output {
+        try await NotificationController_markAsRead(Operations.NotificationController_markAsRead.Input(
+            path: path,
+            headers: headers
+        ))
     }
     /// List projects as summaries, paginated and filtered
     ///
