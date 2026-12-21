@@ -749,6 +749,123 @@ extension Components {
                 case total
             }
         }
+        /// An in-app notification raised by an event in the leave workflow.
+        ///
+        /// - Remark: Generated from `#/components/schemas/NotificationDto`.
+        package struct NotificationDto: Codable, Hashable, Sendable {
+            /// URL the client should navigate to when the notification is opened. Null where the sender supplied none, leaving the notification with nothing to open.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/actionUrl`.
+            package var actionUrl: Swift.String?
+            /// Time the notification was created.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/createdAt`.
+            package var createdAt: Foundation.Date?
+            /// Id of the entity this notification refers to. Null whenever entityType is, since the two are set together.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/entityId`.
+            package var entityId: Swift.Int64?
+            /// Type of the entity this notification refers to. The leave senders always set it, but a notification raised through the generic delivery seam carries whatever the sender put in the draft, which may be nothing.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/entityType`.
+            package var entityType: Swift.String?
+            /// Id of the notification.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/id`.
+            package var id: Swift.Int64?
+            /// Whether the notification has been read.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/isRead`.
+            package var isRead: Swift.Bool?
+            /// Full notification message.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/message`.
+            package var message: Swift.String?
+            /// Type of event that raised the notification.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/notificationType`.
+            @frozen package enum notificationTypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case LEAVE_REQUEST_SUBMITTED = "LEAVE_REQUEST_SUBMITTED"
+                case LEAVE_PENDING_APPROVAL = "LEAVE_PENDING_APPROVAL"
+                case LEAVE_APPROVED = "LEAVE_APPROVED"
+                case LEAVE_REJECTED = "LEAVE_REJECTED"
+                case LEAVE_CANCELLED = "LEAVE_CANCELLED"
+                case LEAVE_BALANCE_LOW = "LEAVE_BALANCE_LOW"
+                case LEAVE_REMINDER = "LEAVE_REMINDER"
+                case APPROVAL_DELEGATED = "APPROVAL_DELEGATED"
+                case MATERIAL_LOW_STOCK = "MATERIAL_LOW_STOCK"
+                case DOCUMENT_REVERSAL_APPROVED = "DOCUMENT_REVERSAL_APPROVED"
+                case DOCUMENT_REVERSAL_REJECTED = "DOCUMENT_REVERSAL_REJECTED"
+            }
+            /// Type of event that raised the notification.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/notificationType`.
+            package var notificationType: Components.Schemas.NotificationDto.notificationTypePayload?
+            /// Time the notification was read. Null until it is marked read.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/readAt`.
+            package var readAt: Foundation.Date?
+            /// Id of the employee the notification is addressed to.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/recipientId`.
+            package var recipientId: Swift.Int64?
+            /// Short title of the notification.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationDto/title`.
+            package var title: Swift.String?
+            /// Creates a new `NotificationDto`.
+            ///
+            /// - Parameters:
+            ///   - actionUrl: URL the client should navigate to when the notification is opened. Null where the sender supplied none, leaving the notification with nothing to open.
+            ///   - createdAt: Time the notification was created.
+            ///   - entityId: Id of the entity this notification refers to. Null whenever entityType is, since the two are set together.
+            ///   - entityType: Type of the entity this notification refers to. The leave senders always set it, but a notification raised through the generic delivery seam carries whatever the sender put in the draft, which may be nothing.
+            ///   - id: Id of the notification.
+            ///   - isRead: Whether the notification has been read.
+            ///   - message: Full notification message.
+            ///   - notificationType: Type of event that raised the notification.
+            ///   - readAt: Time the notification was read. Null until it is marked read.
+            ///   - recipientId: Id of the employee the notification is addressed to.
+            ///   - title: Short title of the notification.
+            package init(
+                actionUrl: Swift.String? = nil,
+                createdAt: Foundation.Date? = nil,
+                entityId: Swift.Int64? = nil,
+                entityType: Swift.String? = nil,
+                id: Swift.Int64? = nil,
+                isRead: Swift.Bool? = nil,
+                message: Swift.String? = nil,
+                notificationType: Components.Schemas.NotificationDto.notificationTypePayload? = nil,
+                readAt: Foundation.Date? = nil,
+                recipientId: Swift.Int64? = nil,
+                title: Swift.String? = nil
+            ) {
+                self.actionUrl = actionUrl
+                self.createdAt = createdAt
+                self.entityId = entityId
+                self.entityType = entityType
+                self.id = id
+                self.isRead = isRead
+                self.message = message
+                self.notificationType = notificationType
+                self.readAt = readAt
+                self.recipientId = recipientId
+                self.title = title
+            }
+            package enum CodingKeys: String, CodingKey {
+                case actionUrl
+                case createdAt
+                case entityId
+                case entityType
+                case id
+                case isRead
+                case message
+                case notificationType
+                case readAt
+                case recipientId
+                case title
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/OrganizationDto`.
         package struct OrganizationDto: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/OrganizationDto/attachments`.
@@ -842,6 +959,83 @@ extension Components {
                 case organizationPhone
                 case organizationWebsite
                 case projects
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PageNotificationDto`.
+        package struct PageNotificationDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PageNotificationDto/content`.
+            package var content: [Components.Schemas.NotificationDto]?
+            /// - Remark: Generated from `#/components/schemas/PageNotificationDto/empty`.
+            package var empty: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageNotificationDto/first`.
+            package var first: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageNotificationDto/last`.
+            package var last: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageNotificationDto/number`.
+            package var number: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageNotificationDto/numberOfElements`.
+            package var numberOfElements: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageNotificationDto/pageable`.
+            package var pageable: Components.Schemas.PageableObject?
+            /// - Remark: Generated from `#/components/schemas/PageNotificationDto/size`.
+            package var size: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageNotificationDto/sort`.
+            package var sort: Components.Schemas.SortObject?
+            /// - Remark: Generated from `#/components/schemas/PageNotificationDto/totalElements`.
+            package var totalElements: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PageNotificationDto/totalPages`.
+            package var totalPages: Swift.Int32?
+            /// Creates a new `PageNotificationDto`.
+            ///
+            /// - Parameters:
+            ///   - content:
+            ///   - empty:
+            ///   - first:
+            ///   - last:
+            ///   - number:
+            ///   - numberOfElements:
+            ///   - pageable:
+            ///   - size:
+            ///   - sort:
+            ///   - totalElements:
+            ///   - totalPages:
+            package init(
+                content: [Components.Schemas.NotificationDto]? = nil,
+                empty: Swift.Bool? = nil,
+                first: Swift.Bool? = nil,
+                last: Swift.Bool? = nil,
+                number: Swift.Int32? = nil,
+                numberOfElements: Swift.Int32? = nil,
+                pageable: Components.Schemas.PageableObject? = nil,
+                size: Swift.Int32? = nil,
+                sort: Components.Schemas.SortObject? = nil,
+                totalElements: Swift.Int64? = nil,
+                totalPages: Swift.Int32? = nil
+            ) {
+                self.content = content
+                self.empty = empty
+                self.first = first
+                self.last = last
+                self.number = number
+                self.numberOfElements = numberOfElements
+                self.pageable = pageable
+                self.size = size
+                self.sort = sort
+                self.totalElements = totalElements
+                self.totalPages = totalPages
+            }
+            package enum CodingKeys: String, CodingKey {
+                case content
+                case empty
+                case first
+                case last
+                case number
+                case numberOfElements
+                case pageable
+                case size
+                case sort
+                case totalElements
+                case totalPages
             }
         }
         /// - Remark: Generated from `#/components/schemas/PageProjectSummaryDto`.

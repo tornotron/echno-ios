@@ -29,6 +29,10 @@ filter:
     # `Users` is one of the six tags shared by a mobile and a web controller,
     # so this pulls both families in until the backend suffixes the web one.
     - Users
+    # The notifications inbox and Home's bell. Mobile only: the web
+    # controller has its own "Notifications (Web)" tag, so this brings no
+    # web operations in.
+    - Notifications
   # Single operations, for a module that needs one or two of a tag's
   # operations. A whole tag brings every operation and schema under it:
   # `Projects` alone would more than double the generated client, with
