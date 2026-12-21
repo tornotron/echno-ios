@@ -24,10 +24,13 @@ extension SessionController {
     ///   - user: What loading the profile answers.
     ///   - organizations: What loading the memberships answers.
     ///   - projects: What loading the projects answers, as one page.
+    ///   - notifications: What loading the inbox answers, as one page. The
+    ///     unread count follows it; a failure fails both.
     static func preview(
         user: Result<User, any Error> = .success(.preview),
         organizations: Result<[Organization], any Error> = .success([.preview]),
-        projects: Result<[ProjectSummary], any Error> = .success(ProjectSummary.previews)
+        projects: Result<[ProjectSummary], any Error> = .success(ProjectSummary.previews),
+        notifications: Result<[InboxNotification], any Error> = .success(InboxNotification.previews)
     ) -> SessionController {
         make(
             configuration: KeycloakConfiguration(
@@ -42,7 +45,8 @@ extension SessionController {
             organizationLoader: PreviewOrganizations(result: organizations),
             projectLoader: PreviewProjects(result: projects),
             issueLoader: PreviewIssues(),
-            attentionLoader: PreviewAttention()
+            attentionLoader: PreviewAttention(),
+            notificationLoader: PreviewNotifications(result: notifications)
         )
     }
 }
@@ -109,6 +113,38 @@ private struct PreviewIssues: IssueCountLoading {
 
 /// Two leave requests to approve and an expiring document; no attendance
 /// queue, as for a role that approves no attendance.
+extension InboxNotification {
+    /// Notifications to show in previews: two unread, then older ones read.
+    static let previews = [
+        InboxNotification(
+            id: 3, kind: .leavePendingApproval, title: "Leave request pending your approval",
+            message: "Ravi Kumar has requested 2.5 days of Casual Leave from 14 Sep to 16 Sep",
+            createdAt: .now.addingTimeInterval(-5 * 60)
+        ),
+        InboxNotification(
+            id: 2, kind: .materialLowStock, title: "Material running low",
+            message: "Cement (OPC 53) at Tower B is below its reorder level", createdAt: .now.addingTimeInterval(-3 * 3600)
+        ),
+        InboxNotification(
+            id: 1, kind: .leaveApproved, title: "Leave approved",
+            message: "Your leave from 2 Sep was approved", isRead: true, createdAt: .now.addingTimeInterval(-30 * 3600)
+        ),
+    ]
+}
+
+private struct PreviewNotifications: NotificationLoading, UnreadCountLoading {
+    let result: Result<[InboxNotification], any Error>
+
+    func notifications(page: Int, size: Int, unreadOnly: Bool) async throws -> Page<InboxNotification> {
+        let items = try result.get().filter { !unreadOnly || !$0.isRead }
+        return Page(items: page == 0 ? items : [], number: page, hasMore: false, totalCount: items.count)
+    }
+
+    func markAsRead(_ id: Int64) async throws {}
+    func markAllAsRead() async throws -> Int { try result.get().count { !$0.isRead } }
+    func unreadCount() async throws -> Int { try result.get().count { !$0.isRead } }
+}
+
 private struct PreviewAttention: AttentionLoading {
     func pendingLeaveApprovals() async throws -> Int { 2 }
     func pendingAttendanceApprovals() async throws -> Int { throw APIError(message: "No queue", status: 403) }

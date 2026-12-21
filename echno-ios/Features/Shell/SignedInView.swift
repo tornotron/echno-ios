@@ -43,6 +43,8 @@ struct SignedInView: View {
         .environment(session.portfolio)
         .environment(session.issues)
         .environment(session.attention)
+        .environment(session.notifications)
+        .environment(session.unreadNotifications)
         .task { await session.loadWorkspace() }
     }
 
