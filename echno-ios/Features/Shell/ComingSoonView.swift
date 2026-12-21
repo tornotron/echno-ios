@@ -65,7 +65,7 @@ struct ComingSoonView: View {
     // The account button reads the session and its stores.
     @Previewable @State var session = SessionController.preview()
     NavigationStack {
-        ComingSoonView(title: "Notifications", message: "Updates from your projects will appear here.", isTabRoot: true)
+        ComingSoonView(title: "Scan", message: "Scanning on site will be available here in a later update.", isTabRoot: true)
     }
     .environment(session)
     .environment(session.users)

@@ -81,9 +81,7 @@ struct MainShell: View {
                 ComingSoonView(title: tab.title, message: "Scanning on site will be available here in a later update.", isTabRoot: true)
             }
         case .notifications:
-            accountStack(for: tab) {
-                ComingSoonView(title: tab.title, message: "Updates from your projects will appear here.", isTabRoot: true)
-            }
+            accountStack(for: tab) { NotificationListView() }
         case .menu:
             // Owns its stack: its rows push programmatically.
             MenuView { selection = .projects }
