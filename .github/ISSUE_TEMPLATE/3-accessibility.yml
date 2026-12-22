@@ -1,0 +1,36 @@
+name: Accessibility problem
+description: Something is hard or impossible to use with VoiceOver, larger text, Switch Control or another assistive setting.
+labels: ["accessibility", "bug"]
+body:
+  - type: input
+    id: screen
+    attributes:
+      label: Screen
+      placeholder: Create Account
+    validations:
+      required: true
+  - type: checkboxes
+    id: settings
+    attributes:
+      label: Settings in use
+      options:
+        - label: VoiceOver
+        - label: Larger Text (Dynamic Type)
+        - label: Dark Mode
+        - label: Increase Contrast or Reduce Transparency
+        - label: Switch Control, Voice Control or Full Keyboard Access
+        - label: Other (describe below)
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What you heard, saw or couldn't reach, and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and iOS version
+      placeholder: iPhone 16, iOS 27.0
+    validations:
+      required: true
