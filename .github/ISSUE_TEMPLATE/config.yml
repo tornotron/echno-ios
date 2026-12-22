@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Backend or API problem
+    url: https://github.com/tornotron/echno-backend/issues
+    about: Wrong data or errors from the server itself belong in the backend repository.
+  - name: Security vulnerability
+    url: https://github.com/tornotron/echno-ios/security/advisories/new
+    about: Report it privately, never in a public issue.
