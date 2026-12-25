@@ -151,10 +151,10 @@ struct InspectionDetailView: View {
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Echno.foreground)
             VStack(alignment: .leading, spacing: Echno.Space.xs) {
-                ForEach(details(inspection), id: \.0) { label, value in
+                ForEach(details(inspection), id: \.0) { row in
                     HStack(alignment: .firstTextBaseline) {
-                        Text(label).foregroundStyle(Echno.mutedForeground).frame(width: 96, alignment: .leading)
-                        Text(value).foregroundStyle(Echno.foreground)
+                        Text(row.0).foregroundStyle(Echno.mutedForeground).frame(width: 96, alignment: .leading)
+                        Text(row.1).foregroundStyle(Echno.foreground)
                     }
                     .font(.subheadline)
                 }
