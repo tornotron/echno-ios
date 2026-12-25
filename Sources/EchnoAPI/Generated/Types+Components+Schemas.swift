@@ -27,6 +27,35 @@ extension Components {
                 case message
             }
         }
+        /// Payload to assign a non-conformance report to a site engineer.
+        ///
+        /// - Remark: Generated from `#/components/schemas/AssignNcrRequest`.
+        package struct AssignNcrRequest: Codable, Hashable, Sendable {
+            /// Id of the site engineer who owns the corrective work.
+            ///
+            /// - Remark: Generated from `#/components/schemas/AssignNcrRequest/siteEngineerId`.
+            package var siteEngineerId: Swift.Int64
+            /// Date the corrective work is due.
+            ///
+            /// - Remark: Generated from `#/components/schemas/AssignNcrRequest/targetDate`.
+            package var targetDate: Swift.String?
+            /// Creates a new `AssignNcrRequest`.
+            ///
+            /// - Parameters:
+            ///   - siteEngineerId: Id of the site engineer who owns the corrective work.
+            ///   - targetDate: Date the corrective work is due.
+            package init(
+                siteEngineerId: Swift.Int64,
+                targetDate: Swift.String? = nil
+            ) {
+                self.siteEngineerId = siteEngineerId
+                self.targetDate = targetDate
+            }
+            package enum CodingKeys: String, CodingKey {
+                case siteEngineerId
+                case targetDate
+            }
+        }
         /// A file attached to an entity, with a short-lived download URL and, where the file is a document rather than a photo, what kind of document it is and when it stops being valid.
         ///
         /// - Remark: Generated from `#/components/schemas/AttachmentDto`.
@@ -75,6 +104,10 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/AttachmentDto/issuedOn`.
             package var issuedOn: Swift.String?
+            /// Whether the client or owner of the file's project may read it. Clients and owners are only ever shown shared files.
+            ///
+            /// - Remark: Generated from `#/components/schemas/AttachmentDto/sharedWithClient`.
+            package var sharedWithClient: Swift.Bool?
             /// When the attachment record was last updated.
             ///
             /// - Remark: Generated from `#/components/schemas/AttachmentDto/updatedAt`.
@@ -97,6 +130,7 @@ extension Components {
             ///   - fileSize: Size of the file in bytes.
             ///   - id: Database id of the attachment.
             ///   - issuedOn: Date the document was issued.
+            ///   - sharedWithClient: Whether the client or owner of the file's project may read it. Clients and owners are only ever shown shared files.
             ///   - updatedAt: When the attachment record was last updated.
             ///   - url: Time-limited download URL for the stored file.
             package init(
@@ -111,6 +145,7 @@ extension Components {
                 fileSize: Swift.Int64? = nil,
                 id: Swift.Int64? = nil,
                 issuedOn: Swift.String? = nil,
+                sharedWithClient: Swift.Bool? = nil,
                 updatedAt: Swift.String? = nil,
                 url: Swift.String? = nil
             ) {
@@ -125,6 +160,7 @@ extension Components {
                 self.fileSize = fileSize
                 self.id = id
                 self.issuedOn = issuedOn
+                self.sharedWithClient = sharedWithClient
                 self.updatedAt = updatedAt
                 self.url = url
             }
@@ -140,6 +176,7 @@ extension Components {
                 case fileSize
                 case id
                 case issuedOn
+                case sharedWithClient
                 case updatedAt
                 case url
             }
@@ -195,6 +232,558 @@ extension Components {
                 case id
                 case image
                 case name
+            }
+        }
+        /// Payload to schedule a new inspection, with its checklist items and any defects already known at scheduling time.
+        ///
+        /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest`.
+        package struct CreateInspectionRequest: Codable, Hashable, Sendable {
+            /// Actual end time of the inspection, once carried out.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/actualEndTime`.
+            package var actualEndTime: Foundation.Date?
+            /// Actual start time of the inspection, once carried out.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/actualStartTime`.
+            package var actualStartTime: Foundation.Date?
+            /// Specific area inspected within the location.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/areaInspected`.
+            package var areaInspected: Swift.String?
+            /// Names of other attendees present.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/attendees`.
+            package var attendees: [Swift.String]?
+            /// Top-level grouping the inspection belongs to. Derived from the type when omitted.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/category`.
+            @frozen package enum categoryPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case safety = "safety"
+                case qa_hyphen_qc = "qa-qc"
+                case compliance = "compliance"
+                case other = "other"
+            }
+            /// Top-level grouping the inspection belongs to. Derived from the type when omitted.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/category`.
+            package var category: Components.Schemas.CreateInspectionRequest.categoryPayload?
+            /// Checklist items covered by the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/checkItems`.
+            package var checkItems: [Components.Schemas.InspectionCheckItemRequest]?
+            /// Name of the client's representative present at the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/clientRepresentative`.
+            package var clientRepresentative: Swift.String?
+            /// Id of the contractor whose work is being inspected, if applicable.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/contractorId`.
+            package var contractorId: Swift.Int64?
+            /// Defects identified during the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/defects`.
+            package var defects: [Components.Schemas.InspectionDefectRequest]?
+            /// Reference to the drawing used during the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/drawingReference`.
+            package var drawingReference: Swift.String?
+            /// Duration of the inspection in minutes.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/duration`.
+            package var duration: Swift.Int32?
+            /// Id of the employee performing the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/inspectorId`.
+            package var inspectorId: Swift.Int64
+            /// Site or building location of the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/location`.
+            package var location: Swift.String?
+            /// Id of the project this inspection is against.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/projectId`.
+            package var projectId: Swift.Int64?
+            /// Date the inspection is scheduled for.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/scheduledDate`.
+            package var scheduledDate: Swift.String
+            /// Scheduled time of day.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/scheduledTime`.
+            package var scheduledTime: Swift.String?
+            /// Site structure node the inspection covers, any level of the project's tree. Null keeps the free-text location, areaInspected and drawingReference as the only place; with a node set they read as a location note.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/spatialNodeId`.
+            package var spatialNodeId: Swift.String?
+            /// Ambient temperature at the time of inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/temperature`.
+            package var temperature: Swift.String?
+            /// Short title of the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/title`.
+            package var title: Swift.String
+            /// QA/QC stage or trade the inspection covers, as its slug. Left unset for safety and compliance inspections. Resolved against the organization's trades; tradeId may be sent instead.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/trade`.
+            package var trade: Swift.String?
+            /// Id of the organization's trade row. Takes precedence over trade when both are sent.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/tradeId`.
+            package var tradeId: Swift.String?
+            /// Category of inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/type`.
+            @frozen package enum _typePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case safety = "safety"
+                case quality = "quality"
+                case progress = "progress"
+                case final = "final"
+                case structural = "structural"
+                case electrical = "electrical"
+                case plumbing = "plumbing"
+                case finishing = "finishing"
+                case compliance = "compliance"
+            }
+            /// Category of inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/type`.
+            package var _type: Components.Schemas.CreateInspectionRequest._typePayload
+            /// Weather conditions at the time of inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateInspectionRequest/weatherConditions`.
+            package var weatherConditions: Swift.String?
+            /// Creates a new `CreateInspectionRequest`.
+            ///
+            /// - Parameters:
+            ///   - actualEndTime: Actual end time of the inspection, once carried out.
+            ///   - actualStartTime: Actual start time of the inspection, once carried out.
+            ///   - areaInspected: Specific area inspected within the location.
+            ///   - attendees: Names of other attendees present.
+            ///   - category: Top-level grouping the inspection belongs to. Derived from the type when omitted.
+            ///   - checkItems: Checklist items covered by the inspection.
+            ///   - clientRepresentative: Name of the client's representative present at the inspection.
+            ///   - contractorId: Id of the contractor whose work is being inspected, if applicable.
+            ///   - defects: Defects identified during the inspection.
+            ///   - drawingReference: Reference to the drawing used during the inspection.
+            ///   - duration: Duration of the inspection in minutes.
+            ///   - inspectorId: Id of the employee performing the inspection.
+            ///   - location: Site or building location of the inspection.
+            ///   - projectId: Id of the project this inspection is against.
+            ///   - scheduledDate: Date the inspection is scheduled for.
+            ///   - scheduledTime: Scheduled time of day.
+            ///   - spatialNodeId: Site structure node the inspection covers, any level of the project's tree. Null keeps the free-text location, areaInspected and drawingReference as the only place; with a node set they read as a location note.
+            ///   - temperature: Ambient temperature at the time of inspection.
+            ///   - title: Short title of the inspection.
+            ///   - trade: QA/QC stage or trade the inspection covers, as its slug. Left unset for safety and compliance inspections. Resolved against the organization's trades; tradeId may be sent instead.
+            ///   - tradeId: Id of the organization's trade row. Takes precedence over trade when both are sent.
+            ///   - _type: Category of inspection.
+            ///   - weatherConditions: Weather conditions at the time of inspection.
+            package init(
+                actualEndTime: Foundation.Date? = nil,
+                actualStartTime: Foundation.Date? = nil,
+                areaInspected: Swift.String? = nil,
+                attendees: [Swift.String]? = nil,
+                category: Components.Schemas.CreateInspectionRequest.categoryPayload? = nil,
+                checkItems: [Components.Schemas.InspectionCheckItemRequest]? = nil,
+                clientRepresentative: Swift.String? = nil,
+                contractorId: Swift.Int64? = nil,
+                defects: [Components.Schemas.InspectionDefectRequest]? = nil,
+                drawingReference: Swift.String? = nil,
+                duration: Swift.Int32? = nil,
+                inspectorId: Swift.Int64,
+                location: Swift.String? = nil,
+                projectId: Swift.Int64? = nil,
+                scheduledDate: Swift.String,
+                scheduledTime: Swift.String? = nil,
+                spatialNodeId: Swift.String? = nil,
+                temperature: Swift.String? = nil,
+                title: Swift.String,
+                trade: Swift.String? = nil,
+                tradeId: Swift.String? = nil,
+                _type: Components.Schemas.CreateInspectionRequest._typePayload,
+                weatherConditions: Swift.String? = nil
+            ) {
+                self.actualEndTime = actualEndTime
+                self.actualStartTime = actualStartTime
+                self.areaInspected = areaInspected
+                self.attendees = attendees
+                self.category = category
+                self.checkItems = checkItems
+                self.clientRepresentative = clientRepresentative
+                self.contractorId = contractorId
+                self.defects = defects
+                self.drawingReference = drawingReference
+                self.duration = duration
+                self.inspectorId = inspectorId
+                self.location = location
+                self.projectId = projectId
+                self.scheduledDate = scheduledDate
+                self.scheduledTime = scheduledTime
+                self.spatialNodeId = spatialNodeId
+                self.temperature = temperature
+                self.title = title
+                self.trade = trade
+                self.tradeId = tradeId
+                self._type = _type
+                self.weatherConditions = weatherConditions
+            }
+            package enum CodingKeys: String, CodingKey {
+                case actualEndTime
+                case actualStartTime
+                case areaInspected
+                case attendees
+                case category
+                case checkItems
+                case clientRepresentative
+                case contractorId
+                case defects
+                case drawingReference
+                case duration
+                case inspectorId
+                case location
+                case projectId
+                case scheduledDate
+                case scheduledTime
+                case spatialNodeId
+                case temperature
+                case title
+                case trade
+                case tradeId
+                case _type = "type"
+                case weatherConditions
+            }
+        }
+        /// Payload to raise a non-conformance report against an inspection.
+        ///
+        /// - Remark: Generated from `#/components/schemas/CreateNcrRequest`.
+        package struct CreateNcrRequest: Codable, Hashable, Sendable {
+            /// Id of the specific defect this NCR is about, when it is about one. Omit to raise it against the inspection as a whole.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateNcrRequest/defectId`.
+            package var defectId: Swift.String?
+            /// What does not conform, and against what requirement.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateNcrRequest/description`.
+            package var description: Swift.String
+            /// Id of the inspection the non-conformance was found on.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateNcrRequest/inspectionId`.
+            package var inspectionId: Swift.String
+            /// Severity of the non-conformance.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateNcrRequest/severity`.
+            @frozen package enum severityPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case critical = "critical"
+                case major = "major"
+                case minor = "minor"
+            }
+            /// Severity of the non-conformance.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateNcrRequest/severity`.
+            package var severity: Components.Schemas.CreateNcrRequest.severityPayload?
+            /// Id of the site engineer the corrective work is assigned to. Naming one here moves the NCR straight to assigned.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateNcrRequest/siteEngineerId`.
+            package var siteEngineerId: Swift.Int64?
+            /// Date the corrective work is due.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateNcrRequest/targetDate`.
+            package var targetDate: Swift.String?
+            /// Short title of the non-conformance.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateNcrRequest/title`.
+            package var title: Swift.String
+            /// Creates a new `CreateNcrRequest`.
+            ///
+            /// - Parameters:
+            ///   - defectId: Id of the specific defect this NCR is about, when it is about one. Omit to raise it against the inspection as a whole.
+            ///   - description: What does not conform, and against what requirement.
+            ///   - inspectionId: Id of the inspection the non-conformance was found on.
+            ///   - severity: Severity of the non-conformance.
+            ///   - siteEngineerId: Id of the site engineer the corrective work is assigned to. Naming one here moves the NCR straight to assigned.
+            ///   - targetDate: Date the corrective work is due.
+            ///   - title: Short title of the non-conformance.
+            package init(
+                defectId: Swift.String? = nil,
+                description: Swift.String,
+                inspectionId: Swift.String,
+                severity: Components.Schemas.CreateNcrRequest.severityPayload? = nil,
+                siteEngineerId: Swift.Int64? = nil,
+                targetDate: Swift.String? = nil,
+                title: Swift.String
+            ) {
+                self.defectId = defectId
+                self.description = description
+                self.inspectionId = inspectionId
+                self.severity = severity
+                self.siteEngineerId = siteEngineerId
+                self.targetDate = targetDate
+                self.title = title
+            }
+            package enum CodingKeys: String, CodingKey {
+                case defectId
+                case description
+                case inspectionId
+                case severity
+                case siteEngineerId
+                case targetDate
+                case title
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CurrentUserAccessDto`.
+        package struct CurrentUserAccessDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CurrentUserAccessDto/employeeId`.
+            package var employeeId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/CurrentUserAccessDto/grants`.
+            package struct grantsPayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                package var additionalProperties: [String: [Swift.String]]
+                /// Creates a new `grantsPayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                package init(additionalProperties: [String: [Swift.String]] = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                package func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/CurrentUserAccessDto/grants`.
+            package var grants: Components.Schemas.CurrentUserAccessDto.grantsPayload?
+            /// - Remark: Generated from `#/components/schemas/CurrentUserAccessDto/organizationId`.
+            package var organizationId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/CurrentUserAccessDto/projectGrants`.
+            package struct projectGrantsPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/CurrentUserAccessDto/projectGrants/additionalProperties`.
+                package struct additionalPropertiesPayload: Codable, Hashable, Sendable {
+                    /// A container of undocumented properties.
+                    package var additionalProperties: [String: [Swift.String]]
+                    /// Creates a new `additionalPropertiesPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - additionalProperties: A container of undocumented properties.
+                    package init(additionalProperties: [String: [Swift.String]] = .init()) {
+                        self.additionalProperties = additionalProperties
+                    }
+                    package init(from decoder: any Swift.Decoder) throws {
+                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                    }
+                    package func encode(to encoder: any Swift.Encoder) throws {
+                        try encoder.encodeAdditionalProperties(additionalProperties)
+                    }
+                }
+                /// A container of undocumented properties.
+                package var additionalProperties: [String: Components.Schemas.CurrentUserAccessDto.projectGrantsPayload.additionalPropertiesPayload]
+                /// Creates a new `projectGrantsPayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                package init(additionalProperties: [String: Components.Schemas.CurrentUserAccessDto.projectGrantsPayload.additionalPropertiesPayload] = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                package func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/CurrentUserAccessDto/projectGrants`.
+            package var projectGrants: Components.Schemas.CurrentUserAccessDto.projectGrantsPayload?
+            /// Creates a new `CurrentUserAccessDto`.
+            ///
+            /// - Parameters:
+            ///   - employeeId:
+            ///   - grants:
+            ///   - organizationId:
+            ///   - projectGrants:
+            package init(
+                employeeId: Swift.Int64? = nil,
+                grants: Components.Schemas.CurrentUserAccessDto.grantsPayload? = nil,
+                organizationId: Swift.Int64? = nil,
+                projectGrants: Components.Schemas.CurrentUserAccessDto.projectGrantsPayload? = nil
+            ) {
+                self.employeeId = employeeId
+                self.grants = grants
+                self.organizationId = organizationId
+                self.projectGrants = projectGrants
+            }
+            package enum CodingKeys: String, CodingKey {
+                case employeeId
+                case grants
+                case organizationId
+                case projectGrants
+            }
+        }
+        /// A mark drawn over one defect photo. Coordinates are fractions of the image width and height, so the mark holds its place at any rendered size.
+        ///
+        /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto`.
+        package struct DefectPhotoAnnotationDto: Codable, Hashable, Sendable {
+            /// Employee who drew the mark, resolved from the signed-in user's employee record in the current organization. Null where that user has no employee record.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/createdById`.
+            package var createdById: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/id`.
+            package var id: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/inspectionId`.
+            package var inspectionId: Swift.String?
+            /// Caption printed against the mark. Null where the mark was drawn without one.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/label`.
+            package var label: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/lineOrder`.
+            package var lineOrder: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/photo`.
+            package var photo: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/shape`.
+            @frozen package enum shapePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case rectangle = "rectangle"
+                case ellipse = "ellipse"
+                case arrow = "arrow"
+            }
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/shape`.
+            package var shape: Components.Schemas.DefectPhotoAnnotationDto.shapePayload?
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/x1`.
+            package var x1: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/x2`.
+            package var x2: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/y1`.
+            package var y1: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationDto/y2`.
+            package var y2: Swift.Double?
+            /// Creates a new `DefectPhotoAnnotationDto`.
+            ///
+            /// - Parameters:
+            ///   - createdById: Employee who drew the mark, resolved from the signed-in user's employee record in the current organization. Null where that user has no employee record.
+            ///   - id:
+            ///   - inspectionId:
+            ///   - label: Caption printed against the mark. Null where the mark was drawn without one.
+            ///   - lineOrder:
+            ///   - photo:
+            ///   - shape:
+            ///   - x1:
+            ///   - x2:
+            ///   - y1:
+            ///   - y2:
+            package init(
+                createdById: Swift.Int64? = nil,
+                id: Swift.String? = nil,
+                inspectionId: Swift.String? = nil,
+                label: Swift.String? = nil,
+                lineOrder: Swift.Int32? = nil,
+                photo: Swift.String? = nil,
+                shape: Components.Schemas.DefectPhotoAnnotationDto.shapePayload? = nil,
+                x1: Swift.Double? = nil,
+                x2: Swift.Double? = nil,
+                y1: Swift.Double? = nil,
+                y2: Swift.Double? = nil
+            ) {
+                self.createdById = createdById
+                self.id = id
+                self.inspectionId = inspectionId
+                self.label = label
+                self.lineOrder = lineOrder
+                self.photo = photo
+                self.shape = shape
+                self.x1 = x1
+                self.x2 = x2
+                self.y1 = y1
+                self.y2 = y2
+            }
+            package enum CodingKeys: String, CodingKey {
+                case createdById
+                case id
+                case inspectionId
+                case label
+                case lineOrder
+                case photo
+                case shape
+                case x1
+                case x2
+                case y1
+                case y2
+            }
+        }
+        /// A mark to draw over one defect photo, positioned as fractions of the image.
+        ///
+        /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationRequest`.
+        package struct DefectPhotoAnnotationRequest: Codable, Hashable, Sendable {
+            /// What the mark points out, printed beside it on the report.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationRequest/label`.
+            package var label: Swift.String?
+            /// The photo to draw on, exactly as it appears in the defect's photos list.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationRequest/photo`.
+            package var photo: Swift.String
+            /// Shape of the mark.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationRequest/shape`.
+            @frozen package enum shapePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case rectangle = "rectangle"
+                case ellipse = "ellipse"
+                case arrow = "arrow"
+            }
+            /// Shape of the mark.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationRequest/shape`.
+            package var shape: Components.Schemas.DefectPhotoAnnotationRequest.shapePayload
+            /// First point, x, as a fraction of the image width. A corner for a box shape, the tail for an arrow.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationRequest/x1`.
+            package var x1: Swift.Double
+            /// Second point, x. The opposite corner for a box shape, the head for an arrow.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationRequest/x2`.
+            package var x2: Swift.Double
+            /// First point, y, as a fraction of the image height.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationRequest/y1`.
+            package var y1: Swift.Double
+            /// Second point, y.
+            ///
+            /// - Remark: Generated from `#/components/schemas/DefectPhotoAnnotationRequest/y2`.
+            package var y2: Swift.Double
+            /// Creates a new `DefectPhotoAnnotationRequest`.
+            ///
+            /// - Parameters:
+            ///   - label: What the mark points out, printed beside it on the report.
+            ///   - photo: The photo to draw on, exactly as it appears in the defect's photos list.
+            ///   - shape: Shape of the mark.
+            ///   - x1: First point, x, as a fraction of the image width. A corner for a box shape, the tail for an arrow.
+            ///   - x2: Second point, x. The opposite corner for a box shape, the head for an arrow.
+            ///   - y1: First point, y, as a fraction of the image height.
+            ///   - y2: Second point, y.
+            package init(
+                label: Swift.String? = nil,
+                photo: Swift.String,
+                shape: Components.Schemas.DefectPhotoAnnotationRequest.shapePayload,
+                x1: Swift.Double,
+                x2: Swift.Double,
+                y1: Swift.Double,
+                y2: Swift.Double
+            ) {
+                self.label = label
+                self.photo = photo
+                self.shape = shape
+                self.x1 = x1
+                self.x2 = x2
+                self.y1 = y1
+                self.y2 = y2
+            }
+            package enum CodingKeys: String, CodingKey {
+                case label
+                case photo
+                case shape
+                case x1
+                case x2
+                case y1
+                case y2
             }
         }
         /// Full view of an employee, covering personal details, employment, reporting line, roles and status.
@@ -498,6 +1087,1318 @@ extension Components {
                 case updatedAt
             }
         }
+        /// - Remark: Generated from `#/components/schemas/EmployeeLookupDto`.
+        package struct EmployeeLookupDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/EmployeeLookupDto/designation`.
+            package var designation: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/EmployeeLookupDto/employeeId`.
+            package var employeeId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/EmployeeLookupDto/employeeName`.
+            package var employeeName: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/EmployeeLookupDto/id`.
+            package var id: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/EmployeeLookupDto/organizationId`.
+            package var organizationId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/EmployeeLookupDto/status`.
+            @frozen package enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case active = "active"
+                case inactive = "inactive"
+                case onLeave = "onLeave"
+                case terminated = "terminated"
+                case resigned = "resigned"
+                case probation = "probation"
+                case suspended = "suspended"
+            }
+            /// - Remark: Generated from `#/components/schemas/EmployeeLookupDto/status`.
+            package var status: Components.Schemas.EmployeeLookupDto.statusPayload?
+            /// Creates a new `EmployeeLookupDto`.
+            ///
+            /// - Parameters:
+            ///   - designation:
+            ///   - employeeId:
+            ///   - employeeName:
+            ///   - id:
+            ///   - organizationId:
+            ///   - status:
+            package init(
+                designation: Swift.String? = nil,
+                employeeId: Swift.String? = nil,
+                employeeName: Swift.String? = nil,
+                id: Swift.Int64? = nil,
+                organizationId: Swift.Int64? = nil,
+                status: Components.Schemas.EmployeeLookupDto.statusPayload? = nil
+            ) {
+                self.designation = designation
+                self.employeeId = employeeId
+                self.employeeName = employeeName
+                self.id = id
+                self.organizationId = organizationId
+                self.status = status
+            }
+            package enum CodingKeys: String, CodingKey {
+                case designation
+                case employeeId
+                case employeeName
+                case id
+                case organizationId
+                case status
+            }
+        }
+        /// A checklist item within an inspection, as returned by the API.
+        ///
+        /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto`.
+        package struct InspectionCheckItemDto: Codable, Hashable, Sendable {
+            /// What makes the check point pass, copied from the checklist template when the inspection was created. Null where the template carried none.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/acceptanceCriterion`.
+            package var acceptanceCriterion: Swift.String?
+            /// IFC GlobalId of the BIM element the check point was carried out against. Copied from the payload, which no client fills in until the BIM viewer lands, so it is null on every row today.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/bimElementGuid`.
+            package var bimElementGuid: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/category`.
+            package var category: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/checkPoint`.
+            package var checkPoint: Swift.String?
+            /// Measured value minus the expected one, computed server-side on every save. Null wherever the two do not both parse as a number in the same unit, which is the normal case for a qualitative check point.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/deviation`.
+            package var deviation: Swift.Double?
+            /// Value expected per specification. Null on check points with no numeric target.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/expectedValue`.
+            package var expectedValue: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/id`.
+            package var id: Swift.String?
+            /// Measured value recorded on site. Null until a measurement is taken, and on qualitative check points that carry none.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/measurement`.
+            package var measurement: Swift.String?
+            /// A short-lived download URL for each entry of photos, in the same order, for displaying it. Signed for one hour; read the inspection again for fresh ones. An entry is null where the photo reference does not name an object Echno stores. Send photos, never these URLs, back on a save.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/photoUrls`.
+            package var photoUrls: [Swift.String]?
+            /// The check point's photos as stored: storage keys for photos added through the photo endpoints. Send this list back unchanged on a full save to keep them.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/photos`.
+            package var photos: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/photosRequired`.
+            package var photosRequired: Swift.Bool?
+            /// Priority of the check point. The service substitutes "medium" wherever a payload omits it, but the column permits null, so a row loaded outside the application can carry none.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/priority`.
+            package var priority: Swift.String?
+            /// Free-text remarks recorded against the check point. Null where none were recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/remarks`.
+            package var remarks: Swift.String?
+            /// Site structure node the check point covers, or null where only the free-text location was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/spatialNodeId`.
+            package var spatialNodeId: Swift.String?
+            /// Ordered ancestors from the building down to spatialNodeId, for a breadcrumb with no second call. Empty when spatialNodeId is null.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/spatialPath`.
+            package var spatialPath: [Components.Schemas.SpatialPathSegment]?
+            /// Reference specification for the check point. Null where none was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/specification`.
+            package var specification: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/status`.
+            @frozen package enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case passed = "passed"
+                case failed = "failed"
+                case not_hyphen_applicable = "not-applicable"
+                case pending = "pending"
+                case not_hyphen_done = "not-done"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/status`.
+            package var status: Components.Schemas.InspectionCheckItemDto.statusPayload?
+            /// Permitted band around the expected value, copied from the checklist template. Null where the template carried none.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemDto/tolerance`.
+            package var tolerance: Swift.String?
+            /// Creates a new `InspectionCheckItemDto`.
+            ///
+            /// - Parameters:
+            ///   - acceptanceCriterion: What makes the check point pass, copied from the checklist template when the inspection was created. Null where the template carried none.
+            ///   - bimElementGuid: IFC GlobalId of the BIM element the check point was carried out against. Copied from the payload, which no client fills in until the BIM viewer lands, so it is null on every row today.
+            ///   - category:
+            ///   - checkPoint:
+            ///   - deviation: Measured value minus the expected one, computed server-side on every save. Null wherever the two do not both parse as a number in the same unit, which is the normal case for a qualitative check point.
+            ///   - expectedValue: Value expected per specification. Null on check points with no numeric target.
+            ///   - id:
+            ///   - measurement: Measured value recorded on site. Null until a measurement is taken, and on qualitative check points that carry none.
+            ///   - photoUrls: A short-lived download URL for each entry of photos, in the same order, for displaying it. Signed for one hour; read the inspection again for fresh ones. An entry is null where the photo reference does not name an object Echno stores. Send photos, never these URLs, back on a save.
+            ///   - photos: The check point's photos as stored: storage keys for photos added through the photo endpoints. Send this list back unchanged on a full save to keep them.
+            ///   - photosRequired:
+            ///   - priority: Priority of the check point. The service substitutes "medium" wherever a payload omits it, but the column permits null, so a row loaded outside the application can carry none.
+            ///   - remarks: Free-text remarks recorded against the check point. Null where none were recorded.
+            ///   - spatialNodeId: Site structure node the check point covers, or null where only the free-text location was recorded.
+            ///   - spatialPath: Ordered ancestors from the building down to spatialNodeId, for a breadcrumb with no second call. Empty when spatialNodeId is null.
+            ///   - specification: Reference specification for the check point. Null where none was recorded.
+            ///   - status:
+            ///   - tolerance: Permitted band around the expected value, copied from the checklist template. Null where the template carried none.
+            package init(
+                acceptanceCriterion: Swift.String? = nil,
+                bimElementGuid: Swift.String? = nil,
+                category: Swift.String? = nil,
+                checkPoint: Swift.String? = nil,
+                deviation: Swift.Double? = nil,
+                expectedValue: Swift.String? = nil,
+                id: Swift.String? = nil,
+                measurement: Swift.String? = nil,
+                photoUrls: [Swift.String]? = nil,
+                photos: [Swift.String]? = nil,
+                photosRequired: Swift.Bool? = nil,
+                priority: Swift.String? = nil,
+                remarks: Swift.String? = nil,
+                spatialNodeId: Swift.String? = nil,
+                spatialPath: [Components.Schemas.SpatialPathSegment]? = nil,
+                specification: Swift.String? = nil,
+                status: Components.Schemas.InspectionCheckItemDto.statusPayload? = nil,
+                tolerance: Swift.String? = nil
+            ) {
+                self.acceptanceCriterion = acceptanceCriterion
+                self.bimElementGuid = bimElementGuid
+                self.category = category
+                self.checkPoint = checkPoint
+                self.deviation = deviation
+                self.expectedValue = expectedValue
+                self.id = id
+                self.measurement = measurement
+                self.photoUrls = photoUrls
+                self.photos = photos
+                self.photosRequired = photosRequired
+                self.priority = priority
+                self.remarks = remarks
+                self.spatialNodeId = spatialNodeId
+                self.spatialPath = spatialPath
+                self.specification = specification
+                self.status = status
+                self.tolerance = tolerance
+            }
+            package enum CodingKeys: String, CodingKey {
+                case acceptanceCriterion
+                case bimElementGuid
+                case category
+                case checkPoint
+                case deviation
+                case expectedValue
+                case id
+                case measurement
+                case photoUrls
+                case photos
+                case photosRequired
+                case priority
+                case remarks
+                case spatialNodeId
+                case spatialPath
+                case specification
+                case status
+                case tolerance
+            }
+        }
+        /// A single checklist item within an inspection.
+        ///
+        /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest`.
+        package struct InspectionCheckItemRequest: Codable, Hashable, Sendable {
+            /// What makes this check point pass, copied from the checklist template.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/acceptanceCriterion`.
+            package var acceptanceCriterion: Swift.String?
+            /// IFC GlobalId of the BIM element this check point covers, when the inspection was carried out against a model.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/bimElementGuid`.
+            package var bimElementGuid: Swift.String?
+            /// Grouping the check point belongs to.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/category`.
+            package var category: Swift.String
+            /// What is being checked.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/checkPoint`.
+            package var checkPoint: Swift.String
+            /// Value expected per specification.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/expectedValue`.
+            package var expectedValue: Swift.String?
+            /// Measured value recorded on site.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/measurement`.
+            package var measurement: Swift.String?
+            /// URLs or references of photos attached to this check point.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/photos`.
+            package var photos: [Swift.String]?
+            /// Whether supporting photos are required for this check point.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/photosRequired`.
+            package var photosRequired: Swift.Bool?
+            /// Priority of this check point.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/priority`.
+            package var priority: Swift.String?
+            /// Free-text remarks recorded against the check point. Mandatory when the status is not-done.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/remarks`.
+            package var remarks: Swift.String?
+            /// Site structure node the check point covers, a zone or element of the inspection's project. Null keeps the check point unplaced.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/spatialNodeId`.
+            package var spatialNodeId: Swift.String?
+            /// Reference specification or tolerance for the check point.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/specification`.
+            package var specification: Swift.String?
+            /// Result of the check. pending is the unanswered state and blocks submission; not-done records that the check could not be carried out and needs a remark.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/status`.
+            @frozen package enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case passed = "passed"
+                case failed = "failed"
+                case not_hyphen_applicable = "not-applicable"
+                case pending = "pending"
+                case not_hyphen_done = "not-done"
+            }
+            /// Result of the check. pending is the unanswered state and blocks submission; not-done records that the check could not be carried out and needs a remark.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/status`.
+            package var status: Components.Schemas.InspectionCheckItemRequest.statusPayload
+            /// Permitted band around the expected value.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionCheckItemRequest/tolerance`.
+            package var tolerance: Swift.String?
+            /// Creates a new `InspectionCheckItemRequest`.
+            ///
+            /// - Parameters:
+            ///   - acceptanceCriterion: What makes this check point pass, copied from the checklist template.
+            ///   - bimElementGuid: IFC GlobalId of the BIM element this check point covers, when the inspection was carried out against a model.
+            ///   - category: Grouping the check point belongs to.
+            ///   - checkPoint: What is being checked.
+            ///   - expectedValue: Value expected per specification.
+            ///   - measurement: Measured value recorded on site.
+            ///   - photos: URLs or references of photos attached to this check point.
+            ///   - photosRequired: Whether supporting photos are required for this check point.
+            ///   - priority: Priority of this check point.
+            ///   - remarks: Free-text remarks recorded against the check point. Mandatory when the status is not-done.
+            ///   - spatialNodeId: Site structure node the check point covers, a zone or element of the inspection's project. Null keeps the check point unplaced.
+            ///   - specification: Reference specification or tolerance for the check point.
+            ///   - status: Result of the check. pending is the unanswered state and blocks submission; not-done records that the check could not be carried out and needs a remark.
+            ///   - tolerance: Permitted band around the expected value.
+            package init(
+                acceptanceCriterion: Swift.String? = nil,
+                bimElementGuid: Swift.String? = nil,
+                category: Swift.String,
+                checkPoint: Swift.String,
+                expectedValue: Swift.String? = nil,
+                measurement: Swift.String? = nil,
+                photos: [Swift.String]? = nil,
+                photosRequired: Swift.Bool? = nil,
+                priority: Swift.String? = nil,
+                remarks: Swift.String? = nil,
+                spatialNodeId: Swift.String? = nil,
+                specification: Swift.String? = nil,
+                status: Components.Schemas.InspectionCheckItemRequest.statusPayload,
+                tolerance: Swift.String? = nil
+            ) {
+                self.acceptanceCriterion = acceptanceCriterion
+                self.bimElementGuid = bimElementGuid
+                self.category = category
+                self.checkPoint = checkPoint
+                self.expectedValue = expectedValue
+                self.measurement = measurement
+                self.photos = photos
+                self.photosRequired = photosRequired
+                self.priority = priority
+                self.remarks = remarks
+                self.spatialNodeId = spatialNodeId
+                self.specification = specification
+                self.status = status
+                self.tolerance = tolerance
+            }
+            package enum CodingKeys: String, CodingKey {
+                case acceptanceCriterion
+                case bimElementGuid
+                case category
+                case checkPoint
+                case expectedValue
+                case measurement
+                case photos
+                case photosRequired
+                case priority
+                case remarks
+                case spatialNodeId
+                case specification
+                case status
+                case tolerance
+            }
+        }
+        /// A defect identified during an inspection, as returned by the API.
+        ///
+        /// - Remark: Generated from `#/components/schemas/InspectionDefectDto`.
+        package struct InspectionDefectDto: Codable, Hashable, Sendable {
+            /// Grouping the defect belongs to. Null where none was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/category`.
+            package var category: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/correctiveAction`.
+            package var correctiveAction: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/description`.
+            package var description: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/id`.
+            package var id: Swift.String?
+            /// Inspection the defect was found on.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/inspectionId`.
+            package var inspectionId: Swift.String?
+            /// Document number of that inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/inspectionNumber`.
+            package var inspectionNumber: Swift.String?
+            /// Title of that inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/inspectionTitle`.
+            package var inspectionTitle: Swift.String?
+            /// Where on site the defect was found. Null where none was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/location`.
+            package var location: Swift.String?
+            /// Observation the defect was raised from. Null on defects recorded before observations existed.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/observationId`.
+            package var observationId: Swift.String?
+            /// A short-lived download URL for each entry of photos, in the same order, for displaying it. Signed for one hour; read the inspection again for fresh ones. An entry is null where the photo reference does not name an object Echno stores. Send photos, never these URLs, back on a save.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/photoUrls`.
+            package var photoUrls: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/photos`.
+            package var photos: [Swift.String]?
+            /// Project the defect belongs to: the project of its inspection. Null where the inspection was recorded without a project.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/projectId`.
+            package var projectId: Swift.Int64?
+            /// Display name of that project. Null where projectId is null, and on a defect read outside a full inspection view.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/projectName`.
+            package var projectName: Swift.String?
+            /// Date the defect was resolved. Null until it is.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/resolvedDate`.
+            package var resolvedDate: Swift.String?
+            /// Who is accountable for putting the defect right. Null where none was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/responsibleParty`.
+            package var responsibleParty: Swift.String?
+            /// How serious the defect is. Null where none was recorded: the migration that promoted the free-text column to the enum cleared blank values to null rather than guessing a severity.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/severity`.
+            @frozen package enum severityPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case critical = "critical"
+                case major = "major"
+                case minor = "minor"
+            }
+            /// How serious the defect is. Null where none was recorded: the migration that promoted the free-text column to the enum cleared blank values to null rather than guessing a severity.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/severity`.
+            package var severity: Components.Schemas.InspectionDefectDto.severityPayload?
+            /// Site structure node the defect sits on, or null where only the free-text location was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/spatialNodeId`.
+            package var spatialNodeId: Swift.String?
+            /// Ordered ancestors from the building down to spatialNodeId, for a breadcrumb with no second call. Empty when spatialNodeId is null.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/spatialPath`.
+            package var spatialPath: [Components.Schemas.SpatialPathSegment]?
+            /// Where the defect stands. The service substitutes OPEN wherever a payload omits it, but the column permits null, so a row loaded outside the application can carry none.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/status`.
+            @frozen package enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case open = "open"
+                case in_hyphen_progress = "in-progress"
+                case resolved = "resolved"
+                case verified = "verified"
+            }
+            /// Where the defect stands. The service substitutes OPEN wherever a payload omits it, but the column permits null, so a row loaded outside the application can carry none.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/status`.
+            package var status: Components.Schemas.InspectionDefectDto.statusPayload?
+            /// Date the corrective action is due. Null where none was agreed.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectDto/targetDate`.
+            package var targetDate: Swift.String?
+            /// Creates a new `InspectionDefectDto`.
+            ///
+            /// - Parameters:
+            ///   - category: Grouping the defect belongs to. Null where none was recorded.
+            ///   - correctiveAction:
+            ///   - description:
+            ///   - id:
+            ///   - inspectionId: Inspection the defect was found on.
+            ///   - inspectionNumber: Document number of that inspection.
+            ///   - inspectionTitle: Title of that inspection.
+            ///   - location: Where on site the defect was found. Null where none was recorded.
+            ///   - observationId: Observation the defect was raised from. Null on defects recorded before observations existed.
+            ///   - photoUrls: A short-lived download URL for each entry of photos, in the same order, for displaying it. Signed for one hour; read the inspection again for fresh ones. An entry is null where the photo reference does not name an object Echno stores. Send photos, never these URLs, back on a save.
+            ///   - photos:
+            ///   - projectId: Project the defect belongs to: the project of its inspection. Null where the inspection was recorded without a project.
+            ///   - projectName: Display name of that project. Null where projectId is null, and on a defect read outside a full inspection view.
+            ///   - resolvedDate: Date the defect was resolved. Null until it is.
+            ///   - responsibleParty: Who is accountable for putting the defect right. Null where none was recorded.
+            ///   - severity: How serious the defect is. Null where none was recorded: the migration that promoted the free-text column to the enum cleared blank values to null rather than guessing a severity.
+            ///   - spatialNodeId: Site structure node the defect sits on, or null where only the free-text location was recorded.
+            ///   - spatialPath: Ordered ancestors from the building down to spatialNodeId, for a breadcrumb with no second call. Empty when spatialNodeId is null.
+            ///   - status: Where the defect stands. The service substitutes OPEN wherever a payload omits it, but the column permits null, so a row loaded outside the application can carry none.
+            ///   - targetDate: Date the corrective action is due. Null where none was agreed.
+            package init(
+                category: Swift.String? = nil,
+                correctiveAction: Swift.String? = nil,
+                description: Swift.String? = nil,
+                id: Swift.String? = nil,
+                inspectionId: Swift.String? = nil,
+                inspectionNumber: Swift.String? = nil,
+                inspectionTitle: Swift.String? = nil,
+                location: Swift.String? = nil,
+                observationId: Swift.String? = nil,
+                photoUrls: [Swift.String]? = nil,
+                photos: [Swift.String]? = nil,
+                projectId: Swift.Int64? = nil,
+                projectName: Swift.String? = nil,
+                resolvedDate: Swift.String? = nil,
+                responsibleParty: Swift.String? = nil,
+                severity: Components.Schemas.InspectionDefectDto.severityPayload? = nil,
+                spatialNodeId: Swift.String? = nil,
+                spatialPath: [Components.Schemas.SpatialPathSegment]? = nil,
+                status: Components.Schemas.InspectionDefectDto.statusPayload? = nil,
+                targetDate: Swift.String? = nil
+            ) {
+                self.category = category
+                self.correctiveAction = correctiveAction
+                self.description = description
+                self.id = id
+                self.inspectionId = inspectionId
+                self.inspectionNumber = inspectionNumber
+                self.inspectionTitle = inspectionTitle
+                self.location = location
+                self.observationId = observationId
+                self.photoUrls = photoUrls
+                self.photos = photos
+                self.projectId = projectId
+                self.projectName = projectName
+                self.resolvedDate = resolvedDate
+                self.responsibleParty = responsibleParty
+                self.severity = severity
+                self.spatialNodeId = spatialNodeId
+                self.spatialPath = spatialPath
+                self.status = status
+                self.targetDate = targetDate
+            }
+            package enum CodingKeys: String, CodingKey {
+                case category
+                case correctiveAction
+                case description
+                case id
+                case inspectionId
+                case inspectionNumber
+                case inspectionTitle
+                case location
+                case observationId
+                case photoUrls
+                case photos
+                case projectId
+                case projectName
+                case resolvedDate
+                case responsibleParty
+                case severity
+                case spatialNodeId
+                case spatialPath
+                case status
+                case targetDate
+            }
+        }
+        /// A defect identified during an inspection, with its corrective action and resolution tracking.
+        ///
+        /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest`.
+        package struct InspectionDefectRequest: Codable, Hashable, Sendable {
+            /// Grouping the defect belongs to.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/category`.
+            package var category: Swift.String?
+            /// Action required to correct the defect.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/correctiveAction`.
+            package var correctiveAction: Swift.String
+            /// Description of the defect.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/description`.
+            package var description: Swift.String
+            /// Location of the defect within the inspected area.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/location`.
+            package var location: Swift.String?
+            /// URLs or references of photos attached to this defect.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/photos`.
+            package var photos: [Swift.String]?
+            /// Date the defect was actually resolved, if closed.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/resolvedDate`.
+            package var resolvedDate: Swift.String?
+            /// Party responsible for carrying out the corrective action.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/responsibleParty`.
+            package var responsibleParty: Swift.String?
+            /// Severity of the defect.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/severity`.
+            @frozen package enum severityPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case critical = "critical"
+                case major = "major"
+                case minor = "minor"
+            }
+            /// Severity of the defect.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/severity`.
+            package var severity: Components.Schemas.InspectionDefectRequest.severityPayload?
+            /// Site structure node the defect sits on, a zone or element of the inspection's project. Null keeps the free-text location as the only place.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/spatialNodeId`.
+            package var spatialNodeId: Swift.String?
+            /// Current resolution status of the defect. Defaults to open when omitted.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/status`.
+            @frozen package enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case open = "open"
+                case in_hyphen_progress = "in-progress"
+                case resolved = "resolved"
+                case verified = "verified"
+            }
+            /// Current resolution status of the defect. Defaults to open when omitted.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/status`.
+            package var status: Components.Schemas.InspectionDefectRequest.statusPayload?
+            /// Target date for resolving the defect.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDefectRequest/targetDate`.
+            package var targetDate: Swift.String?
+            /// Creates a new `InspectionDefectRequest`.
+            ///
+            /// - Parameters:
+            ///   - category: Grouping the defect belongs to.
+            ///   - correctiveAction: Action required to correct the defect.
+            ///   - description: Description of the defect.
+            ///   - location: Location of the defect within the inspected area.
+            ///   - photos: URLs or references of photos attached to this defect.
+            ///   - resolvedDate: Date the defect was actually resolved, if closed.
+            ///   - responsibleParty: Party responsible for carrying out the corrective action.
+            ///   - severity: Severity of the defect.
+            ///   - spatialNodeId: Site structure node the defect sits on, a zone or element of the inspection's project. Null keeps the free-text location as the only place.
+            ///   - status: Current resolution status of the defect. Defaults to open when omitted.
+            ///   - targetDate: Target date for resolving the defect.
+            package init(
+                category: Swift.String? = nil,
+                correctiveAction: Swift.String,
+                description: Swift.String,
+                location: Swift.String? = nil,
+                photos: [Swift.String]? = nil,
+                resolvedDate: Swift.String? = nil,
+                responsibleParty: Swift.String? = nil,
+                severity: Components.Schemas.InspectionDefectRequest.severityPayload? = nil,
+                spatialNodeId: Swift.String? = nil,
+                status: Components.Schemas.InspectionDefectRequest.statusPayload? = nil,
+                targetDate: Swift.String? = nil
+            ) {
+                self.category = category
+                self.correctiveAction = correctiveAction
+                self.description = description
+                self.location = location
+                self.photos = photos
+                self.resolvedDate = resolvedDate
+                self.responsibleParty = responsibleParty
+                self.severity = severity
+                self.spatialNodeId = spatialNodeId
+                self.status = status
+                self.targetDate = targetDate
+            }
+            package enum CodingKeys: String, CodingKey {
+                case category
+                case correctiveAction
+                case description
+                case location
+                case photos
+                case resolvedDate
+                case responsibleParty
+                case severity
+                case spatialNodeId
+                case status
+                case targetDate
+            }
+        }
+        /// An inspection as returned by the API, including its checklist items, defects and summary counts.
+        ///
+        /// - Remark: Generated from `#/components/schemas/InspectionDto`.
+        package struct InspectionDto: Codable, Hashable, Sendable {
+            /// When the inspection actually finished. Null until it is carried out.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/actualEndTime`.
+            package var actualEndTime: Foundation.Date?
+            /// When the inspection actually started. Null until it is carried out.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/actualStartTime`.
+            package var actualStartTime: Foundation.Date?
+            /// The model's reasoning for suggesting this compliance inspection. Written only by the compliance generation service, so null on every manually created inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/aiRationale`.
+            package var aiRationale: Swift.String?
+            /// Specific area inspected within the location. Null where none was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/areaInspected`.
+            package var areaInspected: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/attendees`.
+            package var attendees: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/category`.
+            @frozen package enum categoryPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case safety = "safety"
+                case qa_hyphen_qc = "qa-qc"
+                case compliance = "compliance"
+                case other = "other"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/category`.
+            package var category: Components.Schemas.InspectionDto.categoryPayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/checkItems`.
+            package var checkItems: [Components.Schemas.InspectionCheckItemDto]?
+            /// Name of the client's representative present at the inspection. Null where none was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/clientRepresentative`.
+            package var clientRepresentative: Swift.String?
+            /// Project phase the compliance rule applies to. Written only by the compliance generation service, so null on every manually created inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/compliancePhase`.
+            @frozen package enum compliancePhasePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case pre_hyphen_construction = "pre-construction"
+                case ongoing = "ongoing"
+                case post_hyphen_construction = "post-construction"
+            }
+            /// Project phase the compliance rule applies to. Written only by the compliance generation service, so null on every manually created inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/compliancePhase`.
+            package var compliancePhase: Components.Schemas.InspectionDto.compliancePhasePayload?
+            /// Code of the compliance rule that produced this inspection. Written only by the compliance generation service, so null on every manually created inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/complianceRuleRef`.
+            package var complianceRuleRef: Swift.String?
+            /// Contractor whose work is being inspected. Null where the inspection is not against a contractor's work.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/contractorId`.
+            package var contractorId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/createdAt`.
+            package var createdAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/defects`.
+            package var defects: [Components.Schemas.InspectionDefectDto]?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/defectsFound`.
+            package var defectsFound: Swift.Int32?
+            /// Drawing the inspection was carried out against. Null where none was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/drawingReference`.
+            package var drawingReference: Swift.String?
+            /// Duration of the inspection in minutes, stored as sent on the payload and never derived from the start and end times. Null where the payload carried none.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/duration`.
+            package var duration: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/failedCheckPoints`.
+            package var failedCheckPoints: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/id`.
+            package var id: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/inspectionNumber`.
+            package var inspectionNumber: Swift.String?
+            /// Employee performing the inspection. Every payload the API accepts requires one, but AI-generated compliance inspections are written by the generation service without an inspector, so those carry none until a project manager assigns one.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/inspectorId`.
+            package var inspectorId: Swift.Int64?
+            /// Name of the inspector. Null where inspectorId is null or names no employee of this organization.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/inspectorName`.
+            package var inspectorName: Swift.String?
+            /// Site or building location of the inspection. Null where none was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/location`.
+            package var location: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/origin`.
+            @frozen package enum originPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case manual = "manual"
+                case ai_hyphen_generated = "ai-generated"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/origin`.
+            package var origin: Components.Schemas.InspectionDto.originPayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/passedCheckPoints`.
+            package var passedCheckPoints: Swift.Int32?
+            /// Project the inspection is against. The column permits null and the create payload does not require the field, so an inspection can be recorded without a project.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/projectId`.
+            package var projectId: Swift.Int64?
+            /// Display name of the project. Null where projectId is null.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/projectName`.
+            package var projectName: Swift.String?
+            /// Newline-separated ways of satisfying the compliance rule, taken from the model's suggestion and falling back to the rule's own. Written only by the compliance generation service, so null on every manually created inspection, and null again where the rule itself lists none.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/resolutionOptions`.
+            package var resolutionOptions: Swift.String?
+            /// Overall outcome of the inspection. Null until the inspection is concluded and a result is recorded against it.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/result`.
+            @frozen package enum resultPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case passed = "passed"
+                case failed = "failed"
+                case passed_hyphen_with_hyphen_remarks = "passed-with-remarks"
+                case pending = "pending"
+            }
+            /// Overall outcome of the inspection. Null until the inspection is concluded and a result is recorded against it.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/result`.
+            package var result: Components.Schemas.InspectionDto.resultPayload?
+            /// Risk the compliance rule carries, taken from the model's suggestion and falling back to the rule's own default. Written only by the compliance generation service, so null on every manually created inspection, and null again where the rule itself carries no default.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/riskLevel`.
+            @frozen package enum riskLevelPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case low = "low"
+                case medium = "medium"
+                case high = "high"
+                case critical = "critical"
+            }
+            /// Risk the compliance rule carries, taken from the model's suggestion and falling back to the rule's own default. Written only by the compliance generation service, so null on every manually created inspection, and null again where the rule itself carries no default.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/riskLevel`.
+            package var riskLevel: Components.Schemas.InspectionDto.riskLevelPayload?
+            /// Date the inspection is scheduled for. Every payload the API accepts requires one, but AI-generated compliance inspections are written by the generation service without a schedule, so those carry none until a project manager fills it in.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/scheduledDate`.
+            package var scheduledDate: Swift.String?
+            /// Scheduled time of day. Null where only a date was given.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/scheduledTime`.
+            package var scheduledTime: Swift.String?
+            /// Site structure node the inspection covers, or null where only the free-text location was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/spatialNodeId`.
+            package var spatialNodeId: Swift.String?
+            /// Ordered ancestors from the building down to spatialNodeId, for a breadcrumb with no second call. Empty when spatialNodeId is null.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/spatialPath`.
+            package var spatialPath: [Components.Schemas.SpatialPathSegment]?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/status`.
+            @frozen package enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case scheduled = "scheduled"
+                case in_hyphen_progress = "in-progress"
+                case completed = "completed"
+                case failed = "failed"
+                case passed = "passed"
+                case passed_hyphen_with_hyphen_remarks = "passed-with-remarks"
+                case cancelled = "cancelled"
+                case suggested = "suggested"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/status`.
+            package var status: Components.Schemas.InspectionDto.statusPayload?
+            /// Ambient temperature at the time of the inspection. Null where none was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/temperature`.
+            package var temperature: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/title`.
+            package var title: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/totalCheckPoints`.
+            package var totalCheckPoints: Swift.Int32?
+            /// QA/QC stage or trade the inspection covers, as its slug. Null on safety and compliance inspections, which carry no trade, and null on a QA/QC inspection whose payload omitted it.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/trade`.
+            package var trade: Swift.String?
+            /// Group code of the trade.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/tradeGroup`.
+            package var tradeGroup: Swift.String?
+            /// Id of the organization's trade row.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/tradeId`.
+            package var tradeId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/tradeName`.
+            package var tradeName: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/type`.
+            @frozen package enum _typePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case safety = "safety"
+                case quality = "quality"
+                case progress = "progress"
+                case final = "final"
+                case structural = "structural"
+                case electrical = "electrical"
+                case plumbing = "plumbing"
+                case finishing = "finishing"
+                case compliance = "compliance"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/type`.
+            package var _type: Components.Schemas.InspectionDto._typePayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/updatedAt`.
+            package var updatedAt: Foundation.Date?
+            /// Version of the inspection as read. Send it back as version on PUT, or on a check point PATCH, and a save made from an older copy is refused with 409 instead of replacing what someone else recorded. Changes on every save.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/version`.
+            package var version: Swift.Int64?
+            /// Weather at the time of the inspection. Null where none was recorded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionDto/weatherConditions`.
+            package var weatherConditions: Swift.String?
+            /// Creates a new `InspectionDto`.
+            ///
+            /// - Parameters:
+            ///   - actualEndTime: When the inspection actually finished. Null until it is carried out.
+            ///   - actualStartTime: When the inspection actually started. Null until it is carried out.
+            ///   - aiRationale: The model's reasoning for suggesting this compliance inspection. Written only by the compliance generation service, so null on every manually created inspection.
+            ///   - areaInspected: Specific area inspected within the location. Null where none was recorded.
+            ///   - attendees:
+            ///   - category:
+            ///   - checkItems:
+            ///   - clientRepresentative: Name of the client's representative present at the inspection. Null where none was recorded.
+            ///   - compliancePhase: Project phase the compliance rule applies to. Written only by the compliance generation service, so null on every manually created inspection.
+            ///   - complianceRuleRef: Code of the compliance rule that produced this inspection. Written only by the compliance generation service, so null on every manually created inspection.
+            ///   - contractorId: Contractor whose work is being inspected. Null where the inspection is not against a contractor's work.
+            ///   - createdAt:
+            ///   - defects:
+            ///   - defectsFound:
+            ///   - drawingReference: Drawing the inspection was carried out against. Null where none was recorded.
+            ///   - duration: Duration of the inspection in minutes, stored as sent on the payload and never derived from the start and end times. Null where the payload carried none.
+            ///   - failedCheckPoints:
+            ///   - id:
+            ///   - inspectionNumber:
+            ///   - inspectorId: Employee performing the inspection. Every payload the API accepts requires one, but AI-generated compliance inspections are written by the generation service without an inspector, so those carry none until a project manager assigns one.
+            ///   - inspectorName: Name of the inspector. Null where inspectorId is null or names no employee of this organization.
+            ///   - location: Site or building location of the inspection. Null where none was recorded.
+            ///   - origin:
+            ///   - passedCheckPoints:
+            ///   - projectId: Project the inspection is against. The column permits null and the create payload does not require the field, so an inspection can be recorded without a project.
+            ///   - projectName: Display name of the project. Null where projectId is null.
+            ///   - resolutionOptions: Newline-separated ways of satisfying the compliance rule, taken from the model's suggestion and falling back to the rule's own. Written only by the compliance generation service, so null on every manually created inspection, and null again where the rule itself lists none.
+            ///   - result: Overall outcome of the inspection. Null until the inspection is concluded and a result is recorded against it.
+            ///   - riskLevel: Risk the compliance rule carries, taken from the model's suggestion and falling back to the rule's own default. Written only by the compliance generation service, so null on every manually created inspection, and null again where the rule itself carries no default.
+            ///   - scheduledDate: Date the inspection is scheduled for. Every payload the API accepts requires one, but AI-generated compliance inspections are written by the generation service without a schedule, so those carry none until a project manager fills it in.
+            ///   - scheduledTime: Scheduled time of day. Null where only a date was given.
+            ///   - spatialNodeId: Site structure node the inspection covers, or null where only the free-text location was recorded.
+            ///   - spatialPath: Ordered ancestors from the building down to spatialNodeId, for a breadcrumb with no second call. Empty when spatialNodeId is null.
+            ///   - status:
+            ///   - temperature: Ambient temperature at the time of the inspection. Null where none was recorded.
+            ///   - title:
+            ///   - totalCheckPoints:
+            ///   - trade: QA/QC stage or trade the inspection covers, as its slug. Null on safety and compliance inspections, which carry no trade, and null on a QA/QC inspection whose payload omitted it.
+            ///   - tradeGroup: Group code of the trade.
+            ///   - tradeId: Id of the organization's trade row.
+            ///   - tradeName:
+            ///   - _type:
+            ///   - updatedAt:
+            ///   - version: Version of the inspection as read. Send it back as version on PUT, or on a check point PATCH, and a save made from an older copy is refused with 409 instead of replacing what someone else recorded. Changes on every save.
+            ///   - weatherConditions: Weather at the time of the inspection. Null where none was recorded.
+            package init(
+                actualEndTime: Foundation.Date? = nil,
+                actualStartTime: Foundation.Date? = nil,
+                aiRationale: Swift.String? = nil,
+                areaInspected: Swift.String? = nil,
+                attendees: [Swift.String]? = nil,
+                category: Components.Schemas.InspectionDto.categoryPayload? = nil,
+                checkItems: [Components.Schemas.InspectionCheckItemDto]? = nil,
+                clientRepresentative: Swift.String? = nil,
+                compliancePhase: Components.Schemas.InspectionDto.compliancePhasePayload? = nil,
+                complianceRuleRef: Swift.String? = nil,
+                contractorId: Swift.Int64? = nil,
+                createdAt: Foundation.Date? = nil,
+                defects: [Components.Schemas.InspectionDefectDto]? = nil,
+                defectsFound: Swift.Int32? = nil,
+                drawingReference: Swift.String? = nil,
+                duration: Swift.Int32? = nil,
+                failedCheckPoints: Swift.Int32? = nil,
+                id: Swift.String? = nil,
+                inspectionNumber: Swift.String? = nil,
+                inspectorId: Swift.Int64? = nil,
+                inspectorName: Swift.String? = nil,
+                location: Swift.String? = nil,
+                origin: Components.Schemas.InspectionDto.originPayload? = nil,
+                passedCheckPoints: Swift.Int32? = nil,
+                projectId: Swift.Int64? = nil,
+                projectName: Swift.String? = nil,
+                resolutionOptions: Swift.String? = nil,
+                result: Components.Schemas.InspectionDto.resultPayload? = nil,
+                riskLevel: Components.Schemas.InspectionDto.riskLevelPayload? = nil,
+                scheduledDate: Swift.String? = nil,
+                scheduledTime: Swift.String? = nil,
+                spatialNodeId: Swift.String? = nil,
+                spatialPath: [Components.Schemas.SpatialPathSegment]? = nil,
+                status: Components.Schemas.InspectionDto.statusPayload? = nil,
+                temperature: Swift.String? = nil,
+                title: Swift.String? = nil,
+                totalCheckPoints: Swift.Int32? = nil,
+                trade: Swift.String? = nil,
+                tradeGroup: Swift.String? = nil,
+                tradeId: Swift.String? = nil,
+                tradeName: Swift.String? = nil,
+                _type: Components.Schemas.InspectionDto._typePayload? = nil,
+                updatedAt: Foundation.Date? = nil,
+                version: Swift.Int64? = nil,
+                weatherConditions: Swift.String? = nil
+            ) {
+                self.actualEndTime = actualEndTime
+                self.actualStartTime = actualStartTime
+                self.aiRationale = aiRationale
+                self.areaInspected = areaInspected
+                self.attendees = attendees
+                self.category = category
+                self.checkItems = checkItems
+                self.clientRepresentative = clientRepresentative
+                self.compliancePhase = compliancePhase
+                self.complianceRuleRef = complianceRuleRef
+                self.contractorId = contractorId
+                self.createdAt = createdAt
+                self.defects = defects
+                self.defectsFound = defectsFound
+                self.drawingReference = drawingReference
+                self.duration = duration
+                self.failedCheckPoints = failedCheckPoints
+                self.id = id
+                self.inspectionNumber = inspectionNumber
+                self.inspectorId = inspectorId
+                self.inspectorName = inspectorName
+                self.location = location
+                self.origin = origin
+                self.passedCheckPoints = passedCheckPoints
+                self.projectId = projectId
+                self.projectName = projectName
+                self.resolutionOptions = resolutionOptions
+                self.result = result
+                self.riskLevel = riskLevel
+                self.scheduledDate = scheduledDate
+                self.scheduledTime = scheduledTime
+                self.spatialNodeId = spatialNodeId
+                self.spatialPath = spatialPath
+                self.status = status
+                self.temperature = temperature
+                self.title = title
+                self.totalCheckPoints = totalCheckPoints
+                self.trade = trade
+                self.tradeGroup = tradeGroup
+                self.tradeId = tradeId
+                self.tradeName = tradeName
+                self._type = _type
+                self.updatedAt = updatedAt
+                self.version = version
+                self.weatherConditions = weatherConditions
+            }
+            package enum CodingKeys: String, CodingKey {
+                case actualEndTime
+                case actualStartTime
+                case aiRationale
+                case areaInspected
+                case attendees
+                case category
+                case checkItems
+                case clientRepresentative
+                case compliancePhase
+                case complianceRuleRef
+                case contractorId
+                case createdAt
+                case defects
+                case defectsFound
+                case drawingReference
+                case duration
+                case failedCheckPoints
+                case id
+                case inspectionNumber
+                case inspectorId
+                case inspectorName
+                case location
+                case origin
+                case passedCheckPoints
+                case projectId
+                case projectName
+                case resolutionOptions
+                case result
+                case riskLevel
+                case scheduledDate
+                case scheduledTime
+                case spatialNodeId
+                case spatialPath
+                case status
+                case temperature
+                case title
+                case totalCheckPoints
+                case trade
+                case tradeGroup
+                case tradeId
+                case tradeName
+                case _type = "type"
+                case updatedAt
+                case version
+                case weatherConditions
+            }
+        }
+        /// Storage keys returned by the photo presign call, once each file has been PUT to its upload URL.
+        ///
+        /// - Remark: Generated from `#/components/schemas/InspectionPhotosRequest`.
+        package struct InspectionPhotosRequest: Codable, Hashable, Sendable {
+            /// The key of each uploaded photo, as the presign response returned it.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionPhotosRequest/keys`.
+            package var keys: [Swift.String]
+            /// Optional. The inspection's version as the client last read it; when sent and no longer current the save is refused with 409.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionPhotosRequest/version`.
+            package var version: Swift.Int64?
+            /// Creates a new `InspectionPhotosRequest`.
+            ///
+            /// - Parameters:
+            ///   - keys: The key of each uploaded photo, as the presign response returned it.
+            ///   - version: Optional. The inspection's version as the client last read it; when sent and no longer current the save is refused with 409.
+            package init(
+                keys: [Swift.String],
+                version: Swift.Int64? = nil
+            ) {
+                self.keys = keys
+                self.version = version
+            }
+            package enum CodingKeys: String, CodingKey {
+                case keys
+                case version
+            }
+        }
+        /// An inspection as a list row: its scalar fields and counts, the project and inspector by name, and no check items or defects. Read the inspection by id for those.
+        ///
+        /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto`.
+        package struct InspectionSummaryDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/areaInspected`.
+            package var areaInspected: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/category`.
+            @frozen package enum categoryPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case safety = "safety"
+                case qa_hyphen_qc = "qa-qc"
+                case compliance = "compliance"
+                case other = "other"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/category`.
+            package var category: Components.Schemas.InspectionSummaryDto.categoryPayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/contractorId`.
+            package var contractorId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/createdAt`.
+            package var createdAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/defectsFound`.
+            package var defectsFound: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/failedCheckPoints`.
+            package var failedCheckPoints: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/id`.
+            package var id: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/inspectionNumber`.
+            package var inspectionNumber: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/inspectorId`.
+            package var inspectorId: Swift.Int64?
+            /// Name of the inspector. Null where inspectorId is null or names no employee of this organization.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/inspectorName`.
+            package var inspectorName: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/location`.
+            package var location: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/origin`.
+            @frozen package enum originPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case manual = "manual"
+                case ai_hyphen_generated = "ai-generated"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/origin`.
+            package var origin: Components.Schemas.InspectionSummaryDto.originPayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/passedCheckPoints`.
+            package var passedCheckPoints: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/projectId`.
+            package var projectId: Swift.Int64?
+            /// Display name of the project. Null where projectId is null.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/projectName`.
+            package var projectName: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/result`.
+            @frozen package enum resultPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case passed = "passed"
+                case failed = "failed"
+                case passed_hyphen_with_hyphen_remarks = "passed-with-remarks"
+                case pending = "pending"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/result`.
+            package var result: Components.Schemas.InspectionSummaryDto.resultPayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/riskLevel`.
+            @frozen package enum riskLevelPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case low = "low"
+                case medium = "medium"
+                case high = "high"
+                case critical = "critical"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/riskLevel`.
+            package var riskLevel: Components.Schemas.InspectionSummaryDto.riskLevelPayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/scheduledDate`.
+            package var scheduledDate: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/scheduledTime`.
+            package var scheduledTime: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/spatialNodeId`.
+            package var spatialNodeId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/status`.
+            @frozen package enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case scheduled = "scheduled"
+                case in_hyphen_progress = "in-progress"
+                case completed = "completed"
+                case failed = "failed"
+                case passed = "passed"
+                case passed_hyphen_with_hyphen_remarks = "passed-with-remarks"
+                case cancelled = "cancelled"
+                case suggested = "suggested"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/status`.
+            package var status: Components.Schemas.InspectionSummaryDto.statusPayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/title`.
+            package var title: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/totalCheckPoints`.
+            package var totalCheckPoints: Swift.Int32?
+            /// Trade slug. Null on safety and compliance inspections.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/trade`.
+            package var trade: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/tradeId`.
+            package var tradeId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/tradeName`.
+            package var tradeName: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/type`.
+            @frozen package enum _typePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case safety = "safety"
+                case quality = "quality"
+                case progress = "progress"
+                case final = "final"
+                case structural = "structural"
+                case electrical = "electrical"
+                case plumbing = "plumbing"
+                case finishing = "finishing"
+                case compliance = "compliance"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/type`.
+            package var _type: Components.Schemas.InspectionSummaryDto._typePayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionSummaryDto/updatedAt`.
+            package var updatedAt: Foundation.Date?
+            /// Creates a new `InspectionSummaryDto`.
+            ///
+            /// - Parameters:
+            ///   - areaInspected:
+            ///   - category:
+            ///   - contractorId:
+            ///   - createdAt:
+            ///   - defectsFound:
+            ///   - failedCheckPoints:
+            ///   - id:
+            ///   - inspectionNumber:
+            ///   - inspectorId:
+            ///   - inspectorName: Name of the inspector. Null where inspectorId is null or names no employee of this organization.
+            ///   - location:
+            ///   - origin:
+            ///   - passedCheckPoints:
+            ///   - projectId:
+            ///   - projectName: Display name of the project. Null where projectId is null.
+            ///   - result:
+            ///   - riskLevel:
+            ///   - scheduledDate:
+            ///   - scheduledTime:
+            ///   - spatialNodeId:
+            ///   - status:
+            ///   - title:
+            ///   - totalCheckPoints:
+            ///   - trade: Trade slug. Null on safety and compliance inspections.
+            ///   - tradeId:
+            ///   - tradeName:
+            ///   - _type:
+            ///   - updatedAt:
+            package init(
+                areaInspected: Swift.String? = nil,
+                category: Components.Schemas.InspectionSummaryDto.categoryPayload? = nil,
+                contractorId: Swift.Int64? = nil,
+                createdAt: Foundation.Date? = nil,
+                defectsFound: Swift.Int32? = nil,
+                failedCheckPoints: Swift.Int32? = nil,
+                id: Swift.String? = nil,
+                inspectionNumber: Swift.String? = nil,
+                inspectorId: Swift.Int64? = nil,
+                inspectorName: Swift.String? = nil,
+                location: Swift.String? = nil,
+                origin: Components.Schemas.InspectionSummaryDto.originPayload? = nil,
+                passedCheckPoints: Swift.Int32? = nil,
+                projectId: Swift.Int64? = nil,
+                projectName: Swift.String? = nil,
+                result: Components.Schemas.InspectionSummaryDto.resultPayload? = nil,
+                riskLevel: Components.Schemas.InspectionSummaryDto.riskLevelPayload? = nil,
+                scheduledDate: Swift.String? = nil,
+                scheduledTime: Swift.String? = nil,
+                spatialNodeId: Swift.String? = nil,
+                status: Components.Schemas.InspectionSummaryDto.statusPayload? = nil,
+                title: Swift.String? = nil,
+                totalCheckPoints: Swift.Int32? = nil,
+                trade: Swift.String? = nil,
+                tradeId: Swift.String? = nil,
+                tradeName: Swift.String? = nil,
+                _type: Components.Schemas.InspectionSummaryDto._typePayload? = nil,
+                updatedAt: Foundation.Date? = nil
+            ) {
+                self.areaInspected = areaInspected
+                self.category = category
+                self.contractorId = contractorId
+                self.createdAt = createdAt
+                self.defectsFound = defectsFound
+                self.failedCheckPoints = failedCheckPoints
+                self.id = id
+                self.inspectionNumber = inspectionNumber
+                self.inspectorId = inspectorId
+                self.inspectorName = inspectorName
+                self.location = location
+                self.origin = origin
+                self.passedCheckPoints = passedCheckPoints
+                self.projectId = projectId
+                self.projectName = projectName
+                self.result = result
+                self.riskLevel = riskLevel
+                self.scheduledDate = scheduledDate
+                self.scheduledTime = scheduledTime
+                self.spatialNodeId = spatialNodeId
+                self.status = status
+                self.title = title
+                self.totalCheckPoints = totalCheckPoints
+                self.trade = trade
+                self.tradeId = tradeId
+                self.tradeName = tradeName
+                self._type = _type
+                self.updatedAt = updatedAt
+            }
+            package enum CodingKeys: String, CodingKey {
+                case areaInspected
+                case category
+                case contractorId
+                case createdAt
+                case defectsFound
+                case failedCheckPoints
+                case id
+                case inspectionNumber
+                case inspectorId
+                case inspectorName
+                case location
+                case origin
+                case passedCheckPoints
+                case projectId
+                case projectName
+                case result
+                case riskLevel
+                case scheduledDate
+                case scheduledTime
+                case spatialNodeId
+                case status
+                case title
+                case totalCheckPoints
+                case trade
+                case tradeId
+                case tradeName
+                case _type = "type"
+                case updatedAt
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/IssueCommentDto`.
         package struct IssueCommentDto: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/IssueCommentDto/authorId`.
@@ -749,6 +2650,283 @@ extension Components {
                 case total
             }
         }
+        /// A non-conformance report as returned by the API, with its assignment and closure trail, and the inspection and project it traces back to.
+        ///
+        /// - Remark: Generated from `#/components/schemas/NcrDto`.
+        package struct NcrDto: Codable, Hashable, Sendable {
+            /// When the report was closed. Null until it is closed, and cleared again when a closed report is reopened.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/closedAt`.
+            package var closedAt: Foundation.Date?
+            /// Employee who closed the report. Null until the report is closed, cleared again when a closed report is reopened, and null where the closing user has no employee record in the current organization.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/closedById`.
+            package var closedById: Swift.Int64?
+            /// Name of the employee who closed the report. Null where closedById is null.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/closedByName`.
+            package var closedByName: Swift.String?
+            /// When the corrective action was marked complete. Null until it is.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/correctiveActionCompletedAt`.
+            package var correctiveActionCompletedAt: Foundation.Date?
+            /// What was done to correct the non-conformance. Null until the corrective action is marked complete.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/correctiveActionRemarks`.
+            package var correctiveActionRemarks: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NcrDto/createdAt`.
+            package var createdAt: Foundation.Date?
+            /// Inspection defect the report was raised from. Null where the report was raised against the inspection as a whole rather than one defect.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/defectId`.
+            package var defectId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NcrDto/description`.
+            package var description: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NcrDto/id`.
+            package var id: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NcrDto/inspectionId`.
+            package var inspectionId: Swift.String?
+            /// Document number of the inspection the report was raised against. Resolved through the inspection; null only where that inspection is no longer readable.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/inspectionNumber`.
+            package var inspectionNumber: Swift.String?
+            /// Title of the inspection the report was raised against. Resolved through the inspection; null only where that inspection is no longer readable.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/inspectionTitle`.
+            package var inspectionTitle: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NcrDto/ncrNumber`.
+            package var ncrNumber: Swift.String?
+            /// Observation behind the non-conformance: the defect's when raised from a defect, otherwise its own. Null on reports raised before observations existed.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/observationId`.
+            package var observationId: Swift.String?
+            /// Project the report belongs to: the project of its inspection, never a value the client sent. Null where the inspection was recorded without a project.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/projectId`.
+            package var projectId: Swift.Int64?
+            /// Display name of that project. Null where projectId is null.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/projectName`.
+            package var projectName: Swift.String?
+            /// Employee who raised the report, resolved from the signed-in user's employee record in the current organization. Null where that user has no employee record.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/raisedById`.
+            package var raisedById: Swift.Int64?
+            /// Name of the employee who raised the report. Null where raisedById is null.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/raisedByName`.
+            package var raisedByName: Swift.String?
+            /// How serious the non-conformance is. Null where none was recorded when the report was raised.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/severity`.
+            @frozen package enum severityPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case critical = "critical"
+                case major = "major"
+                case minor = "minor"
+            }
+            /// How serious the non-conformance is. Null where none was recorded when the report was raised.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/severity`.
+            package var severity: Components.Schemas.NcrDto.severityPayload?
+            /// Site engineer the report is assigned to. Null until the report is assigned.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/siteEngineerId`.
+            package var siteEngineerId: Swift.Int64?
+            /// Name of the site engineer. Null where siteEngineerId is null.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/siteEngineerName`.
+            package var siteEngineerName: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NcrDto/status`.
+            @frozen package enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case open = "open"
+                case assigned = "assigned"
+                case corrective_hyphen_action_hyphen_complete = "corrective-action-complete"
+                case verified = "verified"
+                case closed = "closed"
+                case rejected = "rejected"
+                case reopened = "reopened"
+            }
+            /// - Remark: Generated from `#/components/schemas/NcrDto/status`.
+            package var status: Components.Schemas.NcrDto.statusPayload?
+            /// Date the corrective action is due. Null until one is set, which normally happens when the report is assigned.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/targetDate`.
+            package var targetDate: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NcrDto/title`.
+            package var title: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NcrDto/type`.
+            @frozen package enum _typePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case quality = "quality"
+                case safety = "safety"
+            }
+            /// - Remark: Generated from `#/components/schemas/NcrDto/type`.
+            package var _type: Components.Schemas.NcrDto._typePayload?
+            /// - Remark: Generated from `#/components/schemas/NcrDto/updatedAt`.
+            package var updatedAt: Foundation.Date?
+            /// Remarks recorded at re-inspection. Null until the report is verified, rejected or reopened.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/verificationRemarks`.
+            package var verificationRemarks: Swift.String?
+            /// When the corrective work was accepted or refused on re-inspection. Null until re-inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/verifiedAt`.
+            package var verifiedAt: Foundation.Date?
+            /// Employee who accepted or refused the corrective work on re-inspection. Null until re-inspection, and null again where the verifying user has no employee record in the current organization.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/verifiedById`.
+            package var verifiedById: Swift.Int64?
+            /// Name of the employee who verified the corrective work. Null where verifiedById is null.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrDto/verifiedByName`.
+            package var verifiedByName: Swift.String?
+            /// Creates a new `NcrDto`.
+            ///
+            /// - Parameters:
+            ///   - closedAt: When the report was closed. Null until it is closed, and cleared again when a closed report is reopened.
+            ///   - closedById: Employee who closed the report. Null until the report is closed, cleared again when a closed report is reopened, and null where the closing user has no employee record in the current organization.
+            ///   - closedByName: Name of the employee who closed the report. Null where closedById is null.
+            ///   - correctiveActionCompletedAt: When the corrective action was marked complete. Null until it is.
+            ///   - correctiveActionRemarks: What was done to correct the non-conformance. Null until the corrective action is marked complete.
+            ///   - createdAt:
+            ///   - defectId: Inspection defect the report was raised from. Null where the report was raised against the inspection as a whole rather than one defect.
+            ///   - description:
+            ///   - id:
+            ///   - inspectionId:
+            ///   - inspectionNumber: Document number of the inspection the report was raised against. Resolved through the inspection; null only where that inspection is no longer readable.
+            ///   - inspectionTitle: Title of the inspection the report was raised against. Resolved through the inspection; null only where that inspection is no longer readable.
+            ///   - ncrNumber:
+            ///   - observationId: Observation behind the non-conformance: the defect's when raised from a defect, otherwise its own. Null on reports raised before observations existed.
+            ///   - projectId: Project the report belongs to: the project of its inspection, never a value the client sent. Null where the inspection was recorded without a project.
+            ///   - projectName: Display name of that project. Null where projectId is null.
+            ///   - raisedById: Employee who raised the report, resolved from the signed-in user's employee record in the current organization. Null where that user has no employee record.
+            ///   - raisedByName: Name of the employee who raised the report. Null where raisedById is null.
+            ///   - severity: How serious the non-conformance is. Null where none was recorded when the report was raised.
+            ///   - siteEngineerId: Site engineer the report is assigned to. Null until the report is assigned.
+            ///   - siteEngineerName: Name of the site engineer. Null where siteEngineerId is null.
+            ///   - status:
+            ///   - targetDate: Date the corrective action is due. Null until one is set, which normally happens when the report is assigned.
+            ///   - title:
+            ///   - _type:
+            ///   - updatedAt:
+            ///   - verificationRemarks: Remarks recorded at re-inspection. Null until the report is verified, rejected or reopened.
+            ///   - verifiedAt: When the corrective work was accepted or refused on re-inspection. Null until re-inspection.
+            ///   - verifiedById: Employee who accepted or refused the corrective work on re-inspection. Null until re-inspection, and null again where the verifying user has no employee record in the current organization.
+            ///   - verifiedByName: Name of the employee who verified the corrective work. Null where verifiedById is null.
+            package init(
+                closedAt: Foundation.Date? = nil,
+                closedById: Swift.Int64? = nil,
+                closedByName: Swift.String? = nil,
+                correctiveActionCompletedAt: Foundation.Date? = nil,
+                correctiveActionRemarks: Swift.String? = nil,
+                createdAt: Foundation.Date? = nil,
+                defectId: Swift.String? = nil,
+                description: Swift.String? = nil,
+                id: Swift.String? = nil,
+                inspectionId: Swift.String? = nil,
+                inspectionNumber: Swift.String? = nil,
+                inspectionTitle: Swift.String? = nil,
+                ncrNumber: Swift.String? = nil,
+                observationId: Swift.String? = nil,
+                projectId: Swift.Int64? = nil,
+                projectName: Swift.String? = nil,
+                raisedById: Swift.Int64? = nil,
+                raisedByName: Swift.String? = nil,
+                severity: Components.Schemas.NcrDto.severityPayload? = nil,
+                siteEngineerId: Swift.Int64? = nil,
+                siteEngineerName: Swift.String? = nil,
+                status: Components.Schemas.NcrDto.statusPayload? = nil,
+                targetDate: Swift.String? = nil,
+                title: Swift.String? = nil,
+                _type: Components.Schemas.NcrDto._typePayload? = nil,
+                updatedAt: Foundation.Date? = nil,
+                verificationRemarks: Swift.String? = nil,
+                verifiedAt: Foundation.Date? = nil,
+                verifiedById: Swift.Int64? = nil,
+                verifiedByName: Swift.String? = nil
+            ) {
+                self.closedAt = closedAt
+                self.closedById = closedById
+                self.closedByName = closedByName
+                self.correctiveActionCompletedAt = correctiveActionCompletedAt
+                self.correctiveActionRemarks = correctiveActionRemarks
+                self.createdAt = createdAt
+                self.defectId = defectId
+                self.description = description
+                self.id = id
+                self.inspectionId = inspectionId
+                self.inspectionNumber = inspectionNumber
+                self.inspectionTitle = inspectionTitle
+                self.ncrNumber = ncrNumber
+                self.observationId = observationId
+                self.projectId = projectId
+                self.projectName = projectName
+                self.raisedById = raisedById
+                self.raisedByName = raisedByName
+                self.severity = severity
+                self.siteEngineerId = siteEngineerId
+                self.siteEngineerName = siteEngineerName
+                self.status = status
+                self.targetDate = targetDate
+                self.title = title
+                self._type = _type
+                self.updatedAt = updatedAt
+                self.verificationRemarks = verificationRemarks
+                self.verifiedAt = verifiedAt
+                self.verifiedById = verifiedById
+                self.verifiedByName = verifiedByName
+            }
+            package enum CodingKeys: String, CodingKey {
+                case closedAt
+                case closedById
+                case closedByName
+                case correctiveActionCompletedAt
+                case correctiveActionRemarks
+                case createdAt
+                case defectId
+                case description
+                case id
+                case inspectionId
+                case inspectionNumber
+                case inspectionTitle
+                case ncrNumber
+                case observationId
+                case projectId
+                case projectName
+                case raisedById
+                case raisedByName
+                case severity
+                case siteEngineerId
+                case siteEngineerName
+                case status
+                case targetDate
+                case title
+                case _type = "type"
+                case updatedAt
+                case verificationRemarks
+                case verifiedAt
+                case verifiedById
+                case verifiedByName
+            }
+        }
+        /// A note recorded against a step in the NCR lifecycle.
+        ///
+        /// - Remark: Generated from `#/components/schemas/NcrRemarksRequest`.
+        package struct NcrRemarksRequest: Codable, Hashable, Sendable {
+            /// What was done, or why the work was not accepted.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NcrRemarksRequest/remarks`.
+            package var remarks: Swift.String?
+            /// Creates a new `NcrRemarksRequest`.
+            ///
+            /// - Parameters:
+            ///   - remarks: What was done, or why the work was not accepted.
+            package init(remarks: Swift.String? = nil) {
+                self.remarks = remarks
+            }
+            package enum CodingKeys: String, CodingKey {
+                case remarks
+            }
+        }
         /// An in-app notification raised by an event in the leave workflow.
         ///
         /// - Remark: Generated from `#/components/schemas/NotificationDto`.
@@ -959,6 +3137,314 @@ extension Components {
                 case organizationPhone
                 case organizationWebsite
                 case projects
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto`.
+        package struct PageDefectPhotoAnnotationDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto/content`.
+            package var content: [Components.Schemas.DefectPhotoAnnotationDto]?
+            /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto/empty`.
+            package var empty: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto/first`.
+            package var first: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto/last`.
+            package var last: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto/number`.
+            package var number: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto/numberOfElements`.
+            package var numberOfElements: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto/pageable`.
+            package var pageable: Components.Schemas.PageableObject?
+            /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto/size`.
+            package var size: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto/sort`.
+            package var sort: Components.Schemas.SortObject?
+            /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto/totalElements`.
+            package var totalElements: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PageDefectPhotoAnnotationDto/totalPages`.
+            package var totalPages: Swift.Int32?
+            /// Creates a new `PageDefectPhotoAnnotationDto`.
+            ///
+            /// - Parameters:
+            ///   - content:
+            ///   - empty:
+            ///   - first:
+            ///   - last:
+            ///   - number:
+            ///   - numberOfElements:
+            ///   - pageable:
+            ///   - size:
+            ///   - sort:
+            ///   - totalElements:
+            ///   - totalPages:
+            package init(
+                content: [Components.Schemas.DefectPhotoAnnotationDto]? = nil,
+                empty: Swift.Bool? = nil,
+                first: Swift.Bool? = nil,
+                last: Swift.Bool? = nil,
+                number: Swift.Int32? = nil,
+                numberOfElements: Swift.Int32? = nil,
+                pageable: Components.Schemas.PageableObject? = nil,
+                size: Swift.Int32? = nil,
+                sort: Components.Schemas.SortObject? = nil,
+                totalElements: Swift.Int64? = nil,
+                totalPages: Swift.Int32? = nil
+            ) {
+                self.content = content
+                self.empty = empty
+                self.first = first
+                self.last = last
+                self.number = number
+                self.numberOfElements = numberOfElements
+                self.pageable = pageable
+                self.size = size
+                self.sort = sort
+                self.totalElements = totalElements
+                self.totalPages = totalPages
+            }
+            package enum CodingKeys: String, CodingKey {
+                case content
+                case empty
+                case first
+                case last
+                case number
+                case numberOfElements
+                case pageable
+                case size
+                case sort
+                case totalElements
+                case totalPages
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PageInspectionDto`.
+        package struct PageInspectionDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PageInspectionDto/content`.
+            package var content: [Components.Schemas.InspectionDto]?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionDto/empty`.
+            package var empty: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionDto/first`.
+            package var first: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionDto/last`.
+            package var last: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionDto/number`.
+            package var number: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionDto/numberOfElements`.
+            package var numberOfElements: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionDto/pageable`.
+            package var pageable: Components.Schemas.PageableObject?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionDto/size`.
+            package var size: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionDto/sort`.
+            package var sort: Components.Schemas.SortObject?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionDto/totalElements`.
+            package var totalElements: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionDto/totalPages`.
+            package var totalPages: Swift.Int32?
+            /// Creates a new `PageInspectionDto`.
+            ///
+            /// - Parameters:
+            ///   - content:
+            ///   - empty:
+            ///   - first:
+            ///   - last:
+            ///   - number:
+            ///   - numberOfElements:
+            ///   - pageable:
+            ///   - size:
+            ///   - sort:
+            ///   - totalElements:
+            ///   - totalPages:
+            package init(
+                content: [Components.Schemas.InspectionDto]? = nil,
+                empty: Swift.Bool? = nil,
+                first: Swift.Bool? = nil,
+                last: Swift.Bool? = nil,
+                number: Swift.Int32? = nil,
+                numberOfElements: Swift.Int32? = nil,
+                pageable: Components.Schemas.PageableObject? = nil,
+                size: Swift.Int32? = nil,
+                sort: Components.Schemas.SortObject? = nil,
+                totalElements: Swift.Int64? = nil,
+                totalPages: Swift.Int32? = nil
+            ) {
+                self.content = content
+                self.empty = empty
+                self.first = first
+                self.last = last
+                self.number = number
+                self.numberOfElements = numberOfElements
+                self.pageable = pageable
+                self.size = size
+                self.sort = sort
+                self.totalElements = totalElements
+                self.totalPages = totalPages
+            }
+            package enum CodingKeys: String, CodingKey {
+                case content
+                case empty
+                case first
+                case last
+                case number
+                case numberOfElements
+                case pageable
+                case size
+                case sort
+                case totalElements
+                case totalPages
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto`.
+        package struct PageInspectionSummaryDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto/content`.
+            package var content: [Components.Schemas.InspectionSummaryDto]?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto/empty`.
+            package var empty: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto/first`.
+            package var first: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto/last`.
+            package var last: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto/number`.
+            package var number: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto/numberOfElements`.
+            package var numberOfElements: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto/pageable`.
+            package var pageable: Components.Schemas.PageableObject?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto/size`.
+            package var size: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto/sort`.
+            package var sort: Components.Schemas.SortObject?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto/totalElements`.
+            package var totalElements: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionSummaryDto/totalPages`.
+            package var totalPages: Swift.Int32?
+            /// Creates a new `PageInspectionSummaryDto`.
+            ///
+            /// - Parameters:
+            ///   - content:
+            ///   - empty:
+            ///   - first:
+            ///   - last:
+            ///   - number:
+            ///   - numberOfElements:
+            ///   - pageable:
+            ///   - size:
+            ///   - sort:
+            ///   - totalElements:
+            ///   - totalPages:
+            package init(
+                content: [Components.Schemas.InspectionSummaryDto]? = nil,
+                empty: Swift.Bool? = nil,
+                first: Swift.Bool? = nil,
+                last: Swift.Bool? = nil,
+                number: Swift.Int32? = nil,
+                numberOfElements: Swift.Int32? = nil,
+                pageable: Components.Schemas.PageableObject? = nil,
+                size: Swift.Int32? = nil,
+                sort: Components.Schemas.SortObject? = nil,
+                totalElements: Swift.Int64? = nil,
+                totalPages: Swift.Int32? = nil
+            ) {
+                self.content = content
+                self.empty = empty
+                self.first = first
+                self.last = last
+                self.number = number
+                self.numberOfElements = numberOfElements
+                self.pageable = pageable
+                self.size = size
+                self.sort = sort
+                self.totalElements = totalElements
+                self.totalPages = totalPages
+            }
+            package enum CodingKeys: String, CodingKey {
+                case content
+                case empty
+                case first
+                case last
+                case number
+                case numberOfElements
+                case pageable
+                case size
+                case sort
+                case totalElements
+                case totalPages
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PageNcrDto`.
+        package struct PageNcrDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PageNcrDto/content`.
+            package var content: [Components.Schemas.NcrDto]?
+            /// - Remark: Generated from `#/components/schemas/PageNcrDto/empty`.
+            package var empty: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageNcrDto/first`.
+            package var first: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageNcrDto/last`.
+            package var last: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageNcrDto/number`.
+            package var number: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageNcrDto/numberOfElements`.
+            package var numberOfElements: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageNcrDto/pageable`.
+            package var pageable: Components.Schemas.PageableObject?
+            /// - Remark: Generated from `#/components/schemas/PageNcrDto/size`.
+            package var size: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageNcrDto/sort`.
+            package var sort: Components.Schemas.SortObject?
+            /// - Remark: Generated from `#/components/schemas/PageNcrDto/totalElements`.
+            package var totalElements: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PageNcrDto/totalPages`.
+            package var totalPages: Swift.Int32?
+            /// Creates a new `PageNcrDto`.
+            ///
+            /// - Parameters:
+            ///   - content:
+            ///   - empty:
+            ///   - first:
+            ///   - last:
+            ///   - number:
+            ///   - numberOfElements:
+            ///   - pageable:
+            ///   - size:
+            ///   - sort:
+            ///   - totalElements:
+            ///   - totalPages:
+            package init(
+                content: [Components.Schemas.NcrDto]? = nil,
+                empty: Swift.Bool? = nil,
+                first: Swift.Bool? = nil,
+                last: Swift.Bool? = nil,
+                number: Swift.Int32? = nil,
+                numberOfElements: Swift.Int32? = nil,
+                pageable: Components.Schemas.PageableObject? = nil,
+                size: Swift.Int32? = nil,
+                sort: Components.Schemas.SortObject? = nil,
+                totalElements: Swift.Int64? = nil,
+                totalPages: Swift.Int32? = nil
+            ) {
+                self.content = content
+                self.empty = empty
+                self.first = first
+                self.last = last
+                self.number = number
+                self.numberOfElements = numberOfElements
+                self.pageable = pageable
+                self.size = size
+                self.sort = sort
+                self.totalElements = totalElements
+                self.totalPages = totalPages
+            }
+            package enum CodingKeys: String, CodingKey {
+                case content
+                case empty
+                case first
+                case last
+                case number
+                case numberOfElements
+                case pageable
+                case size
+                case sort
+                case totalElements
+                case totalPages
             }
         }
         /// - Remark: Generated from `#/components/schemas/PageNotificationDto`.
@@ -1192,6 +3678,35 @@ extension Components {
                 case totalPages
             }
         }
+        /// - Remark: Generated from `#/components/schemas/Pageable`.
+        package struct Pageable: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Pageable/page`.
+            package var page: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/Pageable/size`.
+            package var size: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/Pageable/sort`.
+            package var sort: [Swift.String]?
+            /// Creates a new `Pageable`.
+            ///
+            /// - Parameters:
+            ///   - page:
+            ///   - size:
+            ///   - sort:
+            package init(
+                page: Swift.Int32? = nil,
+                size: Swift.Int32? = nil,
+                sort: [Swift.String]? = nil
+            ) {
+                self.page = page
+                self.size = size
+                self.sort = sort
+            }
+            package enum CodingKeys: String, CodingKey {
+                case page
+                case size
+                case sort
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/PageableObject`.
         package struct PageableObject: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/PageableObject/offset`.
@@ -1237,6 +3752,41 @@ extension Components {
                 case paged
                 case sort
                 case unpaged
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PresignedUpload`.
+        package struct PresignedUpload: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PresignedUpload/contentType`.
+            package var contentType: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/PresignedUpload/expiresInSeconds`.
+            package var expiresInSeconds: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PresignedUpload/key`.
+            package var key: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/PresignedUpload/url`.
+            package var url: Swift.String?
+            /// Creates a new `PresignedUpload`.
+            ///
+            /// - Parameters:
+            ///   - contentType:
+            ///   - expiresInSeconds:
+            ///   - key:
+            ///   - url:
+            package init(
+                contentType: Swift.String? = nil,
+                expiresInSeconds: Swift.Int64? = nil,
+                key: Swift.String? = nil,
+                url: Swift.String? = nil
+            ) {
+                self.contentType = contentType
+                self.expiresInSeconds = expiresInSeconds
+                self.key = key
+                self.url = url
+            }
+            package enum CodingKeys: String, CodingKey {
+                case contentType
+                case expiresInSeconds
+                case key
+                case url
             }
         }
         /// - Remark: Generated from `#/components/schemas/ProblemDetail`.
@@ -1724,6 +4274,115 @@ extension Components {
                 case updatedBy
             }
         }
+        /// Result of a single check point. Fields left null keep their stored value.
+        ///
+        /// - Remark: Generated from `#/components/schemas/RecordCheckItemRequest`.
+        package struct RecordCheckItemRequest: Codable, Hashable, Sendable {
+            /// Measured value recorded on site. An empty string clears it. The deviation is recomputed from it and the expected value.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordCheckItemRequest/measurement`.
+            package var measurement: Swift.String?
+            /// Remarks recorded against the check point. An empty string clears them.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordCheckItemRequest/remarks`.
+            package var remarks: Swift.String?
+            /// Result of the check. not-done needs a remark, either in this request or already stored.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordCheckItemRequest/status`.
+            @frozen package enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case passed = "passed"
+                case failed = "failed"
+                case not_hyphen_applicable = "not-applicable"
+                case pending = "pending"
+                case not_hyphen_done = "not-done"
+            }
+            /// Result of the check. not-done needs a remark, either in this request or already stored.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordCheckItemRequest/status`.
+            package var status: Components.Schemas.RecordCheckItemRequest.statusPayload?
+            /// Optional. The inspection's version as the client last read it. When sent and no longer current the save is refused with 409. Leave it out to record this check point whatever has happened to the others, which is the point of saving one at a time.
+            ///
+            /// - Remark: Generated from `#/components/schemas/RecordCheckItemRequest/version`.
+            package var version: Swift.Int64?
+            /// Creates a new `RecordCheckItemRequest`.
+            ///
+            /// - Parameters:
+            ///   - measurement: Measured value recorded on site. An empty string clears it. The deviation is recomputed from it and the expected value.
+            ///   - remarks: Remarks recorded against the check point. An empty string clears them.
+            ///   - status: Result of the check. not-done needs a remark, either in this request or already stored.
+            ///   - version: Optional. The inspection's version as the client last read it. When sent and no longer current the save is refused with 409. Leave it out to record this check point whatever has happened to the others, which is the point of saving one at a time.
+            package init(
+                measurement: Swift.String? = nil,
+                remarks: Swift.String? = nil,
+                status: Components.Schemas.RecordCheckItemRequest.statusPayload? = nil,
+                version: Swift.Int64? = nil
+            ) {
+                self.measurement = measurement
+                self.remarks = remarks
+                self.status = status
+                self.version = version
+            }
+            package enum CodingKeys: String, CodingKey {
+                case measurement
+                case remarks
+                case status
+                case version
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RegisterUploadRequest`.
+        package struct RegisterUploadRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RegisterUploadRequest/contentType`.
+            package var contentType: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RegisterUploadRequest/fileSize`.
+            package var fileSize: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/RegisterUploadRequest/filename`.
+            package var filename: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RegisterUploadRequest/key`.
+            package var key: Swift.String?
+            /// Creates a new `RegisterUploadRequest`.
+            ///
+            /// - Parameters:
+            ///   - contentType:
+            ///   - fileSize:
+            ///   - filename:
+            ///   - key:
+            package init(
+                contentType: Swift.String? = nil,
+                fileSize: Swift.Int64? = nil,
+                filename: Swift.String? = nil,
+                key: Swift.String? = nil
+            ) {
+                self.contentType = contentType
+                self.fileSize = fileSize
+                self.filename = filename
+                self.key = key
+            }
+            package enum CodingKeys: String, CodingKey {
+                case contentType
+                case fileSize
+                case filename
+                case key
+            }
+        }
+        /// Every mark drawn across an inspection's defect photos, replacing what is stored.
+        ///
+        /// - Remark: Generated from `#/components/schemas/ReplaceAnnotationsRequest`.
+        package struct ReplaceAnnotationsRequest: Codable, Hashable, Sendable {
+            /// The marks to store. Sending an empty list clears them.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ReplaceAnnotationsRequest/annotations`.
+            package var annotations: [Components.Schemas.DefectPhotoAnnotationRequest]
+            /// Creates a new `ReplaceAnnotationsRequest`.
+            ///
+            /// - Parameters:
+            ///   - annotations: The marks to store. Sending an empty list clears them.
+            package init(annotations: [Components.Schemas.DefectPhotoAnnotationRequest]) {
+                self.annotations = annotations
+            }
+            package enum CodingKeys: String, CodingKey {
+                case annotations
+            }
+        }
         /// A named work shift with its timing windows and work-hour thresholds.
         ///
         /// - Remark: Generated from `#/components/schemas/ShiftTimingDto`.
@@ -1860,6 +4519,50 @@ extension Components {
                 case empty
                 case sorted
                 case unsorted
+            }
+        }
+        /// One ancestor on the way from the building down to a node.
+        ///
+        /// - Remark: Generated from `#/components/schemas/SpatialPathSegment`.
+        package struct SpatialPathSegment: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SpatialPathSegment/code`.
+            package var code: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SpatialPathSegment/id`.
+            package var id: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SpatialPathSegment/level`.
+            @frozen package enum levelPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case BUILDING = "BUILDING"
+                case FLOOR = "FLOOR"
+                case ZONE = "ZONE"
+                case ELEMENT = "ELEMENT"
+            }
+            /// - Remark: Generated from `#/components/schemas/SpatialPathSegment/level`.
+            package var level: Components.Schemas.SpatialPathSegment.levelPayload?
+            /// - Remark: Generated from `#/components/schemas/SpatialPathSegment/name`.
+            package var name: Swift.String?
+            /// Creates a new `SpatialPathSegment`.
+            ///
+            /// - Parameters:
+            ///   - code:
+            ///   - id:
+            ///   - level:
+            ///   - name:
+            package init(
+                code: Swift.String? = nil,
+                id: Swift.String? = nil,
+                level: Components.Schemas.SpatialPathSegment.levelPayload? = nil,
+                name: Swift.String? = nil
+            ) {
+                self.code = code
+                self.id = id
+                self.level = level
+                self.name = name
+            }
+            package enum CodingKeys: String, CodingKey {
+                case code
+                case id
+                case level
+                case name
             }
         }
         /// - Remark: Generated from `#/components/schemas/SubscriptionErrorResponse`.
@@ -2079,6 +4782,301 @@ extension Components {
                 case updatedAt
             }
         }
+        /// Payload to fully replace an existing inspection, including its status, result, checklist items and defects.
+        ///
+        /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest`.
+        package struct UpdateInspectionRequest: Codable, Hashable, Sendable {
+            /// Actual end time of the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/actualEndTime`.
+            package var actualEndTime: Foundation.Date?
+            /// Actual start time of the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/actualStartTime`.
+            package var actualStartTime: Foundation.Date?
+            /// Specific area inspected within the location.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/areaInspected`.
+            package var areaInspected: Swift.String?
+            /// Names of other attendees present.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/attendees`.
+            package var attendees: [Swift.String]?
+            /// Top-level grouping the inspection belongs to. Derived from the type when omitted.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/category`.
+            @frozen package enum categoryPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case safety = "safety"
+                case qa_hyphen_qc = "qa-qc"
+                case compliance = "compliance"
+                case other = "other"
+            }
+            /// Top-level grouping the inspection belongs to. Derived from the type when omitted.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/category`.
+            package var category: Components.Schemas.UpdateInspectionRequest.categoryPayload?
+            /// Checklist items, replacing any previously recorded for this inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/checkItems`.
+            package var checkItems: [Components.Schemas.InspectionCheckItemRequest]?
+            /// Name of the client's representative present at the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/clientRepresentative`.
+            package var clientRepresentative: Swift.String?
+            /// Id of the contractor whose work is being inspected, if applicable.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/contractorId`.
+            package var contractorId: Swift.Int64?
+            /// Defects, replacing any previously recorded for this inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/defects`.
+            package var defects: [Components.Schemas.InspectionDefectRequest]?
+            /// Reference to the drawing used during the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/drawingReference`.
+            package var drawingReference: Swift.String?
+            /// Duration of the inspection in minutes.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/duration`.
+            package var duration: Swift.Int32?
+            /// Id of the employee performing the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/inspectorId`.
+            package var inspectorId: Swift.Int64
+            /// Site or building location of the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/location`.
+            package var location: Swift.String?
+            /// Id of the project this inspection is against. Fixed when the inspection is created: send the stored id or omit the field. A different id is rejected with 400.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/projectId`.
+            package var projectId: Swift.Int64?
+            /// Overall result once the inspection is concluded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/result`.
+            @frozen package enum resultPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case passed = "passed"
+                case failed = "failed"
+                case passed_hyphen_with_hyphen_remarks = "passed-with-remarks"
+                case pending = "pending"
+            }
+            /// Overall result once the inspection is concluded.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/result`.
+            package var result: Components.Schemas.UpdateInspectionRequest.resultPayload?
+            /// Date the inspection is scheduled for.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/scheduledDate`.
+            package var scheduledDate: Swift.String
+            /// Scheduled time of day.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/scheduledTime`.
+            package var scheduledTime: Swift.String?
+            /// Site structure node the inspection covers, any level of the project's tree. Null keeps the free-text location, areaInspected and drawingReference as the only place; with a node set they read as a location note.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/spatialNodeId`.
+            package var spatialNodeId: Swift.String?
+            /// Current lifecycle status of the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/status`.
+            @frozen package enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case scheduled = "scheduled"
+                case in_hyphen_progress = "in-progress"
+                case completed = "completed"
+                case failed = "failed"
+                case passed = "passed"
+                case passed_hyphen_with_hyphen_remarks = "passed-with-remarks"
+                case cancelled = "cancelled"
+                case suggested = "suggested"
+            }
+            /// Current lifecycle status of the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/status`.
+            package var status: Components.Schemas.UpdateInspectionRequest.statusPayload
+            /// Ambient temperature at the time of inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/temperature`.
+            package var temperature: Swift.String?
+            /// Short title of the inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/title`.
+            package var title: Swift.String
+            /// QA/QC stage or trade the inspection covers, as its slug. Left unset for safety and compliance inspections. Resolved against the organization's trades; tradeId may be sent instead.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/trade`.
+            package var trade: Swift.String?
+            /// Id of the organization's trade row. Takes precedence over trade when both are sent.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/tradeId`.
+            package var tradeId: Swift.String?
+            /// Category of inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/type`.
+            @frozen package enum _typePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case safety = "safety"
+                case quality = "quality"
+                case progress = "progress"
+                case final = "final"
+                case structural = "structural"
+                case electrical = "electrical"
+                case plumbing = "plumbing"
+                case finishing = "finishing"
+                case compliance = "compliance"
+            }
+            /// Category of inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/type`.
+            package var _type: Components.Schemas.UpdateInspectionRequest._typePayload
+            /// The version field of the inspection as the editor loaded it. When it is no longer current, someone else saved in between and the update is refused with 409; reload and apply the change again. Omitting it skips the check, which is kept only for clients that predate it.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/version`.
+            package var version: Swift.Int64?
+            /// Weather conditions at the time of inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpdateInspectionRequest/weatherConditions`.
+            package var weatherConditions: Swift.String?
+            /// Creates a new `UpdateInspectionRequest`.
+            ///
+            /// - Parameters:
+            ///   - actualEndTime: Actual end time of the inspection.
+            ///   - actualStartTime: Actual start time of the inspection.
+            ///   - areaInspected: Specific area inspected within the location.
+            ///   - attendees: Names of other attendees present.
+            ///   - category: Top-level grouping the inspection belongs to. Derived from the type when omitted.
+            ///   - checkItems: Checklist items, replacing any previously recorded for this inspection.
+            ///   - clientRepresentative: Name of the client's representative present at the inspection.
+            ///   - contractorId: Id of the contractor whose work is being inspected, if applicable.
+            ///   - defects: Defects, replacing any previously recorded for this inspection.
+            ///   - drawingReference: Reference to the drawing used during the inspection.
+            ///   - duration: Duration of the inspection in minutes.
+            ///   - inspectorId: Id of the employee performing the inspection.
+            ///   - location: Site or building location of the inspection.
+            ///   - projectId: Id of the project this inspection is against. Fixed when the inspection is created: send the stored id or omit the field. A different id is rejected with 400.
+            ///   - result: Overall result once the inspection is concluded.
+            ///   - scheduledDate: Date the inspection is scheduled for.
+            ///   - scheduledTime: Scheduled time of day.
+            ///   - spatialNodeId: Site structure node the inspection covers, any level of the project's tree. Null keeps the free-text location, areaInspected and drawingReference as the only place; with a node set they read as a location note.
+            ///   - status: Current lifecycle status of the inspection.
+            ///   - temperature: Ambient temperature at the time of inspection.
+            ///   - title: Short title of the inspection.
+            ///   - trade: QA/QC stage or trade the inspection covers, as its slug. Left unset for safety and compliance inspections. Resolved against the organization's trades; tradeId may be sent instead.
+            ///   - tradeId: Id of the organization's trade row. Takes precedence over trade when both are sent.
+            ///   - _type: Category of inspection.
+            ///   - version: The version field of the inspection as the editor loaded it. When it is no longer current, someone else saved in between and the update is refused with 409; reload and apply the change again. Omitting it skips the check, which is kept only for clients that predate it.
+            ///   - weatherConditions: Weather conditions at the time of inspection.
+            package init(
+                actualEndTime: Foundation.Date? = nil,
+                actualStartTime: Foundation.Date? = nil,
+                areaInspected: Swift.String? = nil,
+                attendees: [Swift.String]? = nil,
+                category: Components.Schemas.UpdateInspectionRequest.categoryPayload? = nil,
+                checkItems: [Components.Schemas.InspectionCheckItemRequest]? = nil,
+                clientRepresentative: Swift.String? = nil,
+                contractorId: Swift.Int64? = nil,
+                defects: [Components.Schemas.InspectionDefectRequest]? = nil,
+                drawingReference: Swift.String? = nil,
+                duration: Swift.Int32? = nil,
+                inspectorId: Swift.Int64,
+                location: Swift.String? = nil,
+                projectId: Swift.Int64? = nil,
+                result: Components.Schemas.UpdateInspectionRequest.resultPayload? = nil,
+                scheduledDate: Swift.String,
+                scheduledTime: Swift.String? = nil,
+                spatialNodeId: Swift.String? = nil,
+                status: Components.Schemas.UpdateInspectionRequest.statusPayload,
+                temperature: Swift.String? = nil,
+                title: Swift.String,
+                trade: Swift.String? = nil,
+                tradeId: Swift.String? = nil,
+                _type: Components.Schemas.UpdateInspectionRequest._typePayload,
+                version: Swift.Int64? = nil,
+                weatherConditions: Swift.String? = nil
+            ) {
+                self.actualEndTime = actualEndTime
+                self.actualStartTime = actualStartTime
+                self.areaInspected = areaInspected
+                self.attendees = attendees
+                self.category = category
+                self.checkItems = checkItems
+                self.clientRepresentative = clientRepresentative
+                self.contractorId = contractorId
+                self.defects = defects
+                self.drawingReference = drawingReference
+                self.duration = duration
+                self.inspectorId = inspectorId
+                self.location = location
+                self.projectId = projectId
+                self.result = result
+                self.scheduledDate = scheduledDate
+                self.scheduledTime = scheduledTime
+                self.spatialNodeId = spatialNodeId
+                self.status = status
+                self.temperature = temperature
+                self.title = title
+                self.trade = trade
+                self.tradeId = tradeId
+                self._type = _type
+                self.version = version
+                self.weatherConditions = weatherConditions
+            }
+            package enum CodingKeys: String, CodingKey {
+                case actualEndTime
+                case actualStartTime
+                case areaInspected
+                case attendees
+                case category
+                case checkItems
+                case clientRepresentative
+                case contractorId
+                case defects
+                case drawingReference
+                case duration
+                case inspectorId
+                case location
+                case projectId
+                case result
+                case scheduledDate
+                case scheduledTime
+                case spatialNodeId
+                case status
+                case temperature
+                case title
+                case trade
+                case tradeId
+                case _type = "type"
+                case version
+                case weatherConditions
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/UploadRequest`.
+        package struct UploadRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/UploadRequest/contentType`.
+            package var contentType: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/UploadRequest/fileSize`.
+            package var fileSize: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/UploadRequest/filename`.
+            package var filename: Swift.String?
+            /// Creates a new `UploadRequest`.
+            ///
+            /// - Parameters:
+            ///   - contentType:
+            ///   - fileSize:
+            ///   - filename:
+            package init(
+                contentType: Swift.String? = nil,
+                fileSize: Swift.Int64? = nil,
+                filename: Swift.String? = nil
+            ) {
+                self.contentType = contentType
+                self.fileSize = fileSize
+                self.filename = filename
+            }
+            package enum CodingKeys: String, CodingKey {
+                case contentType
+                case fileSize
+                case filename
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/UserDto`.
         package struct UserDto: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/UserDto/address`.
@@ -2265,8 +5263,22 @@ extension Components {
             package var password: Swift.String
             /// - Remark: Generated from `#/components/schemas/UserRegistrationDto/phone`.
             package var phone: Swift.String
+            /// Optional. The legacy role stored on the user; OWNER when absent.
+            ///
             /// - Remark: Generated from `#/components/schemas/UserRegistrationDto/role`.
-            package var role: Swift.String?
+            @frozen package enum rolePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case OWNER = "OWNER"
+                case CO_FOUNDER = "CO_FOUNDER"
+                case HR_MANAGER = "HR_MANAGER"
+                case EMPLOYEE = "EMPLOYEE"
+                case STUDENT = "STUDENT"
+                case MANAGEMENT = "MANAGEMENT"
+                case ADMINISTRATOR = "ADMINISTRATOR"
+            }
+            /// Optional. The legacy role stored on the user; OWNER when absent.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UserRegistrationDto/role`.
+            package var role: Components.Schemas.UserRegistrationDto.rolePayload?
             /// - Remark: Generated from `#/components/schemas/UserRegistrationDto/userName`.
             package var userName: Swift.String
             /// Creates a new `UserRegistrationDto`.
@@ -2280,7 +5292,7 @@ extension Components {
             ///   - name:
             ///   - password:
             ///   - phone:
-            ///   - role:
+            ///   - role: Optional. The legacy role stored on the user; OWNER when absent.
             ///   - userName:
             package init(
                 acceptTerms: Swift.Bool,
@@ -2291,7 +5303,7 @@ extension Components {
                 name: Swift.String,
                 password: Swift.String,
                 phone: Swift.String,
-                role: Swift.String? = nil,
+                role: Components.Schemas.UserRegistrationDto.rolePayload? = nil,
                 userName: Swift.String
             ) {
                 self.acceptTerms = acceptTerms
@@ -2469,6 +5481,35 @@ extension Components {
                 case qualification
                 case role
                 case skills
+            }
+        }
+        /// Payload to verify the corrective action on an NCR.
+        ///
+        /// - Remark: Generated from `#/components/schemas/VerifyNcrRequest`.
+        package struct VerifyNcrRequest: Codable, Hashable, Sendable {
+            /// The passed reinspection this verification rests on. Optional this release; when given it must belong to this NCR and have passed, and the verifier and time are taken from its outcome.
+            ///
+            /// - Remark: Generated from `#/components/schemas/VerifyNcrRequest/reinspectionId`.
+            package var reinspectionId: Swift.String?
+            /// What was seen on re-inspection.
+            ///
+            /// - Remark: Generated from `#/components/schemas/VerifyNcrRequest/remarks`.
+            package var remarks: Swift.String?
+            /// Creates a new `VerifyNcrRequest`.
+            ///
+            /// - Parameters:
+            ///   - reinspectionId: The passed reinspection this verification rests on. Optional this release; when given it must belong to this NCR and have passed, and the verifier and time are taken from its outcome.
+            ///   - remarks: What was seen on re-inspection.
+            package init(
+                reinspectionId: Swift.String? = nil,
+                remarks: Swift.String? = nil
+            ) {
+                self.reinspectionId = reinspectionId
+                self.remarks = remarks
+            }
+            package enum CodingKeys: String, CodingKey {
+                case reinspectionId
+                case remarks
             }
         }
     }

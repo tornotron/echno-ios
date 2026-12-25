@@ -66,7 +66,7 @@ struct RegistrationServiceTests {
         #expect(dto.phone == "+911234567890")
         // Wire values, not display labels — the backend parses these.
         #expect(dto.gender == "Female")
-        #expect(dto.role == "HR_MANAGER")
+        #expect(dto.role?.rawValue == "HR_MANAGER")
         #expect(dto.dateOfBirth == Date(timeIntervalSince1970: 0))
         #expect(dto.acceptTerms == true)
     }

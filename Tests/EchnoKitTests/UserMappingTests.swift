@@ -116,11 +116,10 @@ struct UserEndpointTests {
     }
 
     // Both lookups answer `UserDto` with the same statuses, and both are
-    // exempt from tenant scoping, so the schema alone would call them twins.
-    // They are not: only the web one links an invitation the caller accepted,
-    // turning the account into an employee. On the mobile one an invited
-    // user is "not found" for good. When the mobile lookup links too, this
-    // fails, and the user service can move to it.
+    // exempt from tenant scoping. Until echno-backend#1143 only the web one
+    // linked an invitation the caller accepted. As of backend `3c952f69` the
+    // mobile one says it does too, so the user service can move to it
+    // (UserEndpoint's TODO). Until it does, the web call must keep linking.
     @Test("The current-user call is the one that links an accepted invitation")
     func currentUserLinksInvitations() throws {
         let document = try OpenAPIDocumentFixture.load()
@@ -128,7 +127,7 @@ struct UserEndpointTests {
             document.description(forOperation: id)?.contains("accepted invitation") == true
         }
         #expect(links("UserControllerWeb_getCurrentUser"))
-        #expect(!links("UserController_readAnUser"))
+        #expect(links("UserController_readAnUser"))
     }
 }
 

@@ -3,9 +3,10 @@ import Foundation
 /// The roles a user may pick when registering.
 ///
 /// Mirrors `UserRole` in the backend (`user/enums/UserRole.java`). The document
-/// types `UserRegistrationDto.role` as a bare `String` with no enum, so this
-/// cannot be generated and is kept in step by a test that asserts the wire
-/// values. If the backend adds a role, that test fails first.
+/// now types `UserRegistrationDto.role` as an enum; this stays the app's own
+/// type so the generated one never reaches a view, and is kept in step by a
+/// test that asserts the wire values. A role the generated enum lacks is not
+/// sent.
 public enum UserRole: String, CaseIterable, Identifiable, Sendable {
     case owner = "OWNER"
     case coFounder = "CO_FOUNDER"

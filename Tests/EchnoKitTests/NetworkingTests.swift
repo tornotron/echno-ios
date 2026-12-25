@@ -335,7 +335,7 @@ struct GeneratedClientTests {
                         name: "John Doe",
                         password: "Str0ng!pass",
                         phone: "+911234567890",
-                        role: "EMPLOYEE",
+                        role: .EMPLOYEE,
                         userName: "john_doe"
                     )
                 )
