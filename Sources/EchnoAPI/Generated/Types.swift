@@ -60,6 +60,13 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /api/v1/inspections`.
     /// - Remark: Generated from `#/paths//api/v1/inspections/post(InspectionController_create)`.
     func InspectionController_create(_ input: Operations.InspectionController_create.Input) async throws -> Operations.InspectionController_create.Output
+    /// Search the inspection event log
+    ///
+    /// Same as GET /api/v1/inspections/web/events.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/events`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/events/get(InspectionEventController_search)`.
+    func InspectionEventController_search(_ input: Operations.InspectionEventController_search.Input) async throws -> Operations.InspectionEventController_search.Output
     /// List inspections as summaries
     ///
     /// The list endpoint for lists and cards: the same filters, search and date range as the full listing, each row carrying the scalar fields, the counts and the project and inspector by name, and no check items or defects. Read an inspection by id for its checklist.
@@ -130,6 +137,13 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /api/v1/inspections/{id}/defects/{defectId}/photos`.
     /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/defects/{defectId}/photos/delete(InspectionController_removeDefectPhoto)`.
     func InspectionController_removeDefectPhoto(_ input: Operations.InspectionController_removeDefectPhoto.Input) async throws -> Operations.InspectionController_removeDefectPhoto.Output
+    /// Read an inspection's timeline
+    ///
+    /// Same as GET /api/v1/inspections/web/{id}/events.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/{id}/events`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/events/get(InspectionEventController_inspectionTimeline)`.
+    func InspectionEventController_inspectionTimeline(_ input: Operations.InspectionEventController_inspectionTimeline.Input) async throws -> Operations.InspectionEventController_inspectionTimeline.Output
     /// List an inspection's evidence
     ///
     /// Returns the files filed against the inspection: the permit, certificate or approval a compliance inspection stands in for, test reports, and any other supporting document, each with a time-limited download URL and, where one was recorded, its document type and expiry. An AI-suggested inspection is a recommendation and its evidence list being empty is the normal state; a suggestion is not itself proof of compliance.
@@ -240,6 +254,13 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /api/v1/ncrs/{id}/corrective-action-complete`.
     /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/corrective-action-complete/post(NcrController_markCorrectiveActionComplete)`.
     func NcrController_markCorrectiveActionComplete(_ input: Operations.NcrController_markCorrectiveActionComplete.Input) async throws -> Operations.NcrController_markCorrectiveActionComplete.Output
+    /// Read a non-conformance report's timeline
+    ///
+    /// Same as GET /api/v1/ncrs/web/{id}/events.
+    ///
+    /// - Remark: HTTP `GET /api/v1/ncrs/{id}/events`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/events/get(InspectionEventController_ncrTimeline)`.
+    func InspectionEventController_ncrTimeline(_ input: Operations.InspectionEventController_ncrTimeline.Input) async throws -> Operations.InspectionEventController_ncrTimeline.Output
     /// Download a non-conformance report
     ///
     /// Renders one report with its full accountability trail: who raised it and when, which site engineer owns it, the corrective action they reported and the date they reported it, who accepted it and when, and who closed it and when. A stage that has not happened prints as blank rather than being hidden, so a reader can see how far the report got.
@@ -498,6 +519,21 @@ extension APIProtocol {
             body: body
         ))
     }
+    /// Search the inspection event log
+    ///
+    /// Same as GET /api/v1/inspections/web/events.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/events`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/events/get(InspectionEventController_search)`.
+    package func InspectionEventController_search(
+        query: Operations.InspectionEventController_search.Input.Query,
+        headers: Operations.InspectionEventController_search.Input.Headers = .init()
+    ) async throws -> Operations.InspectionEventController_search.Output {
+        try await InspectionEventController_search(Operations.InspectionEventController_search.Input(
+            query: query,
+            headers: headers
+        ))
+    }
     /// List inspections as summaries
     ///
     /// The list endpoint for lists and cards: the same filters, search and date range as the full listing, each row carrying the scalar fields, the counts and the project and inspector by name, and no check items or defects. Read an inspection by id for its checklist.
@@ -659,6 +695,23 @@ extension APIProtocol {
         headers: Operations.InspectionController_removeDefectPhoto.Input.Headers = .init()
     ) async throws -> Operations.InspectionController_removeDefectPhoto.Output {
         try await InspectionController_removeDefectPhoto(Operations.InspectionController_removeDefectPhoto.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Read an inspection's timeline
+    ///
+    /// Same as GET /api/v1/inspections/web/{id}/events.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/{id}/events`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/events/get(InspectionEventController_inspectionTimeline)`.
+    package func InspectionEventController_inspectionTimeline(
+        path: Operations.InspectionEventController_inspectionTimeline.Input.Path,
+        query: Operations.InspectionEventController_inspectionTimeline.Input.Query,
+        headers: Operations.InspectionEventController_inspectionTimeline.Input.Headers = .init()
+    ) async throws -> Operations.InspectionEventController_inspectionTimeline.Output {
+        try await InspectionEventController_inspectionTimeline(Operations.InspectionEventController_inspectionTimeline.Input(
             path: path,
             query: query,
             headers: headers
@@ -904,6 +957,23 @@ extension APIProtocol {
             path: path,
             headers: headers,
             body: body
+        ))
+    }
+    /// Read a non-conformance report's timeline
+    ///
+    /// Same as GET /api/v1/ncrs/web/{id}/events.
+    ///
+    /// - Remark: HTTP `GET /api/v1/ncrs/{id}/events`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/events/get(InspectionEventController_ncrTimeline)`.
+    package func InspectionEventController_ncrTimeline(
+        path: Operations.InspectionEventController_ncrTimeline.Input.Path,
+        query: Operations.InspectionEventController_ncrTimeline.Input.Query,
+        headers: Operations.InspectionEventController_ncrTimeline.Input.Headers = .init()
+    ) async throws -> Operations.InspectionEventController_ncrTimeline.Output {
+        try await InspectionEventController_ncrTimeline(Operations.InspectionEventController_ncrTimeline.Input(
+            path: path,
+            query: query,
+            headers: headers
         ))
     }
     /// Download a non-conformance report

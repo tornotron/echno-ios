@@ -234,6 +234,18 @@ package protocol InspectionEndpoint: Sendable {
     func InspectionController_addDefectPhotos(
         _ input: Operations.InspectionController_addDefectPhotos.Input
     ) async throws -> Operations.InspectionController_addDefectPhotos.Output
+
+    func InspectionController_readEvidence(
+        _ input: Operations.InspectionController_readEvidence.Input
+    ) async throws -> Operations.InspectionController_readEvidence.Output
+
+    func InspectionController_downloadReport(
+        _ input: Operations.InspectionController_downloadReport.Input
+    ) async throws -> Operations.InspectionController_downloadReport.Output
+
+    func InspectionEventController_inspectionTimeline(
+        _ input: Operations.InspectionEventController_inspectionTimeline.Input
+    ) async throws -> Operations.InspectionEventController_inspectionTimeline.Output
 }
 
 /// What ``NcrService`` calls: the NCR list, one NCR, raising one, and each
@@ -278,6 +290,14 @@ package protocol NcrEndpoint: Sendable {
     func NcrController_close(
         _ input: Operations.NcrController_close.Input
     ) async throws -> Operations.NcrController_close.Output
+
+    func NcrController_downloadPunchList(
+        _ input: Operations.NcrController_downloadPunchList.Input
+    ) async throws -> Operations.NcrController_downloadPunchList.Output
+
+    func InspectionEventController_ncrTimeline(
+        _ input: Operations.InspectionEventController_ncrTimeline.Input
+    ) async throws -> Operations.InspectionEventController_ncrTimeline.Output
 }
 
 /// What ``AccessService`` calls: what the user may do, and the employee

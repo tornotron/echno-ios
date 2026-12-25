@@ -17,6 +17,9 @@ public protocol InspectionWorking: Sendable {
     func removePhoto(_ key: String, inspection id: String, item itemID: String) async throws -> Inspection
     func submit(_ id: String, version: Int64?) async throws -> Inspection
     func create(_ draft: InspectionDraft) async throws -> Inspection
+    func history(inspection id: String, page: Int) async throws -> Page<InspectionEvent>
+    func evidence(inspection id: String) async throws -> [EvidenceFile]
+    func report(inspection id: String) async throws -> Data
 }
 
 extension InspectionService: InspectionWorking {}
@@ -32,6 +35,8 @@ public protocol NcrWorking: Sendable {
     func reject(_ id: String, remarks: String) async throws -> Ncr
     func reopen(_ id: String, remarks: String) async throws -> Ncr
     func close(_ id: String) async throws -> Ncr
+    func history(ncr id: String, page: Int) async throws -> Page<InspectionEvent>
+    func punchList(inspection inspectionID: String?) async throws -> Data
 }
 
 extension NcrService: NcrWorking {}
@@ -162,6 +167,11 @@ private struct Unavailable: InspectionWorking, NcrWorking, AccessLoading {
     func reject(_ id: String, remarks: String) async throws -> Ncr { throw failure }
     func reopen(_ id: String, remarks: String) async throws -> Ncr { throw failure }
     func close(_ id: String) async throws -> Ncr { throw failure }
+    func history(inspection id: String, page: Int) async throws -> Page<InspectionEvent> { throw failure }
+    func evidence(inspection id: String) async throws -> [EvidenceFile] { throw failure }
+    func report(inspection id: String) async throws -> Data { throw failure }
+    func history(ncr id: String, page: Int) async throws -> Page<InspectionEvent> { throw failure }
+    func punchList(inspection inspectionID: String?) async throws -> Data { throw failure }
     func currentAccess() async throws -> UserAccess { throw failure }
     func employees(matching search: String, limit: Int) async throws -> [EmployeeOption] { throw failure }
 }

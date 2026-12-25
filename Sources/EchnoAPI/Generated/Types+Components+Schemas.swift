@@ -2134,6 +2134,147 @@ extension Components {
                 case weatherConditions
             }
         }
+        /// - Remark: Generated from `#/components/schemas/InspectionEventDto`.
+        package struct InspectionEventDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/actorId`.
+            package var actorId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/actorType`.
+            @frozen package enum actorTypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case USER = "USER"
+                case DEVICE = "DEVICE"
+                case AI = "AI"
+                case SYSTEM = "SYSTEM"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/actorType`.
+            package var actorType: Components.Schemas.InspectionEventDto.actorTypePayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/after`.
+            package struct afterPayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                package var additionalProperties: [String: OpenAPIRuntime.OpenAPIObjectContainer]
+                /// Creates a new `afterPayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                package init(additionalProperties: [String: OpenAPIRuntime.OpenAPIObjectContainer] = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                package func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/after`.
+            package var after: Components.Schemas.InspectionEventDto.afterPayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/before`.
+            package struct beforePayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                package var additionalProperties: [String: OpenAPIRuntime.OpenAPIObjectContainer]
+                /// Creates a new `beforePayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                package init(additionalProperties: [String: OpenAPIRuntime.OpenAPIObjectContainer] = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                package func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/before`.
+            package var before: Components.Schemas.InspectionEventDto.beforePayload?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/eventType`.
+            package var eventType: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/id`.
+            package var id: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/inspectionId`.
+            package var inspectionId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/note`.
+            package var note: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/occurredAt`.
+            package var occurredAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/projectId`.
+            package var projectId: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/requestId`.
+            package var requestId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/subjectId`.
+            package var subjectId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/subjectType`.
+            @frozen package enum subjectTypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case INSPECTION = "INSPECTION"
+                case CHECK_ITEM = "CHECK_ITEM"
+                case DEFECT = "DEFECT"
+                case NCR = "NCR"
+                case OBSERVATION = "OBSERVATION"
+                case REINSPECTION = "REINSPECTION"
+            }
+            /// - Remark: Generated from `#/components/schemas/InspectionEventDto/subjectType`.
+            package var subjectType: Components.Schemas.InspectionEventDto.subjectTypePayload?
+            /// Creates a new `InspectionEventDto`.
+            ///
+            /// - Parameters:
+            ///   - actorId:
+            ///   - actorType:
+            ///   - after:
+            ///   - before:
+            ///   - eventType:
+            ///   - id:
+            ///   - inspectionId:
+            ///   - note:
+            ///   - occurredAt:
+            ///   - projectId:
+            ///   - requestId:
+            ///   - subjectId:
+            ///   - subjectType:
+            package init(
+                actorId: Swift.String? = nil,
+                actorType: Components.Schemas.InspectionEventDto.actorTypePayload? = nil,
+                after: Components.Schemas.InspectionEventDto.afterPayload? = nil,
+                before: Components.Schemas.InspectionEventDto.beforePayload? = nil,
+                eventType: Swift.String? = nil,
+                id: Swift.String? = nil,
+                inspectionId: Swift.String? = nil,
+                note: Swift.String? = nil,
+                occurredAt: Foundation.Date? = nil,
+                projectId: Swift.Int64? = nil,
+                requestId: Swift.String? = nil,
+                subjectId: Swift.String? = nil,
+                subjectType: Components.Schemas.InspectionEventDto.subjectTypePayload? = nil
+            ) {
+                self.actorId = actorId
+                self.actorType = actorType
+                self.after = after
+                self.before = before
+                self.eventType = eventType
+                self.id = id
+                self.inspectionId = inspectionId
+                self.note = note
+                self.occurredAt = occurredAt
+                self.projectId = projectId
+                self.requestId = requestId
+                self.subjectId = subjectId
+                self.subjectType = subjectType
+            }
+            package enum CodingKeys: String, CodingKey {
+                case actorId
+                case actorType
+                case after
+                case before
+                case eventType
+                case id
+                case inspectionId
+                case note
+                case occurredAt
+                case projectId
+                case requestId
+                case subjectId
+                case subjectType
+            }
+        }
         /// Storage keys returned by the photo presign call, once each file has been PUT to its upload URL.
         ///
         /// - Remark: Generated from `#/components/schemas/InspectionPhotosRequest`.
@@ -3256,6 +3397,83 @@ extension Components {
             ///   - totalPages:
             package init(
                 content: [Components.Schemas.InspectionDto]? = nil,
+                empty: Swift.Bool? = nil,
+                first: Swift.Bool? = nil,
+                last: Swift.Bool? = nil,
+                number: Swift.Int32? = nil,
+                numberOfElements: Swift.Int32? = nil,
+                pageable: Components.Schemas.PageableObject? = nil,
+                size: Swift.Int32? = nil,
+                sort: Components.Schemas.SortObject? = nil,
+                totalElements: Swift.Int64? = nil,
+                totalPages: Swift.Int32? = nil
+            ) {
+                self.content = content
+                self.empty = empty
+                self.first = first
+                self.last = last
+                self.number = number
+                self.numberOfElements = numberOfElements
+                self.pageable = pageable
+                self.size = size
+                self.sort = sort
+                self.totalElements = totalElements
+                self.totalPages = totalPages
+            }
+            package enum CodingKeys: String, CodingKey {
+                case content
+                case empty
+                case first
+                case last
+                case number
+                case numberOfElements
+                case pageable
+                case size
+                case sort
+                case totalElements
+                case totalPages
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto`.
+        package struct PageInspectionEventDto: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto/content`.
+            package var content: [Components.Schemas.InspectionEventDto]?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto/empty`.
+            package var empty: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto/first`.
+            package var first: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto/last`.
+            package var last: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto/number`.
+            package var number: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto/numberOfElements`.
+            package var numberOfElements: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto/pageable`.
+            package var pageable: Components.Schemas.PageableObject?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto/size`.
+            package var size: Swift.Int32?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto/sort`.
+            package var sort: Components.Schemas.SortObject?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto/totalElements`.
+            package var totalElements: Swift.Int64?
+            /// - Remark: Generated from `#/components/schemas/PageInspectionEventDto/totalPages`.
+            package var totalPages: Swift.Int32?
+            /// Creates a new `PageInspectionEventDto`.
+            ///
+            /// - Parameters:
+            ///   - content:
+            ///   - empty:
+            ///   - first:
+            ///   - last:
+            ///   - number:
+            ///   - numberOfElements:
+            ///   - pageable:
+            ///   - size:
+            ///   - sort:
+            ///   - totalElements:
+            ///   - totalPages:
+            package init(
+                content: [Components.Schemas.InspectionEventDto]? = nil,
                 empty: Swift.Bool? = nil,
                 first: Swift.Bool? = nil,
                 last: Swift.Bool? = nil,

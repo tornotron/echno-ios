@@ -275,6 +275,58 @@ public actor NcrService {
         }
     }
 
+    /// The NCR's history, newest first, one page at a time.
+    public func history(ncr id: String, page: Int) async throws -> Page<InspectionEvent> {
+        let output: Operations.InspectionEventController_ncrTimeline.Output
+        do {
+            output = try await client.InspectionEventController_ncrTimeline(.init(
+                path: .init(id: id),
+                query: .init(pageable: .init(page: Int32(clamping: page), size: 30))
+            ))
+        } catch {
+            throw APIError.from(error)
+        }
+        let failure = Self.readFailure
+        switch output {
+        case .ok(let response):
+            return Page(try await ResponseBody.decode(try response.body.any, as: Components.Schemas.PageInspectionEventDto.self))
+        case .badRequest(let response): throw await failure.error(400, body: try? response.body.any)
+        case .forbidden(let response): throw await failure.error(403, body: try? response.body.any)
+        case .notFound(let response): throw await failure.error(404, body: try? response.body.any)
+        case .conflict(let response): throw await failure.error(409, body: try? response.body.any)
+        case .unprocessableContent(let response): throw await failure.error(422, body: try? response.body.any)
+        case .code402(let response): throw await failure.error(402, body: try? response.body.any)
+        case .internalServerError(let response): throw await failure.error(500, body: try? response.body.any)
+        case .badGateway(let response): throw await failure.error(502, body: try? response.body.any)
+        // A 401 lands here: the document does not declare it.
+        case .undocumented(let statusCode, _): throw await failure.error(statusCode)
+        }
+    }
+
+    /// The punch list as a PDF: the open NCRs, for one inspection when given.
+    public func punchList(inspection inspectionID: String? = nil) async throws -> Data {
+        let output: Operations.NcrController_downloadPunchList.Output
+        do {
+            output = try await client.NcrController_downloadPunchList(.init(query: .init(inspectionId: inspectionID)))
+        } catch {
+            throw APIError.from(error)
+        }
+        let failure = Self.readFailure
+        switch output {
+        case .ok(let response): return try await InspectionService.document(try response.body.any)
+        case .badRequest(let response): throw await failure.error(400, body: try? response.body.any)
+        case .forbidden(let response): throw await failure.error(403, body: try? response.body.any)
+        case .notFound(let response): throw await failure.error(404, body: try? response.body.any)
+        case .conflict(let response): throw await failure.error(409, body: try? response.body.any)
+        case .unprocessableContent(let response): throw await failure.error(422, body: try? response.body.any)
+        case .code402(let response): throw await failure.error(402, body: try? response.body.any)
+        case .internalServerError(let response): throw await failure.error(500, body: try? response.body.any)
+        case .badGateway(let response): throw await failure.error(502, body: try? response.body.any)
+        // A 401 lands here: the document does not declare it.
+        case .undocumented(let statusCode, _): throw await failure.error(statusCode)
+        }
+    }
+
     /// A remark as sent: trimmed, and left out when blank.
     private static func remarks(_ text: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)

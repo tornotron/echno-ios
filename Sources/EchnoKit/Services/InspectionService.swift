@@ -284,6 +284,104 @@ public actor InspectionService {
         return keys
     }
 
+    // MARK: Records
+
+    /// The inspection's history, newest first, one page at a time.
+    public func history(inspection id: String, page: Int) async throws -> Page<InspectionEvent> {
+        let output: Operations.InspectionEventController_inspectionTimeline.Output
+        do {
+            output = try await client.InspectionEventController_inspectionTimeline(.init(
+                path: .init(id: id),
+                query: .init(pageable: .init(page: Int32(clamping: page), size: 30))
+            ))
+        } catch {
+            throw APIError.from(error)
+        }
+        let failure = Self.readFailure
+        switch output {
+        case .ok(let response):
+            return Page(try await ResponseBody.decode(try response.body.any, as: Components.Schemas.PageInspectionEventDto.self))
+        case .badRequest(let response): throw await failure.error(400, body: try? response.body.any)
+        case .forbidden(let response): throw await failure.error(403, body: try? response.body.any)
+        case .notFound(let response): throw await failure.error(404, body: try? response.body.any)
+        case .conflict(let response): throw await failure.error(409, body: try? response.body.any)
+        case .unprocessableContent(let response): throw await failure.error(422, body: try? response.body.any)
+        case .code402(let response): throw await failure.error(402, body: try? response.body.any)
+        case .internalServerError(let response): throw await failure.error(500, body: try? response.body.any)
+        case .badGateway(let response): throw await failure.error(502, body: try? response.body.any)
+        // A 401 lands here: the document does not declare it.
+        case .undocumented(let statusCode, _): throw await failure.error(statusCode)
+        }
+    }
+
+    /// The files filed against the inspection as evidence.
+    public func evidence(inspection id: String) async throws -> [EvidenceFile] {
+        let output: Operations.InspectionController_readEvidence.Output
+        do {
+            output = try await client.InspectionController_readEvidence(.init(path: .init(id: id)))
+        } catch {
+            throw APIError.from(error)
+        }
+        let failure = Self.readFailure
+        switch output {
+        case .ok(let response):
+            let rows = try await ResponseBody.decode(try response.body.any, as: [Components.Schemas.AttachmentDto].self)
+            return rows.compactMap(EvidenceFile.init)
+        case .badRequest(let response): throw await failure.error(400, body: try? response.body.any)
+        case .forbidden(let response): throw await failure.error(403, body: try? response.body.any)
+        case .notFound(let response): throw await failure.error(404, body: try? response.body.any)
+        case .conflict(let response): throw await failure.error(409, body: try? response.body.any)
+        case .unprocessableContent(let response): throw await failure.error(422, body: try? response.body.any)
+        case .code402(let response): throw await failure.error(402, body: try? response.body.any)
+        case .internalServerError(let response): throw await failure.error(500, body: try? response.body.any)
+        case .badGateway(let response): throw await failure.error(502, body: try? response.body.any)
+        // A 401 lands here: the document does not declare it.
+        case .undocumented(let statusCode, _): throw await failure.error(statusCode)
+        }
+    }
+
+    /// The inspection's PDF report, as bytes.
+    public func report(inspection id: String) async throws -> Data {
+        let output: Operations.InspectionController_downloadReport.Output
+        do {
+            output = try await client.InspectionController_downloadReport(.init(path: .init(id: id)))
+        } catch {
+            throw APIError.from(error)
+        }
+        let failure = Self.reportFailure
+        switch output {
+        case .ok(let response): return try await Self.document(try response.body.any)
+        case .badRequest(let response): throw await failure.error(400, body: try? response.body.any)
+        case .forbidden(let response): throw await failure.error(403, body: try? response.body.any)
+        case .notFound(let response): throw await failure.error(404, body: try? response.body.any)
+        case .conflict(let response): throw await failure.error(409, body: try? response.body.any)
+        case .unprocessableContent(let response): throw await failure.error(422, body: try? response.body.any)
+        case .code402(let response): throw await failure.error(402, body: try? response.body.any)
+        case .internalServerError(let response): throw await failure.error(500, body: try? response.body.any)
+        case .badGateway(let response): throw await failure.error(502, body: try? response.body.any)
+        // A 401 lands here: the document does not declare it.
+        case .undocumented(let statusCode, _): throw await failure.error(statusCode)
+        }
+    }
+
+    /// A PDF's bytes, up to 50 MB. A body that is not a PDF is a decoding
+    /// failure: a proxy's error page must not be offered as the report.
+    static func document(_ body: HTTPBody) async throws -> Data {
+        let data: Data
+        do {
+            data = try await Data(collecting: body, upTo: 50 << 20)
+        } catch {
+            throw APIError.from(error)
+        }
+        guard data.starts(with: Data("%PDF".utf8)) else { throw APIError.decoding() }
+        return data
+    }
+
+    private static let reportFailure = ResponseFailure("inspection report", messages: [
+        403: "Your account cannot download this inspection's report.",
+        404: "This inspection no longer exists.",
+    ])
+
     // MARK: Submitting
 
     /// Submits the inspection for its verdict: marks it completed with the
