@@ -275,10 +275,8 @@ struct NcrDetailView: View {
 
     private func details(_ ncr: Ncr) -> [(String, String)] {
         var rows: [(String, String)] = []
-        if let inspection = ncr.inspectionNumber ?? ncr.inspectionTitle {
-            rows.append(("Inspection", [ncr.inspectionNumber, ncr.inspectionTitle].compactMap(\.self).joined(separator: " · ")))
-            _ = inspection
-        }
+        let inspection = [ncr.inspectionNumber, ncr.inspectionTitle].compactMap { $0?.isEmpty == false ? $0 : nil }
+        if !inspection.isEmpty { rows.append(("Inspection", inspection.joined(separator: " · "))) }
         if let project = ncr.projectName { rows.append(("Project", project)) }
         if let raisedBy = ncr.raisedByName { rows.append(("Raised by", raisedBy)) }
         rows.append(("Site engineer", ncr.siteEngineerName ?? "Not assigned"))
