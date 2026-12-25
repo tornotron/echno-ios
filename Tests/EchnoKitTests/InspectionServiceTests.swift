@@ -158,6 +158,23 @@ final class StubInspectionEndpoint: InspectionEndpoint, @unchecked Sendable {
         return .ok(.init(body: .any(body(InspectionFixtures.inspection()))))
     }
 
+    func InspectionController_readEvidence(_ input: Operations.InspectionController_readEvidence.Input) async throws -> Operations.InspectionController_readEvidence.Output {
+        note("evidence")
+        return .ok(.init(body: .any(HTTPBody(#"[{"id":5,"fileName":"Cube test.pdf","url":"https://files.example.invalid/5"},{"fileName":"no id"}]"#))))
+    }
+
+    func InspectionController_downloadReport(_ input: Operations.InspectionController_downloadReport.Input) async throws -> Operations.InspectionController_downloadReport.Output {
+        note("report")
+        return .ok(.init(body: .any(HTTPBody(reportBody))))
+    }
+
+    var reportBody = "%PDF-1.7 report"
+
+    func InspectionEventController_inspectionTimeline(_ input: Operations.InspectionEventController_inspectionTimeline.Input) async throws -> Operations.InspectionEventController_inspectionTimeline.Output {
+        note("history \(input.query.pageable.page ?? -1)")
+        return .ok(.init(body: .any(HTTPBody(#"{"content":[{"id":"e1","eventType":"check_item.result.recorded","actorType":"USER","occurredAt":"2026-09-01T10:00:00Z"},{"id":"e2","eventType":"widget.spun","actorType":"AI","note":" Auto "}],"last":true,"number":0}"#))))
+    }
+
     func InspectionController_addDefectPhotos(_ input: Operations.InspectionController_addDefectPhotos.Input) async throws -> Operations.InspectionController_addDefectPhotos.Output {
         note("add defect photos \(input.path.defectId)")
         return .ok(.init(body: .any(body(InspectionFixtures.inspection()))))
@@ -504,6 +521,33 @@ struct InspectionServiceTests {
         #expect(request.checkItems?.first?.category == "General")
         #expect(request.checkItems?.first?.checkPoint == "Cover blocks")
         #expect(request.checkItems?.first?.photosRequired == true)
+    }
+
+    @Test("History reads each event, in words, and a new kind from its name")
+    func history() async throws {
+        let service = InspectionService(client: StubInspectionEndpoint(), uploader: RecordingUploader())
+        let page = try await service.history(inspection: "i-1", page: 0)
+        #expect(page.items.map(\.summary) == ["Check point recorded", "Widget spun"])
+        #expect(page.items[1].actorLabel == "By Echno AI")
+        #expect(page.items[1].note == "Auto")
+        #expect(page.items[0].occurredAt != nil)
+        #expect(!page.hasMore)
+    }
+
+    @Test("Evidence lists the files that have an id")
+    func evidence() async throws {
+        let service = InspectionService(client: StubInspectionEndpoint(), uploader: RecordingUploader())
+        let files = try await service.evidence(inspection: "i-1")
+        #expect(files.map(\.name) == ["Cube test.pdf"])
+    }
+
+    @Test("The report is offered only when it is a PDF")
+    func report() async throws {
+        let endpoint = StubInspectionEndpoint()
+        let service = InspectionService(client: endpoint, uploader: RecordingUploader())
+        #expect(try await service.report(inspection: "i-1").starts(with: Data("%PDF".utf8)))
+        endpoint.reportBody = "<html>502</html>"
+        await #expect(throws: APIError.self) { _ = try await service.report(inspection: "i-1") }
     }
 
     @Test("A draft says what is missing")

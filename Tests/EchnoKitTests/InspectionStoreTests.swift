@@ -61,6 +61,11 @@ actor FakeInspectionWork: InspectionWorking, NcrWorking, AccessLoading {
     func reject(_ id: String, remarks: String) async throws -> Ncr { calls.append("reject"); return try ncrAnswer.get() }
     func reopen(_ id: String, remarks: String) async throws -> Ncr { calls.append("reopen"); return try ncrAnswer.get() }
     func close(_ id: String) async throws -> Ncr { calls.append("close"); return try ncrAnswer.get() }
+    func history(inspection id: String, page: Int) async throws -> Page<InspectionEvent> { Page(items: [], number: 0, hasMore: false, totalCount: nil) }
+    func evidence(inspection id: String) async throws -> [EvidenceFile] { [] }
+    func report(inspection id: String) async throws -> Data { Data("%PDF".utf8) }
+    func history(ncr id: String, page: Int) async throws -> Page<InspectionEvent> { Page(items: [], number: 0, hasMore: false, totalCount: nil) }
+    func punchList(inspection inspectionID: String?) async throws -> Data { Data("%PDF".utf8) }
     func currentAccess() async throws -> UserAccess { calls.append("access"); return try accessAnswer.get() }
     func employees(matching search: String, limit: Int) async throws -> [EmployeeOption] { [] }
 }

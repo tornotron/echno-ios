@@ -38,6 +38,8 @@ filter:
     - Inspections (Mobile)
     # NCRs raised from inspections, their lifecycle and the punch list.
     - Non-conformance reports (Mobile)
+    # The history of an inspection or an NCR: who did what, and when.
+    - Inspection history (Mobile)
   # Single operations, for a module that needs one or two of a tag's
   # operations. A whole tag brings every operation and schema under it:
   # `Projects` alone would more than double the generated client, with
