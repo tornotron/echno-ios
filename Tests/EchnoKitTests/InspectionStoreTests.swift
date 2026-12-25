@@ -151,6 +151,20 @@ struct InspectionStoreTests {
         #expect(await work.calls.isEmpty)
     }
 
+    @Test("Missing photos are refused locally in the server's words")
+    func missingPhotoRefusal() async {
+        let work = FakeInspectionWork(inspection: inspection([]))
+        let store = InspectionDetailStore(id: "i-1", work: work, inspection: inspection([
+            item("c-1", .passed, required: true),
+            item("c-2", .notApplicable, required: true),
+            item("c-3", .failed, remarks: "Short", required: true),
+        ]))
+        await store.submit()
+        #expect(store.notice == "Inspection INS-1 cannot be submitted: 2 check points need a photo. "
+            + "Add at least one photo to each: Formwork / Check c-1; Formwork / Check c-3.")
+        #expect(await work.calls.isEmpty)
+    }
+
     @Test("Submitting sends the version the screen read")
     func submitsVersion() async {
         let work = FakeInspectionWork(inspection: inspection([item("c-1", .passed)], status: .completed, version: 4))
