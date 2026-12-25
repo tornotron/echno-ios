@@ -192,5 +192,105 @@ package protocol NotificationEndpoint: Sendable {
     ) async throws -> Operations.NotificationController_markAllAsRead.Output
 }
 
+/// What ``InspectionService`` calls: the inspection list, one inspection,
+/// recording its check points, its photos, submitting it and creating one.
+///
+/// Mobile throughout. Each matches its web twin: the mobile controller
+/// inherits the web one's handlers and guards (#998), `@access.can` on
+/// `inspections` (`read`, `create`, `edit`).
+package protocol InspectionEndpoint: Sendable {
+    func InspectionController_listSummaries(
+        _ input: Operations.InspectionController_listSummaries.Input
+    ) async throws -> Operations.InspectionController_listSummaries.Output
+
+    func InspectionController_get(
+        _ input: Operations.InspectionController_get.Input
+    ) async throws -> Operations.InspectionController_get.Output
+
+    func InspectionController_create(
+        _ input: Operations.InspectionController_create.Input
+    ) async throws -> Operations.InspectionController_create.Output
+
+    func InspectionController_update(
+        _ input: Operations.InspectionController_update.Input
+    ) async throws -> Operations.InspectionController_update.Output
+
+    func InspectionController_recordCheckItem(
+        _ input: Operations.InspectionController_recordCheckItem.Input
+    ) async throws -> Operations.InspectionController_recordCheckItem.Output
+
+    func InspectionController_presignPhotos(
+        _ input: Operations.InspectionController_presignPhotos.Input
+    ) async throws -> Operations.InspectionController_presignPhotos.Output
+
+    func InspectionController_addCheckItemPhotos(
+        _ input: Operations.InspectionController_addCheckItemPhotos.Input
+    ) async throws -> Operations.InspectionController_addCheckItemPhotos.Output
+
+    func InspectionController_removeCheckItemPhoto(
+        _ input: Operations.InspectionController_removeCheckItemPhoto.Input
+    ) async throws -> Operations.InspectionController_removeCheckItemPhoto.Output
+
+    func InspectionController_addDefectPhotos(
+        _ input: Operations.InspectionController_addDefectPhotos.Input
+    ) async throws -> Operations.InspectionController_addDefectPhotos.Output
+}
+
+/// What ``NcrService`` calls: the NCR list, one NCR, raising one, and each
+/// step of its lifecycle.
+///
+/// Mobile, matching the web twins: `@access.can` on `ncrs` (`read`, `create`,
+/// `edit`, `report-corrective-action`), and sign-off by quality or safety
+/// for verify, reject, reopen and close.
+package protocol NcrEndpoint: Sendable {
+    func NcrController_list(
+        _ input: Operations.NcrController_list.Input
+    ) async throws -> Operations.NcrController_list.Output
+
+    func NcrController_get(
+        _ input: Operations.NcrController_get.Input
+    ) async throws -> Operations.NcrController_get.Output
+
+    func NcrController_create(
+        _ input: Operations.NcrController_create.Input
+    ) async throws -> Operations.NcrController_create.Output
+
+    func NcrController_assign(
+        _ input: Operations.NcrController_assign.Input
+    ) async throws -> Operations.NcrController_assign.Output
+
+    func NcrController_markCorrectiveActionComplete(
+        _ input: Operations.NcrController_markCorrectiveActionComplete.Input
+    ) async throws -> Operations.NcrController_markCorrectiveActionComplete.Output
+
+    func NcrController_verify(
+        _ input: Operations.NcrController_verify.Input
+    ) async throws -> Operations.NcrController_verify.Output
+
+    func NcrController_reject(
+        _ input: Operations.NcrController_reject.Input
+    ) async throws -> Operations.NcrController_reject.Output
+
+    func NcrController_reopen(
+        _ input: Operations.NcrController_reopen.Input
+    ) async throws -> Operations.NcrController_reopen.Output
+
+    func NcrController_close(
+        _ input: Operations.NcrController_close.Input
+    ) async throws -> Operations.NcrController_close.Output
+}
+
+/// What ``AccessService`` calls: what the user may do, and the employee
+/// picker. Both mobile, added for the apps (echno-backend#1170).
+package protocol AccessEndpoint: Sendable {
+    func CurrentUserAccessController_getCurrentUserAccess(
+        _ input: Operations.CurrentUserAccessController_getCurrentUserAccess.Input
+    ) async throws -> Operations.CurrentUserAccessController_getCurrentUserAccess.Output
+
+    func EmployeeController_lookupEmployees(
+        _ input: Operations.EmployeeController_lookupEmployees.Input
+    ) async throws -> Operations.EmployeeController_lookupEmployees.Output
+}
+
 extension Client: RegistrationEndpoint, UserEndpoint, OrganizationEndpoint, ProjectEndpoint, IssueEndpoint, AttentionEndpoint,
-    NotificationEndpoint {}
+    NotificationEndpoint, InspectionEndpoint, NcrEndpoint, AccessEndpoint {}

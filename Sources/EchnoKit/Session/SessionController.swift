@@ -12,7 +12,7 @@ import EchnoAPI
 /// This used to be the app target's `AuthSession`, which no test could reach,
 /// although it held real rules (audit F-02). The app keeps only what needs
 /// UIKit or its own bundle: the hosted login's presenter and the build
-/// configuration's values, passed to ``make(configuration:server:store:browser:userLoader:organizationLoader:projectLoader:issueLoader:attentionLoader:notificationLoader:)``.
+/// configuration's values, passed to ``make(configuration:server:store:browser:userLoader:organizationLoader:projectLoader:issueLoader:attentionLoader:notificationLoader:inspections:)``.
 @Observable
 @MainActor
 public final class SessionController {
@@ -65,6 +65,11 @@ public final class SessionController {
     /// own, so what is read there clears the bell at once.
     public var unreadNotifications: UnreadNotificationStore { notifications.unread }
 
+    /// Inspections and NCRs in the selected organization, what the user may
+    /// do with them, and the services their screens act through. Cleared with
+    /// the rest.
+    public let inspections: InspectionModule
+
     private let auth: any AuthenticationService
     private let tenant: any TenantSelecting
     private let registration: any AccountRegistering
@@ -76,7 +81,7 @@ public final class SessionController {
     /// The stores holding the selected organization's data. Each module's
     /// store joins this list, and is cleared on a switch and on sign-out.
     private var tenantScoped: [any TenantScopedStore] {
-        [projects, portfolio, issues, attention, notifications, unreadNotifications]
+        [projects, portfolio, issues, attention, notifications, unreadNotifications, inspections]
     }
 
     /// - Parameters:
@@ -94,6 +99,7 @@ public final class SessionController {
         issues: IssueCountStore,
         attention: AttentionStore,
         notifications: NotificationInboxStore,
+        inspections: InspectionModule? = nil,
         registration: any AccountRegistering,
         events: AsyncStream<SessionEvent>,
         splash: Duration = SessionPhase.minimumSplash
@@ -107,6 +113,7 @@ public final class SessionController {
         self.issues = issues
         self.attention = attention
         self.notifications = notifications
+        self.inspections = inspections ?? .unavailable()
         self.registration = registration
         self.splash = splash
 
@@ -134,6 +141,7 @@ public final class SessionController {
     ///   - issueLoader: The same, for the issue counts.
     ///   - attentionLoader: The same, for what waits on the user.
     ///   - notificationLoader: The same, for the inbox and its unread count.
+    ///   - inspections: The same, for the inspections module.
     public static func make(
         configuration: KeycloakConfiguration,
         server: ServerEnvironment,
@@ -144,7 +152,8 @@ public final class SessionController {
         projectLoader: (any ProjectLoading)? = nil,
         issueLoader: (any IssueCountLoading)? = nil,
         attentionLoader: (any AttentionLoading)? = nil,
-        notificationLoader: (any NotificationLoading & UnreadCountLoading)? = nil
+        notificationLoader: (any NotificationLoading & UnreadCountLoading)? = nil,
+        inspections: InspectionModule? = nil
     ) -> SessionController {
         let authenticator = KeycloakAuthenticator(
             configuration: configuration,
@@ -170,6 +179,11 @@ public final class SessionController {
             notifications: NotificationInboxStore(
                 loader: notificationLoader,
                 unread: UnreadNotificationStore(loader: notificationLoader)
+            ),
+            inspections: inspections ?? InspectionModule(
+                work: InspectionService(client: client),
+                ncrWork: NcrService(client: client),
+                people: AccessService(client: client)
             ),
             registration: RegistrationService(client: client),
             events: authenticator.sessionEvents

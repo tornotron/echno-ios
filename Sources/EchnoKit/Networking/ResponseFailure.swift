@@ -33,9 +33,17 @@ struct ResponseFailure: Sendable {
     /// the shared wording.
     let messages: [Int: String]
 
-    init(_ operation: String, messages: [Int: String] = [:]) {
+    /// Statuses whose message is the backend's own `detail`, when it sends
+    /// one. For a refusal the person can act on that only the server can word,
+    /// such as an NCR that "is open and cannot move to closed", or a
+    /// submission missing a required photo. The backend writes these sentences
+    /// for people, and they name no one but the record in front of the user.
+    let showsDetail: Set<Int>
+
+    init(_ operation: String, messages: [Int: String] = [:], showsDetail: Set<Int> = []) {
         self.operation = operation
         self.messages = messages
+        self.showsDetail = showsDetail
     }
 
     /// The error for `status`, logged with whatever the backend said about it.
@@ -47,8 +55,14 @@ struct ResponseFailure: Sendable {
     /// - Parameter body: The response body, when the case has one. A
     ///   `ProblemDetail` in it goes to the log only, never into the message.
     func error(_ status: Int, body: HTTPBody? = nil) async -> APIError {
-        let message = messages[status] ?? Self.message(for: status)
-        if let body, let diagnosis = await Self.diagnosis(of: body) {
+        var message = messages[status] ?? Self.message(for: status)
+        let problem: Components.Schemas.ProblemDetail? = if let body { await Self.problem(in: body) } else { nil }
+        if showsDetail.contains(status),
+           let detail = problem?.detail?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !detail.isEmpty {
+            message = detail
+        }
+        if let problem, let diagnosis = Self.diagnosis(of: problem) {
             // The backend's detail is its own text and can name records or
             // people ("User 5 is already an employee of organization 3"), so it
             // is private: visible in Xcode's console while debugging, redacted
@@ -92,10 +106,19 @@ struct ResponseFailure: Sendable {
     /// failure bodies are empty or an edge proxy's HTML, and neither is worth a
     /// decoding error in the log.
     static func diagnosis(of body: HTTPBody) async -> String? {
-        guard let data = try? await Data(collecting: body, upTo: 64 << 10),
-              let problem = try? JSONDecoder.echno.decode(Components.Schemas.ProblemDetail.self, from: data)
-        else { return nil }
+        guard let problem = await problem(in: body) else { return nil }
+        return diagnosis(of: problem)
+    }
+
+    /// Title and detail as one line, or `nil` when the problem has neither.
+    static func diagnosis(of problem: Components.Schemas.ProblemDetail) -> String? {
         let parts = [problem.title, problem.detail].compactMap(\.self).filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: ": ")
+    }
+
+    /// The body as a `ProblemDetail`, or `nil` if it is not one.
+    static func problem(in body: HTTPBody) async -> Components.Schemas.ProblemDetail? {
+        guard let data = try? await Data(collecting: body, upTo: 64 << 10) else { return nil }
+        return try? JSONDecoder.echno.decode(Components.Schemas.ProblemDetail.self, from: data)
     }
 }
