@@ -236,8 +236,10 @@ public final class NcrDetailStore {
 /// Which NCR steps to offer, from its status and what the user may do.
 public enum NcrSteps {
     /// The kinds of step to offer on `ncr`.
-    public enum Kind: CaseIterable, Sendable, Hashable {
+    public enum Kind: CaseIterable, Sendable, Hashable, Identifiable {
         case assign, completeCorrectiveAction, verify, reject, reopen, close
+
+        public var id: Self { self }
     }
 
     /// The steps the lifecycle allows from the NCR's status that `can` says

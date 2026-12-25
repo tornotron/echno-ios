@@ -103,6 +103,30 @@ extension InspectionSummary {
     }
 }
 
+extension InspectionSummary {
+    /// The list row for an inspection the screen has open, so a change made
+    /// there shows in the list without a reload.
+    public init(_ inspection: Inspection) {
+        self.init(
+            id: inspection.id,
+            number: inspection.number,
+            title: inspection.title,
+            status: inspection.status,
+            result: inspection.result,
+            type: inspection.type,
+            category: inspection.category,
+            projectName: inspection.projectName,
+            inspectorName: inspection.inspectorName,
+            location: inspection.location,
+            scheduledDate: inspection.scheduledDate,
+            totalCheckPoints: inspection.checkItems.count,
+            passedCheckPoints: inspection.checkItems.count { $0.status == .passed },
+            failedCheckPoints: inspection.checkItems.count { $0.status == .failed },
+            defectsFound: inspection.defects.count
+        )
+    }
+}
+
 extension Page where Item == InspectionSummary {
     /// Maps a page of inspection rows, read the way ``Page`` reads projects.
     init(_ dto: Components.Schemas.PageInspectionSummaryDto) throws {
