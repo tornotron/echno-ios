@@ -115,7 +115,7 @@ public struct RegistrationService: Sendable {
             name: draft.name,
             password: draft.password,
             phone: draft.phone,
-            role: draft.role?.rawValue,
+            role: draft.role.flatMap { .init(rawValue: $0.rawValue) },
             userName: draft.userName
         )
     }

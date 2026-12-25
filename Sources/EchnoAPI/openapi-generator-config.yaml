@@ -33,6 +33,11 @@ filter:
     # controller has its own "Notifications (Web)" tag, so this brings no
     # web operations in.
     - Notifications
+    # Inspections and QA/QC: the list, an inspection, recording its check
+    # points, photos and submitting it. Mobile tag, so no web operations.
+    - Inspections (Mobile)
+    # NCRs raised from inspections, their lifecycle and the punch list.
+    - Non-conformance reports (Mobile)
   # Single operations, for a module that needs one or two of a tag's
   # operations. A whole tag brings every operation and schema under it:
   # `Projects` alone would more than double the generated client, with
@@ -53,3 +58,9 @@ filter:
     - LeaveRequestController_getPendingApprovalCount
     - AttendanceController_getPendingApprovalCount
     - AssetController_readExpiringDocuments
+    # What the signed-in user may do, so inspection and NCR actions show
+    # only to those allowed them.
+    - CurrentUserAccessController_getCurrentUserAccess
+    # The employee picker: inspector on a new inspection, site engineer on
+    # an NCR. One operation of the shared `Employees` tag.
+    - EmployeeController_lookupEmployees

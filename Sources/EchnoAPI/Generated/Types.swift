@@ -11,6 +11,13 @@ package import struct Foundation.Date
 #endif
 /// A type that performs HTTP operations defined by the OpenAPI document.
 package protocol APIProtocol: Sendable {
+    /// Get the current user's access
+    ///
+    /// The caller's membership in the current organization and every permission they hold, as <area>:<action>, with the scopes each covers: ALL, ASSIGNED_PROJECTS, RELATED or OWN. Permissions held only on one project are listed under that project.
+    ///
+    /// - Remark: HTTP `GET /api/v1/access/current-user-access`.
+    /// - Remark: Generated from `#/paths//api/v1/access/current-user-access/get(CurrentUserAccessController_getCurrentUserAccess)`.
+    func CurrentUserAccessController_getCurrentUserAccess(_ input: Operations.CurrentUserAccessController_getCurrentUserAccess.Input) async throws -> Operations.CurrentUserAccessController_getCurrentUserAccess.Output
     /// List asset documents that are about to expire
     ///
     /// Returns every asset document in the organization whose expiry falls on or before the given number of days from today, soonest first. Documents that have already lapsed are included, since those are the ones that most need chasing. Capped at 500 rows.
@@ -32,6 +39,146 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /api/v1/auth/register`.
     /// - Remark: Generated from `#/paths//api/v1/auth/register/post(AuthController_registerUser)`.
     func AuthController_registerUser(_ input: Operations.AuthController_registerUser.Input) async throws -> Operations.AuthController_registerUser.Output
+    /// List employees for pickers
+    ///
+    /// Returns a minimal, non-sensitive list of employees (id and name) for populating selection widgets, such as choosing an inspector. Narrow the feed with search, which matches the employee name or the employee id, and size it with limit, which is capped at 500. X-Total-Count carries the true match count and X-Result-Capped is set when rows were left out. Same as GET /api/v1/employee/web/lookup.
+    ///
+    /// - Remark: HTTP `GET /api/v1/employee/lookup`.
+    /// - Remark: Generated from `#/paths//api/v1/employee/lookup/get(EmployeeController_lookupEmployees)`.
+    func EmployeeController_lookupEmployees(_ input: Operations.EmployeeController_lookupEmployees.Input) async throws -> Operations.EmployeeController_lookupEmployees.Output
+    /// List inspections
+    ///
+    /// Returns a page of inspections in the current tenant, each with its check items and defects and with the project and inspector named. Every parameter is an optional filter and they narrow together; omitting all of them returns every inspection, subject to paging. For a list screen use /summary, which takes the same parameters and leaves out the check items and defects.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/get(InspectionController_list)`.
+    func InspectionController_list(_ input: Operations.InspectionController_list.Input) async throws -> Operations.InspectionController_list.Output
+    /// Create an inspection
+    ///
+    /// Creates a new inspection for a project, including its checklist items.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/post(InspectionController_create)`.
+    func InspectionController_create(_ input: Operations.InspectionController_create.Input) async throws -> Operations.InspectionController_create.Output
+    /// List inspections as summaries
+    ///
+    /// The list endpoint for lists and cards: the same filters, search and date range as the full listing, each row carrying the scalar fields, the counts and the project and inspector by name, and no check items or defects. Read an inspection by id for its checklist.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/summary`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/summary/get(InspectionController_listSummaries)`.
+    func InspectionController_listSummaries(_ input: Operations.InspectionController_listSummaries.Input) async throws -> Operations.InspectionController_listSummaries.Output
+    /// Get an inspection by id
+    ///
+    /// Returns a single inspection including its checklist items and any recorded defects.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/{id}`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/get(InspectionController_get)`.
+    func InspectionController_get(_ input: Operations.InspectionController_get.Input) async throws -> Operations.InspectionController_get.Output
+    /// Update an inspection
+    ///
+    /// Updates the status, result, checklist items and defects of an existing inspection identified by id. The checklist and defects in the payload replace the stored ones, so send the version the inspection was read at: a save from an older copy is then refused with 409 instead of erasing results recorded in between. The project the inspection is against is fixed when it is created and cannot be changed here.
+    ///
+    /// - Remark: HTTP `PUT /api/v1/inspections/{id}`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/put(InspectionController_update)`.
+    func InspectionController_update(_ input: Operations.InspectionController_update.Input) async throws -> Operations.InspectionController_update.Output
+    /// List the marks drawn over an inspection's defect photos
+    ///
+    /// Returns a page of annotations. Each one names the photo it is drawn on, exactly as that photo appears in a defect's photos list, and positions itself as fractions of the image so it holds its place at any rendered size.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/{id}/annotations`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/annotations/get(InspectionController_listAnnotations)`.
+    func InspectionController_listAnnotations(_ input: Operations.InspectionController_listAnnotations.Input) async throws -> Operations.InspectionController_listAnnotations.Output
+    /// Replace the marks drawn over an inspection's defect photos
+    ///
+    /// Stores the supplied set and discards whatever was there before, so one save records the whole mark-up canvas. Every mark must name a photo that one of the inspection's defects actually carries. Marks do not survive the photo they are drawn on being replaced: the coordinates describe a region of that image, so on a different one they would be evidence pointing at nothing.
+    ///
+    /// - Remark: HTTP `PUT /api/v1/inspections/{id}/annotations`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/annotations/put(InspectionController_replaceAnnotations)`.
+    func InspectionController_replaceAnnotations(_ input: Operations.InspectionController_replaceAnnotations.Input) async throws -> Operations.InspectionController_replaceAnnotations.Output
+    /// Record one check point
+    ///
+    /// Sets the result, remarks and measurement of a single check point and leaves every other check point as stored, so two inspectors working through different check points of the same inspection do not overwrite each other. Null fields keep their stored value. Allowed while the inspection is suggested, scheduled or in progress. Returns the whole inspection with its new version and counts. Check point ids change when a full PUT rebuilds the checklist, so a 404 on the check point means the client should reload the inspection.
+    ///
+    /// - Remark: HTTP `PATCH /api/v1/inspections/{id}/check-items/{itemId}`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/check-items/{itemId}/patch(InspectionController_recordCheckItem)`.
+    func InspectionController_recordCheckItem(_ input: Operations.InspectionController_recordCheckItem.Input) async throws -> Operations.InspectionController_recordCheckItem.Output
+    /// Add uploaded photos to a check point
+    ///
+    /// Step two: appends the uploaded photos to the check point's photos list, after checking each key was issued for this inspection and the file is in storage. Allowed while the inspection is suggested, scheduled or in progress. Returns the whole inspection, where photoUrls on the check point gives a display URL for each photo.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/check-items/{itemId}/photos`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/check-items/{itemId}/photos/post(InspectionController_addCheckItemPhotos)`.
+    func InspectionController_addCheckItemPhotos(_ input: Operations.InspectionController_addCheckItemPhotos.Input) async throws -> Operations.InspectionController_addCheckItemPhotos.Output
+    /// Remove a photo from a check point
+    ///
+    /// Removes the photo with the given key from the check point while the inspection is open.
+    ///
+    /// - Remark: HTTP `DELETE /api/v1/inspections/{id}/check-items/{itemId}/photos`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/check-items/{itemId}/photos/delete(InspectionController_removeCheckItemPhoto)`.
+    func InspectionController_removeCheckItemPhoto(_ input: Operations.InspectionController_removeCheckItemPhoto.Input) async throws -> Operations.InspectionController_removeCheckItemPhoto.Output
+    /// Add uploaded photos to a defect
+    ///
+    /// Step two for a defect: as for a check point, but allowed at any status except cancelled, since corrective work is photographed after the inspection is concluded.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/defects/{defectId}/photos`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/defects/{defectId}/photos/post(InspectionController_addDefectPhotos)`.
+    func InspectionController_addDefectPhotos(_ input: Operations.InspectionController_addDefectPhotos.Input) async throws -> Operations.InspectionController_addDefectPhotos.Output
+    /// Remove a photo from a defect
+    ///
+    /// Removes the photo with the given key from the defect, with any marks drawn on it.
+    ///
+    /// - Remark: HTTP `DELETE /api/v1/inspections/{id}/defects/{defectId}/photos`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/defects/{defectId}/photos/delete(InspectionController_removeDefectPhoto)`.
+    func InspectionController_removeDefectPhoto(_ input: Operations.InspectionController_removeDefectPhoto.Input) async throws -> Operations.InspectionController_removeDefectPhoto.Output
+    /// List an inspection's evidence
+    ///
+    /// Returns the files filed against the inspection: the permit, certificate or approval a compliance inspection stands in for, test reports, and any other supporting document, each with a time-limited download URL and, where one was recorded, its document type and expiry. An AI-suggested inspection is a recommendation and its evidence list being empty is the normal state; a suggestion is not itself proof of compliance.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/{id}/evidence`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/evidence/get(InspectionController_readEvidence)`.
+    func InspectionController_readEvidence(_ input: Operations.InspectionController_readEvidence.Input) async throws -> Operations.InspectionController_readEvidence.Output
+    /// Attach evidence to an inspection
+    ///
+    /// Uploads one or more files straight through the API and files them against the inspection. Accepted at any point in the inspection's life, including after it has passed: a certificate routinely arrives after the work was signed off, and that is exactly the record this exists to hold.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/evidence`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/evidence/post(InspectionController_attachEvidence)`.
+    func InspectionController_attachEvidence(_ input: Operations.InspectionController_attachEvidence.Input) async throws -> Operations.InspectionController_attachEvidence.Output
+    /// Presign evidence uploads
+    ///
+    /// Step one of the direct-to-storage path: for each declared file, returns a short-lived URL the client PUTs it to, bypassing the API and the CDN in front of it. Site photographs and scanned approvals routinely exceed what the streaming path allows.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/evidence/presign`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/evidence/presign/post(InspectionController_presignEvidence)`.
+    func InspectionController_presignEvidence(_ input: Operations.InspectionController_presignEvidence.Input) async throws -> Operations.InspectionController_presignEvidence.Output
+    /// Register presigned evidence uploads
+    ///
+    /// Step two of the direct-to-storage path: confirms the storage keys once each object is verified present in storage, so a caller cannot record evidence for a file that was never uploaded.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/evidence/register`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/evidence/register/post(InspectionController_registerEvidence)`.
+    func InspectionController_registerEvidence(_ input: Operations.InspectionController_registerEvidence.Input) async throws -> Operations.InspectionController_registerEvidence.Output
+    /// Remove evidence from an inspection
+    ///
+    /// Deletes one file and its stored object. Refused once the inspection has reached a verdict, that is once it is passed, passed with remarks or failed: those files were part of the record when somebody reached that conclusion. A file that turns out to be wrong is superseded by uploading the correct one.
+    ///
+    /// - Remark: HTTP `DELETE /api/v1/inspections/{id}/evidence/{attachmentId}`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/evidence/{attachmentId}/delete(InspectionController_removeEvidence)`.
+    func InspectionController_removeEvidence(_ input: Operations.InspectionController_removeEvidence.Input) async throws -> Operations.InspectionController_removeEvidence.Output
+    /// Download the QA/QC inspection report
+    ///
+    /// Renders the inspection into a PDF: its check points with the acceptance criterion, tolerance, measurement and computed deviation for each, its defects, the summary counts, and the annotated photographs of those defects. The check point and defect tables print at most 500 rows each; the report states the true totals and flags itself when it is showing only part of them.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/{id}/pdf`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/pdf/get(InspectionController_downloadReport)`.
+    func InspectionController_downloadReport(_ input: Operations.InspectionController_downloadReport.Input) async throws -> Operations.InspectionController_downloadReport.Output
+    /// Presign photo uploads for check points and defects
+    ///
+    /// Step one of adding photos: for each declared image, returns a storage key and a short-lived URL to PUT the file to, sending the same Content-Type. Nothing is recorded yet. Step two names the keys on POST .../check-items/{itemId}/photos or .../defects/{defectId}/photos. Up to 20 images per call; only image/* types.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/photos/presign`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/photos/presign/post(InspectionController_presignPhotos)`.
+    func InspectionController_presignPhotos(_ input: Operations.InspectionController_presignPhotos.Input) async throws -> Operations.InspectionController_presignPhotos.Output
     /// Get issue counts
     ///
     /// Returns the total matching issue count and a per-status breakdown, computed over the same project/search/type filters as the paginated listing, so the dashboard stats stay accurate under server-side paging.
@@ -46,6 +193,81 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/v1/leave-requests/pending-approvals/count`.
     /// - Remark: Generated from `#/paths//api/v1/leave-requests/pending-approvals/count/get(LeaveRequestController_getPendingApprovalCount)`.
     func LeaveRequestController_getPendingApprovalCount(_ input: Operations.LeaveRequestController_getPendingApprovalCount.Input) async throws -> Operations.LeaveRequestController_getPendingApprovalCount.Output
+    /// List non-conformance reports
+    ///
+    /// Returns a page of NCRs in the current tenant. Every parameter is an optional filter, and they narrow together. projectId matches every report whose inspection belongs to that project, which is also the project each row reports. Setting open=true returns the punch list: every NCR that has not been closed, whatever stage it has reached. siteEngineerId, raisedById, verifiedById and closedById are employee ids, the same ids the employee directory hands out, and they answer a person's trail through the register: what they were given, what they raised, what they accepted on re-inspection and what they closed. search matches the NCR number or title. Each row names the project and the four people next to their ids.
+    ///
+    /// - Remark: HTTP `GET /api/v1/ncrs`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/get(NcrController_list)`.
+    func NcrController_list(_ input: Operations.NcrController_list.Input) async throws -> Operations.NcrController_list.Output
+    /// Raise a non-conformance report
+    ///
+    /// Raises an NCR against an inspection, and against one of its defects when one is named. The NCR number, the type (from the inspection's category) and the raiser are all set server-side. Naming a site engineer assigns it in the same step.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/post(NcrController_create)`.
+    func NcrController_create(_ input: Operations.NcrController_create.Input) async throws -> Operations.NcrController_create.Output
+    /// Download the punch list
+    ///
+    /// Renders every non-conformance that is not yet closed, newest first. This is the same query the open=true filter on the listing answers, rendered rather than recomputed. The projectId, inspectionId, type and siteEngineerId parameters narrow it the same way they narrow the listing. At most 500 rows print; the document states the true total and flags itself when it is showing only part of it.
+    ///
+    /// - Remark: HTTP `GET /api/v1/ncrs/punch-list/pdf`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/punch-list/pdf/get(NcrController_downloadPunchList)`.
+    func NcrController_downloadPunchList(_ input: Operations.NcrController_downloadPunchList.Input) async throws -> Operations.NcrController_downloadPunchList.Output
+    /// Get a non-conformance report by id
+    ///
+    /// - Remark: HTTP `GET /api/v1/ncrs/{id}`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/get(NcrController_get)`.
+    func NcrController_get(_ input: Operations.NcrController_get.Input) async throws -> Operations.NcrController_get.Output
+    /// Assign a non-conformance report
+    ///
+    /// Hands the corrective work to a site engineer, or moves it to a different one. Allowed from open, rejected and reopened.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/assign`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/assign/post(NcrController_assign)`.
+    func NcrController_assign(_ input: Operations.NcrController_assign.Input) async throws -> Operations.NcrController_assign.Output
+    /// Close a non-conformance report
+    ///
+    /// Closes a verified NCR and records who closed it.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/close`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/close/post(NcrController_close)`.
+    func NcrController_close(_ input: Operations.NcrController_close.Input) async throws -> Operations.NcrController_close.Output
+    /// Report the corrective action complete
+    ///
+    /// The site engineer reports the work done and the NCR ready for re-inspection. This is as far as the assignee takes it: accepting the work and closing the report are separate steps.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/corrective-action-complete`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/corrective-action-complete/post(NcrController_markCorrectiveActionComplete)`.
+    func NcrController_markCorrectiveActionComplete(_ input: Operations.NcrController_markCorrectiveActionComplete.Input) async throws -> Operations.NcrController_markCorrectiveActionComplete.Output
+    /// Download a non-conformance report
+    ///
+    /// Renders one report with its full accountability trail: who raised it and when, which site engineer owns it, the corrective action they reported and the date they reported it, who accepted it and when, and who closed it and when. A stage that has not happened prints as blank rather than being hidden, so a reader can see how far the report got.
+    ///
+    /// - Remark: HTTP `GET /api/v1/ncrs/{id}/pdf`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/pdf/get(NcrController_downloadReport)`.
+    func NcrController_downloadReport(_ input: Operations.NcrController_downloadReport.Input) async throws -> Operations.NcrController_downloadReport.Output
+    /// Reject the corrective action
+    ///
+    /// Records that the corrective work was re-inspected and not accepted. The NCR goes back to the site engineer.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/reject`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/reject/post(NcrController_reject)`.
+    func NcrController_reject(_ input: Operations.NcrController_reject.Input) async throws -> Operations.NcrController_reject.Output
+    /// Reopen a non-conformance report
+    ///
+    /// Records that the same non-conformance has come back after it was verified or closed. It is recorded on the original report, because that report's history is the evidence that it recurred.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/reopen`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/reopen/post(NcrController_reopen)`.
+    func NcrController_reopen(_ input: Operations.NcrController_reopen.Input) async throws -> Operations.NcrController_reopen.Output
+    /// Verify the corrective action
+    ///
+    /// Records that the corrective work was re-inspected and accepted. Naming a passed reinspection ties the verification to it and takes the verifier and time from its outcome; without one, the verification stands on the caller.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/verify`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/verify/post(NcrController_verify)`.
+    func NcrController_verify(_ input: Operations.NcrController_verify.Input) async throws -> Operations.NcrController_verify.Output
     /// List your notifications
     ///
     /// Returns a page of the notifications addressed to the signed-in caller, newest first. The recipient used to be a query parameter under a guard that only asked for an authority nothing grants; a caller that still sends employeeId is served their own inbox, because a query parameter no handler declares is ignored.
@@ -90,7 +312,7 @@ package protocol APIProtocol: Sendable {
     func ProjectControllerWeb_readAllProjectSummaries(_ input: Operations.ProjectControllerWeb_readAllProjectSummaries.Input) async throws -> Operations.ProjectControllerWeb_readAllProjectSummaries.Output
     /// Get the current user
     ///
-    /// Resolves the caller's user record from the subject claim of their access token. Needs no X-Organization-Id, and ignores one if sent: it answers before the caller has picked an organization, whether they belong to none, one or several.
+    /// Resolves the caller's user record from their identity provider account. This is the first call an app makes after sign-in, and it is where an accepted invitation becomes an employee: the account is linked only when the provider says this account accepted it and its verified address is exactly the invited one. Answers exactly as GET /api/v1/user/web. Needs no X-Organization-Id, and ignores one if sent: it answers before the caller has picked an organization, whether they belong to none, one or several.
     ///
     /// - Remark: HTTP `GET /api/v1/user`.
     /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)`.
@@ -183,6 +405,15 @@ package protocol APIProtocol: Sendable {
 
 /// Convenience overloads for operation inputs.
 extension APIProtocol {
+    /// Get the current user's access
+    ///
+    /// The caller's membership in the current organization and every permission they hold, as <area>:<action>, with the scopes each covers: ALL, ASSIGNED_PROJECTS, RELATED or OWN. Permissions held only on one project are listed under that project.
+    ///
+    /// - Remark: HTTP `GET /api/v1/access/current-user-access`.
+    /// - Remark: Generated from `#/paths//api/v1/access/current-user-access/get(CurrentUserAccessController_getCurrentUserAccess)`.
+    package func CurrentUserAccessController_getCurrentUserAccess(headers: Operations.CurrentUserAccessController_getCurrentUserAccess.Input.Headers = .init()) async throws -> Operations.CurrentUserAccessController_getCurrentUserAccess.Output {
+        try await CurrentUserAccessController_getCurrentUserAccess(Operations.CurrentUserAccessController_getCurrentUserAccess.Input(headers: headers))
+    }
     /// List asset documents that are about to expire
     ///
     /// Returns every asset document in the organization whose expiry falls on or before the given number of days from today, soonest first. Documents that have already lapsed are included, since those are the ones that most need chasing. Capped at 500 rows.
@@ -222,6 +453,328 @@ extension APIProtocol {
             body: body
         ))
     }
+    /// List employees for pickers
+    ///
+    /// Returns a minimal, non-sensitive list of employees (id and name) for populating selection widgets, such as choosing an inspector. Narrow the feed with search, which matches the employee name or the employee id, and size it with limit, which is capped at 500. X-Total-Count carries the true match count and X-Result-Capped is set when rows were left out. Same as GET /api/v1/employee/web/lookup.
+    ///
+    /// - Remark: HTTP `GET /api/v1/employee/lookup`.
+    /// - Remark: Generated from `#/paths//api/v1/employee/lookup/get(EmployeeController_lookupEmployees)`.
+    package func EmployeeController_lookupEmployees(
+        query: Operations.EmployeeController_lookupEmployees.Input.Query = .init(),
+        headers: Operations.EmployeeController_lookupEmployees.Input.Headers = .init()
+    ) async throws -> Operations.EmployeeController_lookupEmployees.Output {
+        try await EmployeeController_lookupEmployees(Operations.EmployeeController_lookupEmployees.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// List inspections
+    ///
+    /// Returns a page of inspections in the current tenant, each with its check items and defects and with the project and inspector named. Every parameter is an optional filter and they narrow together; omitting all of them returns every inspection, subject to paging. For a list screen use /summary, which takes the same parameters and leaves out the check items and defects.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/get(InspectionController_list)`.
+    package func InspectionController_list(
+        query: Operations.InspectionController_list.Input.Query,
+        headers: Operations.InspectionController_list.Input.Headers = .init()
+    ) async throws -> Operations.InspectionController_list.Output {
+        try await InspectionController_list(Operations.InspectionController_list.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Create an inspection
+    ///
+    /// Creates a new inspection for a project, including its checklist items.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/post(InspectionController_create)`.
+    package func InspectionController_create(
+        headers: Operations.InspectionController_create.Input.Headers = .init(),
+        body: Operations.InspectionController_create.Input.Body
+    ) async throws -> Operations.InspectionController_create.Output {
+        try await InspectionController_create(Operations.InspectionController_create.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// List inspections as summaries
+    ///
+    /// The list endpoint for lists and cards: the same filters, search and date range as the full listing, each row carrying the scalar fields, the counts and the project and inspector by name, and no check items or defects. Read an inspection by id for its checklist.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/summary`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/summary/get(InspectionController_listSummaries)`.
+    package func InspectionController_listSummaries(
+        query: Operations.InspectionController_listSummaries.Input.Query,
+        headers: Operations.InspectionController_listSummaries.Input.Headers = .init()
+    ) async throws -> Operations.InspectionController_listSummaries.Output {
+        try await InspectionController_listSummaries(Operations.InspectionController_listSummaries.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Get an inspection by id
+    ///
+    /// Returns a single inspection including its checklist items and any recorded defects.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/{id}`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/get(InspectionController_get)`.
+    package func InspectionController_get(
+        path: Operations.InspectionController_get.Input.Path,
+        headers: Operations.InspectionController_get.Input.Headers = .init()
+    ) async throws -> Operations.InspectionController_get.Output {
+        try await InspectionController_get(Operations.InspectionController_get.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Update an inspection
+    ///
+    /// Updates the status, result, checklist items and defects of an existing inspection identified by id. The checklist and defects in the payload replace the stored ones, so send the version the inspection was read at: a save from an older copy is then refused with 409 instead of erasing results recorded in between. The project the inspection is against is fixed when it is created and cannot be changed here.
+    ///
+    /// - Remark: HTTP `PUT /api/v1/inspections/{id}`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/put(InspectionController_update)`.
+    package func InspectionController_update(
+        path: Operations.InspectionController_update.Input.Path,
+        headers: Operations.InspectionController_update.Input.Headers = .init(),
+        body: Operations.InspectionController_update.Input.Body
+    ) async throws -> Operations.InspectionController_update.Output {
+        try await InspectionController_update(Operations.InspectionController_update.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// List the marks drawn over an inspection's defect photos
+    ///
+    /// Returns a page of annotations. Each one names the photo it is drawn on, exactly as that photo appears in a defect's photos list, and positions itself as fractions of the image so it holds its place at any rendered size.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/{id}/annotations`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/annotations/get(InspectionController_listAnnotations)`.
+    package func InspectionController_listAnnotations(
+        path: Operations.InspectionController_listAnnotations.Input.Path,
+        query: Operations.InspectionController_listAnnotations.Input.Query,
+        headers: Operations.InspectionController_listAnnotations.Input.Headers = .init()
+    ) async throws -> Operations.InspectionController_listAnnotations.Output {
+        try await InspectionController_listAnnotations(Operations.InspectionController_listAnnotations.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Replace the marks drawn over an inspection's defect photos
+    ///
+    /// Stores the supplied set and discards whatever was there before, so one save records the whole mark-up canvas. Every mark must name a photo that one of the inspection's defects actually carries. Marks do not survive the photo they are drawn on being replaced: the coordinates describe a region of that image, so on a different one they would be evidence pointing at nothing.
+    ///
+    /// - Remark: HTTP `PUT /api/v1/inspections/{id}/annotations`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/annotations/put(InspectionController_replaceAnnotations)`.
+    package func InspectionController_replaceAnnotations(
+        path: Operations.InspectionController_replaceAnnotations.Input.Path,
+        headers: Operations.InspectionController_replaceAnnotations.Input.Headers = .init(),
+        body: Operations.InspectionController_replaceAnnotations.Input.Body
+    ) async throws -> Operations.InspectionController_replaceAnnotations.Output {
+        try await InspectionController_replaceAnnotations(Operations.InspectionController_replaceAnnotations.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Record one check point
+    ///
+    /// Sets the result, remarks and measurement of a single check point and leaves every other check point as stored, so two inspectors working through different check points of the same inspection do not overwrite each other. Null fields keep their stored value. Allowed while the inspection is suggested, scheduled or in progress. Returns the whole inspection with its new version and counts. Check point ids change when a full PUT rebuilds the checklist, so a 404 on the check point means the client should reload the inspection.
+    ///
+    /// - Remark: HTTP `PATCH /api/v1/inspections/{id}/check-items/{itemId}`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/check-items/{itemId}/patch(InspectionController_recordCheckItem)`.
+    package func InspectionController_recordCheckItem(
+        path: Operations.InspectionController_recordCheckItem.Input.Path,
+        headers: Operations.InspectionController_recordCheckItem.Input.Headers = .init(),
+        body: Operations.InspectionController_recordCheckItem.Input.Body
+    ) async throws -> Operations.InspectionController_recordCheckItem.Output {
+        try await InspectionController_recordCheckItem(Operations.InspectionController_recordCheckItem.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Add uploaded photos to a check point
+    ///
+    /// Step two: appends the uploaded photos to the check point's photos list, after checking each key was issued for this inspection and the file is in storage. Allowed while the inspection is suggested, scheduled or in progress. Returns the whole inspection, where photoUrls on the check point gives a display URL for each photo.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/check-items/{itemId}/photos`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/check-items/{itemId}/photos/post(InspectionController_addCheckItemPhotos)`.
+    package func InspectionController_addCheckItemPhotos(
+        path: Operations.InspectionController_addCheckItemPhotos.Input.Path,
+        headers: Operations.InspectionController_addCheckItemPhotos.Input.Headers = .init(),
+        body: Operations.InspectionController_addCheckItemPhotos.Input.Body
+    ) async throws -> Operations.InspectionController_addCheckItemPhotos.Output {
+        try await InspectionController_addCheckItemPhotos(Operations.InspectionController_addCheckItemPhotos.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Remove a photo from a check point
+    ///
+    /// Removes the photo with the given key from the check point while the inspection is open.
+    ///
+    /// - Remark: HTTP `DELETE /api/v1/inspections/{id}/check-items/{itemId}/photos`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/check-items/{itemId}/photos/delete(InspectionController_removeCheckItemPhoto)`.
+    package func InspectionController_removeCheckItemPhoto(
+        path: Operations.InspectionController_removeCheckItemPhoto.Input.Path,
+        query: Operations.InspectionController_removeCheckItemPhoto.Input.Query,
+        headers: Operations.InspectionController_removeCheckItemPhoto.Input.Headers = .init()
+    ) async throws -> Operations.InspectionController_removeCheckItemPhoto.Output {
+        try await InspectionController_removeCheckItemPhoto(Operations.InspectionController_removeCheckItemPhoto.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Add uploaded photos to a defect
+    ///
+    /// Step two for a defect: as for a check point, but allowed at any status except cancelled, since corrective work is photographed after the inspection is concluded.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/defects/{defectId}/photos`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/defects/{defectId}/photos/post(InspectionController_addDefectPhotos)`.
+    package func InspectionController_addDefectPhotos(
+        path: Operations.InspectionController_addDefectPhotos.Input.Path,
+        headers: Operations.InspectionController_addDefectPhotos.Input.Headers = .init(),
+        body: Operations.InspectionController_addDefectPhotos.Input.Body
+    ) async throws -> Operations.InspectionController_addDefectPhotos.Output {
+        try await InspectionController_addDefectPhotos(Operations.InspectionController_addDefectPhotos.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Remove a photo from a defect
+    ///
+    /// Removes the photo with the given key from the defect, with any marks drawn on it.
+    ///
+    /// - Remark: HTTP `DELETE /api/v1/inspections/{id}/defects/{defectId}/photos`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/defects/{defectId}/photos/delete(InspectionController_removeDefectPhoto)`.
+    package func InspectionController_removeDefectPhoto(
+        path: Operations.InspectionController_removeDefectPhoto.Input.Path,
+        query: Operations.InspectionController_removeDefectPhoto.Input.Query,
+        headers: Operations.InspectionController_removeDefectPhoto.Input.Headers = .init()
+    ) async throws -> Operations.InspectionController_removeDefectPhoto.Output {
+        try await InspectionController_removeDefectPhoto(Operations.InspectionController_removeDefectPhoto.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// List an inspection's evidence
+    ///
+    /// Returns the files filed against the inspection: the permit, certificate or approval a compliance inspection stands in for, test reports, and any other supporting document, each with a time-limited download URL and, where one was recorded, its document type and expiry. An AI-suggested inspection is a recommendation and its evidence list being empty is the normal state; a suggestion is not itself proof of compliance.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/{id}/evidence`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/evidence/get(InspectionController_readEvidence)`.
+    package func InspectionController_readEvidence(
+        path: Operations.InspectionController_readEvidence.Input.Path,
+        headers: Operations.InspectionController_readEvidence.Input.Headers = .init()
+    ) async throws -> Operations.InspectionController_readEvidence.Output {
+        try await InspectionController_readEvidence(Operations.InspectionController_readEvidence.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Attach evidence to an inspection
+    ///
+    /// Uploads one or more files straight through the API and files them against the inspection. Accepted at any point in the inspection's life, including after it has passed: a certificate routinely arrives after the work was signed off, and that is exactly the record this exists to hold.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/evidence`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/evidence/post(InspectionController_attachEvidence)`.
+    package func InspectionController_attachEvidence(
+        path: Operations.InspectionController_attachEvidence.Input.Path,
+        headers: Operations.InspectionController_attachEvidence.Input.Headers = .init()
+    ) async throws -> Operations.InspectionController_attachEvidence.Output {
+        try await InspectionController_attachEvidence(Operations.InspectionController_attachEvidence.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Presign evidence uploads
+    ///
+    /// Step one of the direct-to-storage path: for each declared file, returns a short-lived URL the client PUTs it to, bypassing the API and the CDN in front of it. Site photographs and scanned approvals routinely exceed what the streaming path allows.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/evidence/presign`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/evidence/presign/post(InspectionController_presignEvidence)`.
+    package func InspectionController_presignEvidence(
+        path: Operations.InspectionController_presignEvidence.Input.Path,
+        headers: Operations.InspectionController_presignEvidence.Input.Headers = .init(),
+        body: Operations.InspectionController_presignEvidence.Input.Body
+    ) async throws -> Operations.InspectionController_presignEvidence.Output {
+        try await InspectionController_presignEvidence(Operations.InspectionController_presignEvidence.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Register presigned evidence uploads
+    ///
+    /// Step two of the direct-to-storage path: confirms the storage keys once each object is verified present in storage, so a caller cannot record evidence for a file that was never uploaded.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/evidence/register`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/evidence/register/post(InspectionController_registerEvidence)`.
+    package func InspectionController_registerEvidence(
+        path: Operations.InspectionController_registerEvidence.Input.Path,
+        headers: Operations.InspectionController_registerEvidence.Input.Headers = .init(),
+        body: Operations.InspectionController_registerEvidence.Input.Body
+    ) async throws -> Operations.InspectionController_registerEvidence.Output {
+        try await InspectionController_registerEvidence(Operations.InspectionController_registerEvidence.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Remove evidence from an inspection
+    ///
+    /// Deletes one file and its stored object. Refused once the inspection has reached a verdict, that is once it is passed, passed with remarks or failed: those files were part of the record when somebody reached that conclusion. A file that turns out to be wrong is superseded by uploading the correct one.
+    ///
+    /// - Remark: HTTP `DELETE /api/v1/inspections/{id}/evidence/{attachmentId}`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/evidence/{attachmentId}/delete(InspectionController_removeEvidence)`.
+    package func InspectionController_removeEvidence(
+        path: Operations.InspectionController_removeEvidence.Input.Path,
+        headers: Operations.InspectionController_removeEvidence.Input.Headers = .init()
+    ) async throws -> Operations.InspectionController_removeEvidence.Output {
+        try await InspectionController_removeEvidence(Operations.InspectionController_removeEvidence.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Download the QA/QC inspection report
+    ///
+    /// Renders the inspection into a PDF: its check points with the acceptance criterion, tolerance, measurement and computed deviation for each, its defects, the summary counts, and the annotated photographs of those defects. The check point and defect tables print at most 500 rows each; the report states the true totals and flags itself when it is showing only part of them.
+    ///
+    /// - Remark: HTTP `GET /api/v1/inspections/{id}/pdf`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/pdf/get(InspectionController_downloadReport)`.
+    package func InspectionController_downloadReport(
+        path: Operations.InspectionController_downloadReport.Input.Path,
+        headers: Operations.InspectionController_downloadReport.Input.Headers = .init()
+    ) async throws -> Operations.InspectionController_downloadReport.Output {
+        try await InspectionController_downloadReport(Operations.InspectionController_downloadReport.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Presign photo uploads for check points and defects
+    ///
+    /// Step one of adding photos: for each declared image, returns a storage key and a short-lived URL to PUT the file to, sending the same Content-Type. Nothing is recorded yet. Step two names the keys on POST .../check-items/{itemId}/photos or .../defects/{defectId}/photos. Up to 20 images per call; only image/* types.
+    ///
+    /// - Remark: HTTP `POST /api/v1/inspections/{id}/photos/presign`.
+    /// - Remark: Generated from `#/paths//api/v1/inspections/{id}/photos/presign/post(InspectionController_presignPhotos)`.
+    package func InspectionController_presignPhotos(
+        path: Operations.InspectionController_presignPhotos.Input.Path,
+        headers: Operations.InspectionController_presignPhotos.Input.Headers = .init(),
+        body: Operations.InspectionController_presignPhotos.Input.Body
+    ) async throws -> Operations.InspectionController_presignPhotos.Output {
+        try await InspectionController_presignPhotos(Operations.InspectionController_presignPhotos.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
     /// Get issue counts
     ///
     /// Returns the total matching issue count and a per-status breakdown, computed over the same project/search/type filters as the paginated listing, so the dashboard stats stay accurate under server-side paging.
@@ -245,6 +798,179 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//api/v1/leave-requests/pending-approvals/count/get(LeaveRequestController_getPendingApprovalCount)`.
     package func LeaveRequestController_getPendingApprovalCount(headers: Operations.LeaveRequestController_getPendingApprovalCount.Input.Headers = .init()) async throws -> Operations.LeaveRequestController_getPendingApprovalCount.Output {
         try await LeaveRequestController_getPendingApprovalCount(Operations.LeaveRequestController_getPendingApprovalCount.Input(headers: headers))
+    }
+    /// List non-conformance reports
+    ///
+    /// Returns a page of NCRs in the current tenant. Every parameter is an optional filter, and they narrow together. projectId matches every report whose inspection belongs to that project, which is also the project each row reports. Setting open=true returns the punch list: every NCR that has not been closed, whatever stage it has reached. siteEngineerId, raisedById, verifiedById and closedById are employee ids, the same ids the employee directory hands out, and they answer a person's trail through the register: what they were given, what they raised, what they accepted on re-inspection and what they closed. search matches the NCR number or title. Each row names the project and the four people next to their ids.
+    ///
+    /// - Remark: HTTP `GET /api/v1/ncrs`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/get(NcrController_list)`.
+    package func NcrController_list(
+        query: Operations.NcrController_list.Input.Query,
+        headers: Operations.NcrController_list.Input.Headers = .init()
+    ) async throws -> Operations.NcrController_list.Output {
+        try await NcrController_list(Operations.NcrController_list.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Raise a non-conformance report
+    ///
+    /// Raises an NCR against an inspection, and against one of its defects when one is named. The NCR number, the type (from the inspection's category) and the raiser are all set server-side. Naming a site engineer assigns it in the same step.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/post(NcrController_create)`.
+    package func NcrController_create(
+        headers: Operations.NcrController_create.Input.Headers = .init(),
+        body: Operations.NcrController_create.Input.Body
+    ) async throws -> Operations.NcrController_create.Output {
+        try await NcrController_create(Operations.NcrController_create.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Download the punch list
+    ///
+    /// Renders every non-conformance that is not yet closed, newest first. This is the same query the open=true filter on the listing answers, rendered rather than recomputed. The projectId, inspectionId, type and siteEngineerId parameters narrow it the same way they narrow the listing. At most 500 rows print; the document states the true total and flags itself when it is showing only part of it.
+    ///
+    /// - Remark: HTTP `GET /api/v1/ncrs/punch-list/pdf`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/punch-list/pdf/get(NcrController_downloadPunchList)`.
+    package func NcrController_downloadPunchList(
+        query: Operations.NcrController_downloadPunchList.Input.Query = .init(),
+        headers: Operations.NcrController_downloadPunchList.Input.Headers = .init()
+    ) async throws -> Operations.NcrController_downloadPunchList.Output {
+        try await NcrController_downloadPunchList(Operations.NcrController_downloadPunchList.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Get a non-conformance report by id
+    ///
+    /// - Remark: HTTP `GET /api/v1/ncrs/{id}`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/get(NcrController_get)`.
+    package func NcrController_get(
+        path: Operations.NcrController_get.Input.Path,
+        headers: Operations.NcrController_get.Input.Headers = .init()
+    ) async throws -> Operations.NcrController_get.Output {
+        try await NcrController_get(Operations.NcrController_get.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Assign a non-conformance report
+    ///
+    /// Hands the corrective work to a site engineer, or moves it to a different one. Allowed from open, rejected and reopened.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/assign`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/assign/post(NcrController_assign)`.
+    package func NcrController_assign(
+        path: Operations.NcrController_assign.Input.Path,
+        headers: Operations.NcrController_assign.Input.Headers = .init(),
+        body: Operations.NcrController_assign.Input.Body
+    ) async throws -> Operations.NcrController_assign.Output {
+        try await NcrController_assign(Operations.NcrController_assign.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Close a non-conformance report
+    ///
+    /// Closes a verified NCR and records who closed it.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/close`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/close/post(NcrController_close)`.
+    package func NcrController_close(
+        path: Operations.NcrController_close.Input.Path,
+        headers: Operations.NcrController_close.Input.Headers = .init()
+    ) async throws -> Operations.NcrController_close.Output {
+        try await NcrController_close(Operations.NcrController_close.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Report the corrective action complete
+    ///
+    /// The site engineer reports the work done and the NCR ready for re-inspection. This is as far as the assignee takes it: accepting the work and closing the report are separate steps.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/corrective-action-complete`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/corrective-action-complete/post(NcrController_markCorrectiveActionComplete)`.
+    package func NcrController_markCorrectiveActionComplete(
+        path: Operations.NcrController_markCorrectiveActionComplete.Input.Path,
+        headers: Operations.NcrController_markCorrectiveActionComplete.Input.Headers = .init(),
+        body: Operations.NcrController_markCorrectiveActionComplete.Input.Body? = nil
+    ) async throws -> Operations.NcrController_markCorrectiveActionComplete.Output {
+        try await NcrController_markCorrectiveActionComplete(Operations.NcrController_markCorrectiveActionComplete.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Download a non-conformance report
+    ///
+    /// Renders one report with its full accountability trail: who raised it and when, which site engineer owns it, the corrective action they reported and the date they reported it, who accepted it and when, and who closed it and when. A stage that has not happened prints as blank rather than being hidden, so a reader can see how far the report got.
+    ///
+    /// - Remark: HTTP `GET /api/v1/ncrs/{id}/pdf`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/pdf/get(NcrController_downloadReport)`.
+    package func NcrController_downloadReport(
+        path: Operations.NcrController_downloadReport.Input.Path,
+        headers: Operations.NcrController_downloadReport.Input.Headers = .init()
+    ) async throws -> Operations.NcrController_downloadReport.Output {
+        try await NcrController_downloadReport(Operations.NcrController_downloadReport.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Reject the corrective action
+    ///
+    /// Records that the corrective work was re-inspected and not accepted. The NCR goes back to the site engineer.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/reject`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/reject/post(NcrController_reject)`.
+    package func NcrController_reject(
+        path: Operations.NcrController_reject.Input.Path,
+        headers: Operations.NcrController_reject.Input.Headers = .init(),
+        body: Operations.NcrController_reject.Input.Body? = nil
+    ) async throws -> Operations.NcrController_reject.Output {
+        try await NcrController_reject(Operations.NcrController_reject.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Reopen a non-conformance report
+    ///
+    /// Records that the same non-conformance has come back after it was verified or closed. It is recorded on the original report, because that report's history is the evidence that it recurred.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/reopen`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/reopen/post(NcrController_reopen)`.
+    package func NcrController_reopen(
+        path: Operations.NcrController_reopen.Input.Path,
+        headers: Operations.NcrController_reopen.Input.Headers = .init(),
+        body: Operations.NcrController_reopen.Input.Body? = nil
+    ) async throws -> Operations.NcrController_reopen.Output {
+        try await NcrController_reopen(Operations.NcrController_reopen.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Verify the corrective action
+    ///
+    /// Records that the corrective work was re-inspected and accepted. Naming a passed reinspection ties the verification to it and takes the verifier and time from its outcome; without one, the verification stands on the caller.
+    ///
+    /// - Remark: HTTP `POST /api/v1/ncrs/{id}/verify`.
+    /// - Remark: Generated from `#/paths//api/v1/ncrs/{id}/verify/post(NcrController_verify)`.
+    package func NcrController_verify(
+        path: Operations.NcrController_verify.Input.Path,
+        headers: Operations.NcrController_verify.Input.Headers = .init(),
+        body: Operations.NcrController_verify.Input.Body? = nil
+    ) async throws -> Operations.NcrController_verify.Output {
+        try await NcrController_verify(Operations.NcrController_verify.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
     }
     /// List your notifications
     ///
@@ -326,7 +1052,7 @@ extension APIProtocol {
     }
     /// Get the current user
     ///
-    /// Resolves the caller's user record from the subject claim of their access token. Needs no X-Organization-Id, and ignores one if sent: it answers before the caller has picked an organization, whether they belong to none, one or several.
+    /// Resolves the caller's user record from their identity provider account. This is the first call an app makes after sign-in, and it is where an accepted invitation becomes an employee: the account is linked only when the provider says this account accepted it and its verified address is exactly the invited one. Answers exactly as GET /api/v1/user/web. Needs no X-Organization-Id, and ignores one if sent: it answers before the caller has picked an organization, whether they belong to none, one or several.
     ///
     /// - Remark: HTTP `GET /api/v1/user`.
     /// - Remark: Generated from `#/paths//api/v1/user/get(UserController_readAnUser)`.
