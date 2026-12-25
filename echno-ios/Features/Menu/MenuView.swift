@@ -13,8 +13,9 @@ enum MenuRoute: Hashable {
 ///
 /// A card for you, opening the profile, and one for your organization, opening
 /// Switch Workspace. Then the places to go, grouped under a
-/// label with a rule between groups, and signing out last. Places not built yet
-/// open a Coming Soon page; Projects, which is a tab, switches to it.
+/// label with a rule between groups, and signing out last. Inspections opens
+/// its own screen; places not built yet open a Coming Soon page; Projects,
+/// which is a tab, switches to it.
 ///
 /// Owns its navigation stack, unlike the other tabs, because its rows push
 /// programmatically: a row is a button that appends a route.
@@ -179,6 +180,8 @@ struct MenuView: View {
             ProfileView()
         case .organizations:
             WorkspaceSwitchView { path.removeLast() }
+        case .feature(.inspections):
+            InspectionsView()
         case .feature(let feature):
             ComingSoonView(
                 title: feature.title,

@@ -37,6 +37,13 @@
 	-->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!--
+	Asked the first time an inspector takes a check-point or defect photo with
+	the camera. Choosing from the library needs no prompt: the system photo
+	picker runs outside the app and hands over only what is picked.
+	-->
+	<key>NSCameraUsageDescription</key>
+	<string>Echno uses the camera to photograph check points and defects during an inspection.</string>
 	<key>ECHNO_ENVIRONMENT</key>
 	<string>$(ECHNO_ENVIRONMENT)</string>
 	<key>ECHNO_API_BASE_URL</key>

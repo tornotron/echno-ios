@@ -212,7 +212,10 @@ public struct NcrFilter: Sendable, Hashable {
 }
 
 /// An NCR to raise, as the form collects it.
-public struct NcrDraft: Sendable, Hashable {
+public struct NcrDraft: Sendable, Hashable, Identifiable {
+    /// One draft per inspection and defect: what a sheet presenting it keys on.
+    public var id: String { "\(inspectionID)/\(defectID ?? "")" }
+
     public var inspectionID: String
     public var defectID: String?
     public var title: String
