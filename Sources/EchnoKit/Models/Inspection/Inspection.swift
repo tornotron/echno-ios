@@ -124,6 +124,9 @@ public struct Inspection: Sendable, Hashable, Identifiable {
         /// Whether this answer still needs a photo: a passed or failed check
         /// point marked photo-required with none. The server's rule on
         /// submission, applied here first so the inspector is told before.
+        /// The reason ``problem`` gives for a missing required photo.
+        public static let missingPhotoReason = "Add a photo of this check point before submitting."
+
         public var isMissingRequiredPhoto: Bool {
             photosRequired && (status == .passed || status == .failed) && photos.isEmpty
         }
@@ -136,7 +139,7 @@ public struct Inspection: Sendable, Hashable, Identifiable {
             case .pending: return "Record an outcome for this check point."
             case .failed where !hasRemark: return "Say what was wrong before failing this check point."
             case .notDone where !hasRemark: return "Say why this check point was not carried out."
-            default: return isMissingRequiredPhoto ? "Add a photo of this check point before submitting." : nil
+            default: return isMissingRequiredPhoto ? Self.missingPhotoReason : nil
             }
         }
     }
@@ -232,6 +235,30 @@ public struct Inspection: Sendable, Hashable, Identifiable {
 
     /// Whether the checklist can be recorded against: not concluded yet.
     public var isEditable: Bool { !status.isConcluded }
+
+    /// The check points that need a photo before submitting, in checklist
+    /// order: passed or failed, marked photo-required, with none.
+    public var missingPhotoItems: [CheckItem] { checkItems.filter(\.isMissingRequiredPhoto) }
+
+    /// Why a submission would be refused for missing photos, worded as the
+    /// server words its refusal (422 "Photos Missing"), so the inspector reads
+    /// the same sentence whichever side stops it. `nil` when none is missing.
+    public var missingPhotoMessage: String? {
+        let missing = checkItems.enumerated().filter { $0.element.isMissingRequiredPhoto }
+        guard !missing.isEmpty else { return nil }
+        let named = 5
+        let labels = missing.prefix(named).map { index, item in
+            let category = item.category.trimmingCharacters(in: .whitespaces).isEmpty ? "Uncategorised" : item.category
+            let point = item.checkPoint.trimmingCharacters(in: .whitespaces).isEmpty ? "check point \(index + 1)" : item.checkPoint
+            return "\(category) / \(point)"
+        }
+        var message = "Inspection \(number) cannot be submitted: \(missing.count)"
+            + (missing.count == 1 ? " check point needs" : " check points need")
+            + " a photo. Add at least one photo to each: "
+            + labels.joined(separator: "; ")
+        if missing.count > named { message += "; and \(missing.count - named) more" }
+        return message + "."
+    }
 
     /// Passed over passed plus failed, rounded, as echno-web scores it. Zero
     /// when nothing has been assessed.

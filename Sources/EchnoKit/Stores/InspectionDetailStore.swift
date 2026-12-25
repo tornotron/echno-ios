@@ -95,10 +95,17 @@ public final class InspectionDetailStore {
     @discardableResult
     public func submit() async -> Bool {
         guard let inspection, !isSubmitting else { return false }
-        if let first = inspection.problems.first {
-            notice = inspection.problems.count == 1
-                ? first.reason
-                : "\(inspection.problems.count) check points still need attention before the inspection can be submitted."
+        let problems = inspection.problems
+        if !problems.isEmpty {
+            let photoOnly = problems.allSatisfy { $0.reason == Inspection.CheckItem.missingPhotoReason }
+            if photoOnly, let message = inspection.missingPhotoMessage {
+                // The server's own refusal, word for word, before it is asked.
+                notice = message
+            } else if problems.count == 1, let first = problems.first {
+                notice = first.reason
+            } else {
+                notice = "\(problems.count) check points still need attention before the inspection can be submitted."
+            }
             return false
         }
         isSubmitting = true

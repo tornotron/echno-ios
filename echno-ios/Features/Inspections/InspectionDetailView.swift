@@ -325,6 +325,14 @@ private struct CheckItemRow: View {
                     Tag(text: item.status.label, tone: item.status.tone)
                 }
             }
+            if item.photosRequired {
+                Label(
+                    item.photos.isEmpty ? "Photo required" : "Photo required, added",
+                    systemImage: item.photos.isEmpty ? "camera.badge.ellipsis" : "checkmark.circle"
+                )
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(item.photos.isEmpty ? Echno.warning : Echno.success)
+            }
             if let spec = specification {
                 Text(spec).font(.caption).foregroundStyle(Echno.mutedForeground)
             }
@@ -354,8 +362,6 @@ private struct CheckItemRow: View {
                         .foregroundStyle(Echno.primary)
                         .disabled(isBusy)
                 }
-            } else if item.photosRequired, item.photos.isEmpty {
-                Text("Photo required").font(.caption).foregroundStyle(Echno.mutedForeground)
             }
             if let warning {
                 Label(warning, systemImage: "exclamationmark.circle.fill")
