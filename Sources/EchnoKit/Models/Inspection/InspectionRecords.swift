@@ -83,12 +83,13 @@ private extension String {
 extension InspectionEvent {
     init?(_ dto: Components.Schemas.InspectionEventDto) {
         guard let id = dto.id, let kind = dto.eventType else { return nil }
-        let actor: Actor = switch dto.actorType {
-        case .DEVICE: .device
-        case .AI: .ai
-        case .SYSTEM: .system
-        case .USER, nil: .person
-        }
+        let actor: Actor =
+            switch dto.actorType {
+            case .DEVICE: .device
+            case .AI: .ai
+            case .SYSTEM: .system
+            case .USER, nil: .person
+            }
         let note = dto.note?.trimmingCharacters(in: .whitespacesAndNewlines)
         self.init(id: id, kind: kind, occurredAt: dto.occurredAt, note: note?.isEmpty == false ? note : nil, actor: actor)
     }

@@ -10,11 +10,12 @@ private func project(_ id: Int64, address: String? = nil) -> ProjectSummary {
 }
 
 /// Projects 1 and 2 at one site, 3 at another.
-private let portfolio = Portfolio(projects: [
-    project(1, address: "Marine Drive"),
-    project(2, address: "Marine Drive"),
-    project(3, address: "Infopark Road"),
-], totalCount: 3)
+private let portfolio = Portfolio(
+    projects: [
+        project(1, address: "Marine Drive"),
+        project(2, address: "Marine Drive"),
+        project(3, address: "Infopark Road"),
+    ], totalCount: 3)
 
 /// Answers with fixed counts per project (`nil` for the organization), records
 /// what it was asked, and can fail or hold a request until released.

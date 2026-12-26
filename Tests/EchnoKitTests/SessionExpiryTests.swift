@@ -112,11 +112,12 @@ struct SessionExpiryTests {
         let authenticator = KeycloakAuthenticator(
             configuration: configuration,
             endpoint: RejectingEndpoint(),
-            store: EphemeralTokenStore(tokens: TokenSet(
-                accessToken: "revoked",
-                refreshToken: "spent",
-                expiresAt: Date.now.addingTimeInterval(300)
-            )),
+            store: EphemeralTokenStore(
+                tokens: TokenSet(
+                    accessToken: "revoked",
+                    refreshToken: "spent",
+                    expiresAt: Date.now.addingTimeInterval(300)
+                )),
             browser: UnusedBrowser()
         )
         var events = authenticator.sessionEvents.makeAsyncIterator()
@@ -139,12 +140,13 @@ struct SessionExpiryTests {
     func teardownForgetsEverything() async throws {
         let users = UserStore(loader: StubUsers())
         let organizations = OrganizationStore(loader: StubOrganizations())
-        let credentials = SessionCredentials(authenticator: KeycloakAuthenticator(
-            configuration: configuration,
-            endpoint: RejectingEndpoint(),
-            store: EphemeralTokenStore(),
-            browser: UnusedBrowser()
-        ))
+        let credentials = SessionCredentials(
+            authenticator: KeycloakAuthenticator(
+                configuration: configuration,
+                endpoint: RejectingEndpoint(),
+                store: EphemeralTokenStore(),
+                browser: UnusedBrowser()
+            ))
         await users.load()
         await organizations.load(forUser: 42, preferring: nil)
         let selected = try #require(organizations.selected)

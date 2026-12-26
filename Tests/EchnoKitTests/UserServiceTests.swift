@@ -15,8 +15,9 @@ final class StubUserEndpoint: UserEndpoint, @unchecked Sendable {
     var currentUserResult: @Sendable () throws -> Operations.UserControllerWeb_getCurrentUser.Output
 
     init(
-        currentUser: @escaping @Sendable () throws -> Operations.UserControllerWeb_getCurrentUser.Output
-            = { .ok(.init(body: .any(HTTPBody(StubUserEndpoint.encoded(StubUserEndpoint.user()))))) },
+        currentUser: @escaping @Sendable () throws -> Operations.UserControllerWeb_getCurrentUser.Output = {
+            .ok(.init(body: .any(HTTPBody(StubUserEndpoint.encoded(StubUserEndpoint.user())))))
+        },
     ) {
         self.currentUserResult = currentUser
     }
@@ -85,7 +86,7 @@ struct UserServiceTests {
             (.badRequest(.init(body: .any(HTTPBody("")))), 400),
             (.internalServerError(.init(body: .any(HTTPBody("")))), 500),
             (.badGateway(.init(body: .any(HTTPBody("")))), 502),
-            (.undocumented(statusCode: 418, .init()), 418)
+            (.undocumented(statusCode: 418, .init()), 418),
         ]
 
         for (output, expected) in cases {

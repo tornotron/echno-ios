@@ -7,17 +7,19 @@ struct RegistrationFieldOrderTests {
 
     @Test("Fields are laid out in Android's order, so both apps ask in the same sequence")
     func screenOrder() {
-        #expect(RegistrationField.screenOrder == [
-            .name, .userName, .email, .phone, .dateOfBirth, .gender,
-            .password, .confirmPassword, .role, .acceptTerms
-        ])
+        #expect(
+            RegistrationField.screenOrder == [
+                .name, .userName, .email, .phone, .dateOfBirth, .gender,
+                .password, .confirmPassword, .role, .acceptTerms,
+            ])
     }
 
     @Test("Focus order is the screen order, text fields only")
     func focusOrder() {
-        #expect(RegistrationField.focusOrder == [
-            .name, .userName, .email, .phone, .password, .confirmPassword
-        ])
+        #expect(
+            RegistrationField.focusOrder == [
+                .name, .userName, .email, .phone, .password, .confirmPassword,
+            ])
         #expect(RegistrationField.focusOrder == RegistrationField.screenOrder.filter(\.isTextEntry))
     }
 

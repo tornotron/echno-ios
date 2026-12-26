@@ -75,9 +75,11 @@ struct RegistrationValidationTests {
         #expect(validDraft(name: "Jo").validate()[.name] == nil)
     }
 
-    @Test("Name accepts spaces, apostrophes, dots and hyphens", arguments: [
-        "Mary-Jane O'Neill", "J. R. Smith", "Meera Krishnan"
-    ])
+    @Test(
+        "Name accepts spaces, apostrophes, dots and hyphens",
+        arguments: [
+            "Mary-Jane O'Neill", "J. R. Smith", "Meera Krishnan",
+        ])
     func nameAcceptsRealNames(candidate: String) {
         #expect(validDraft(name: candidate).validate()[.name] == nil)
     }
@@ -89,16 +91,20 @@ struct RegistrationValidationTests {
 
     // MARK: Email
 
-    @Test("Email must look like an address", arguments: [
-        "", "john", "john@", "@company.com", "john@company", "john doe@company.com"
-    ])
+    @Test(
+        "Email must look like an address",
+        arguments: [
+            "", "john", "john@", "@company.com", "john@company", "john doe@company.com",
+        ])
     func emailRejected(candidate: String) {
         #expect(validDraft(email: candidate).validate()[.email] != nil)
     }
 
-    @Test("Ordinary addresses are accepted", arguments: [
-        "john@company.com", "john.doe+tag@sub.company.co.in"
-    ])
+    @Test(
+        "Ordinary addresses are accepted",
+        arguments: [
+            "john@company.com", "john.doe+tag@sub.company.co.in",
+        ])
     func emailAccepted(candidate: String) {
         #expect(validDraft(email: candidate).validate()[.email] == nil)
     }
@@ -125,22 +131,26 @@ struct RegistrationValidationTests {
     @Test("Strength counts satisfied rules, from none to all five")
     func strength() {
         #expect(validDraft(password: "").passwordStrength == 0)
-        #expect(validDraft(password: "abcdefgh").passwordStrength == 2)   // length + lowercase
+        #expect(validDraft(password: "abcdefgh").passwordStrength == 2)  // length + lowercase
         #expect(validDraft(password: "Str0ng!pass").passwordStrength == 5)
     }
 
     // MARK: Phone
 
-    @Test("Phone accepts an optional plus and 8 to 15 digits", arguments: [
-        "+911234567890", "911234567890", "12345678"
-    ])
+    @Test(
+        "Phone accepts an optional plus and 8 to 15 digits",
+        arguments: [
+            "+911234567890", "911234567890", "12345678",
+        ])
     func phoneAccepted(candidate: String) {
         #expect(validDraft(phone: candidate).validate()[.phone] == nil)
     }
 
-    @Test("Phone rejects letters, separators and a leading zero", arguments: [
-        "", "0123456789", "+91 12345 67890", "+91-1234567890", "phone"
-    ])
+    @Test(
+        "Phone rejects letters, separators and a leading zero",
+        arguments: [
+            "", "0123456789", "+91 12345 67890", "+91-1234567890", "phone",
+        ])
     func phoneRejected(candidate: String) {
         #expect(validDraft(phone: candidate).validate()[.phone] != nil)
     }
@@ -159,7 +169,7 @@ struct RegistrationValidationTests {
         let errors = RegistrationDraft().validate()
         let expected: Set<RegistrationField> = [
             .userName, .name, .email, .password, .confirmPassword,
-            .phone, .dateOfBirth, .role, .acceptTerms
+            .phone, .dateOfBirth, .role, .acceptTerms,
         ]
         #expect(Set(errors.keys) == expected)
     }
@@ -171,10 +181,11 @@ struct RegistrationEnumTests {
     @Test("Role wire values match the backend UserRole enum")
     func roleWireValues() {
         // Source: echno-backend user/enums/UserRole.java
-        #expect(Set(UserRole.allCases.map(\.rawValue)) == [
-            "OWNER", "CO_FOUNDER", "HR_MANAGER", "EMPLOYEE",
-            "STUDENT", "MANAGEMENT", "ADMINISTRATOR"
-        ])
+        #expect(
+            Set(UserRole.allCases.map(\.rawValue)) == [
+                "OWNER", "CO_FOUNDER", "HR_MANAGER", "EMPLOYEE",
+                "STUDENT", "MANAGEMENT", "ADMINISTRATOR",
+            ])
     }
 
     @Test("Every role has a display label distinct from its wire value")
@@ -196,7 +207,7 @@ struct MinimumAgeTests {
 
     @Test("The newest allowed birth date is exactly 18 years ago")
     func newestAllowed() throws {
-        let now = Date(timeIntervalSince1970: 1_788_704_585)   // 2026-09-06T14:23:05Z
+        let now = Date(timeIntervalSince1970: 1_788_704_585)  // 2026-09-06T14:23:05Z
         let range = RegistrationDraft.dateOfBirthRange(now: now)
         let eighteenYearsAgo = try #require(
             Calendar(identifier: .gregorian).date(byAdding: .year, value: -18, to: now)

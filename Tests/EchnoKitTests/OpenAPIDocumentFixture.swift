@@ -44,7 +44,8 @@ enum OpenAPIDocumentFixture {
     static func load(file: StaticString = #filePath) throws -> Document {
         var directory = URL(fileURLWithPath: "\(file)").deletingLastPathComponent()
         while directory.path != "/" {
-            let candidate = directory
+            let candidate =
+                directory
                 .appending(path: "Sources/EchnoAPI/openapi.json")
             if FileManager.default.fileExists(atPath: candidate.path) {
                 return try parse(candidate)
@@ -66,8 +67,8 @@ enum OpenAPIDocumentFixture {
         for (path, methods) in paths {
             for (method, operation) in methods {
                 guard ["get", "post", "put", "patch", "delete"].contains(method),
-                      let operation = operation as? [String: Any],
-                      let id = operation["operationId"] as? String
+                    let operation = operation as? [String: Any],
+                    let id = operation["operationId"] as? String
                 else { continue }
                 operationPaths[id] = path
                 operationDescriptions[id] = operation["description"] as? String

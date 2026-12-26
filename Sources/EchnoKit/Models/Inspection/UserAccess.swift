@@ -68,8 +68,8 @@ extension EmployeeOption {
     /// `nil` for a row with no id or name: there is nothing to pick.
     init?(_ dto: Components.Schemas.EmployeeLookupDto) {
         guard let id = dto.id,
-              let name = dto.employeeName?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !name.isEmpty
+            let name = dto.employeeName?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !name.isEmpty
         else { return nil }
         let designation = dto.designation?.trimmingCharacters(in: .whitespacesAndNewlines)
         self.init(id: id, name: name, designation: designation?.isEmpty == false ? designation : nil)

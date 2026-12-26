@@ -16,9 +16,11 @@ struct GreetingTests {
 
     @Test(
         "The greeting follows the local hour",
-        arguments: [(0, "Good Evening"), (4, "Good Evening"), (5, "Good Morning"),
-                    (11, "Good Morning"), (12, "Good Afternoon"), (16, "Good Afternoon"),
-                    (17, "Good Evening"), (23, "Good Evening")]
+        arguments: [
+            (0, "Good Evening"), (4, "Good Evening"), (5, "Good Morning"),
+            (11, "Good Morning"), (12, "Good Afternoon"), (16, "Good Afternoon"),
+            (17, "Good Evening"), (23, "Good Evening"),
+        ]
     )
     func followsTheHour(hour: Int, expected: String) throws {
         #expect(Greeting.phrase(at: try at(hour: hour)) == expected)

@@ -9,8 +9,10 @@ private let graphicMinimum = 3.0
 /// Both halves of a swatch against both halves of another, so a role is never
 /// measured in one appearance and assumed in the other.
 private func ratios(_ foreground: Swatch, on background: Swatch) -> (light: Double, dark: Double) {
-    (Palette.contrastRatio(foreground.light, background.light),
-     Palette.contrastRatio(foreground.dark, background.dark))
+    (
+        Palette.contrastRatio(foreground.light, background.light),
+        Palette.contrastRatio(foreground.dark, background.dark)
+    )
 }
 
 private func format(_ ratio: Double) -> String { String(format: "%.2f", ratio) }
@@ -30,18 +32,20 @@ struct PaletteContrastTests {
         #expect(Palette.contrastRatio(0x777777, 0xFFFFFF) < 4.6)
     }
 
-    @Test("Every text colour is legible on the page and on a card", arguments: [
-        ("ink", Palette.ink),
-        ("inkMuted", Palette.inkMuted),
-        ("action", Palette.action),
-        ("brand", Palette.brand),
-        ("accentText", Palette.accentText),
-        ("success", Palette.success),
-        ("danger", Palette.danger),
-        ("info", Palette.info),
-        ("warning", Palette.warning),
-        ("violet", Palette.violet)
-    ])
+    @Test(
+        "Every text colour is legible on the page and on a card",
+        arguments: [
+            ("ink", Palette.ink),
+            ("inkMuted", Palette.inkMuted),
+            ("action", Palette.action),
+            ("brand", Palette.brand),
+            ("accentText", Palette.accentText),
+            ("success", Palette.success),
+            ("danger", Palette.danger),
+            ("info", Palette.info),
+            ("warning", Palette.warning),
+            ("violet", Palette.violet),
+        ])
     func textOnSurfaces(name: String, colour: Swatch) {
         for (surface, ground) in [("ground", Palette.ground), ("card", Palette.card)] {
             let (light, dark) = ratios(colour, on: ground)
@@ -50,15 +54,17 @@ struct PaletteContrastTests {
         }
     }
 
-    @Test("Ink reads on every tint a tag or tile can sit on", arguments: [
-        ("actionTint", Palette.actionTint),
-        ("accentTint", Palette.accentTint),
-        ("successTint", Palette.successTint),
-        ("dangerTint", Palette.dangerTint),
-        ("infoTint", Palette.infoTint),
-        ("violetTint", Palette.violetTint),
-        ("track", Palette.track)
-    ])
+    @Test(
+        "Ink reads on every tint a tag or tile can sit on",
+        arguments: [
+            ("actionTint", Palette.actionTint),
+            ("accentTint", Palette.accentTint),
+            ("successTint", Palette.successTint),
+            ("dangerTint", Palette.dangerTint),
+            ("infoTint", Palette.infoTint),
+            ("violetTint", Palette.violetTint),
+            ("track", Palette.track),
+        ])
     func inkOnTints(name: String, tint: Swatch) {
         // A status tag's word is always ink; the tint only backs it up.
         let (light, dark) = ratios(Palette.ink, on: tint)
@@ -66,14 +72,16 @@ struct PaletteContrastTests {
         #expect(dark >= textMinimum, "ink is \(format(dark)):1 on dark \(name)")
     }
 
-    @Test("A status icon is visible on its own tint", arguments: [
-        ("success", Palette.success, Palette.successTint),
-        ("danger", Palette.danger, Palette.dangerTint),
-        ("info", Palette.info, Palette.infoTint),
-        ("warning", Palette.warning, Palette.warningTint),
-        ("violet", Palette.violet, Palette.violetTint),
-        ("onActionTint", Palette.onActionTint, Palette.actionTint)
-    ])
+    @Test(
+        "A status icon is visible on its own tint",
+        arguments: [
+            ("success", Palette.success, Palette.successTint),
+            ("danger", Palette.danger, Palette.dangerTint),
+            ("info", Palette.info, Palette.infoTint),
+            ("warning", Palette.warning, Palette.warningTint),
+            ("violet", Palette.violet, Palette.violetTint),
+            ("onActionTint", Palette.onActionTint, Palette.actionTint),
+        ])
     func iconsOnTints(name: String, icon: Swatch, tint: Swatch) {
         // The Menu's icon tiles: a glyph is a graphical object, so 3:1.
         let (light, dark) = ratios(icon, on: tint)
@@ -99,7 +107,6 @@ struct PaletteContrastTests {
         #expect(Palette.contrastRatio(Palette.accent.light, Palette.track.light) < graphicMinimum)
     }
 }
-
 
 /// Text over the splash and welcome artwork.
 ///
@@ -140,7 +147,6 @@ struct ArtworkContrastTests {
     }
 }
 
-
 @Suite("Colour blending")
 struct BlendTests {
 
@@ -156,7 +162,6 @@ struct BlendTests {
         #expect(Palette.blend(0xFF0000, over: 0x00FF00, alpha: 0.5) == 0x808000)
     }
 }
-
 
 /// The tones a tag, an icon tile or a menu row can take.
 ///
@@ -189,7 +194,6 @@ struct ToneTests {
         #expect(Set(tints.map(\.dark)).count == tints.count)
     }
 }
-
 
 @Suite("Empty-state drawing")
 struct IllustrationContrastTests {

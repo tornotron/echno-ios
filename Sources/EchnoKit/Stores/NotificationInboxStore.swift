@@ -189,7 +189,7 @@ public final class NotificationInboxStore {
     /// one already read or already being marked.
     public func markAsRead(_ id: Int64) async {
         guard let notification = notifications.first(where: { $0.id == id }),
-              !notification.isRead, pendingReads.insert(id).inserted
+            !notification.isRead, pendingReads.insert(id).inserted
         else { return }
         let generation = self.generation
         setRead(id, true)

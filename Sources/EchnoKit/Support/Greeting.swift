@@ -34,9 +34,11 @@ public enum Greeting {
         calendar: Calendar = .current
     ) -> String {
         let phrase = phrase(at: date, calendar: calendar)
-        guard let first = name
-            .split(whereSeparator: \.isWhitespace)
-            .first(where: { $0.first?.isLetter == true })
+        guard
+            let first =
+                name
+                .split(whereSeparator: \.isWhitespace)
+                .first(where: { $0.first?.isLetter == true })
         else { return phrase }
         return "\(phrase), \(first)"
     }

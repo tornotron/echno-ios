@@ -25,7 +25,7 @@ public struct BuildEnvironment: Sendable, Equatable {
         "ECHNO_KEYCLOAK_ISSUER",
         "ECHNO_KEYCLOAK_CLIENT_ID",
         "ECHNO_OAUTH_REDIRECT_URI",
-        "ECHNO_WEB_CONSOLE_URL"
+        "ECHNO_WEB_CONSOLE_URL",
     ]
 
     /// "Staging", "Production", "Local" — as the build configuration says.
@@ -87,7 +87,7 @@ public struct BuildEnvironment: Sendable, Equatable {
     private static func url(_ key: String, in info: [String: Any]) throws(BuildEnvironmentError) -> URL {
         let raw = try string(key, in: info)
         guard let url = URL(string: raw), let scheme = url.scheme?.lowercased(),
-              let host = url.host(), !host.isEmpty
+            let host = url.host(), !host.isEmpty
         else { throw .invalidURL(key) }
         switch scheme {
         case "https":

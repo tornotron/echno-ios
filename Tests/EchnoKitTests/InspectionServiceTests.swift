@@ -113,69 +113,101 @@ final class StubInspectionEndpoint: InspectionEndpoint, @unchecked Sendable {
         return closure()
     }
 
-    func InspectionController_listSummaries(_ input: Operations.InspectionController_listSummaries.Input) async throws -> Operations.InspectionController_listSummaries.Output {
+    func InspectionController_listSummaries(_ input: Operations.InspectionController_listSummaries.Input) async throws
+        -> Operations.InspectionController_listSummaries.Output
+    {
         note("list")
         lock.withLock { _listQueries.append(input.query) }
         return try answer(list)
     }
 
-    func InspectionController_get(_ input: Operations.InspectionController_get.Input) async throws -> Operations.InspectionController_get.Output {
+    func InspectionController_get(_ input: Operations.InspectionController_get.Input) async throws
+        -> Operations.InspectionController_get.Output
+    {
         note("get")
         return try answer(get)
     }
 
-    func InspectionController_create(_ input: Operations.InspectionController_create.Input) async throws -> Operations.InspectionController_create.Output {
+    func InspectionController_create(_ input: Operations.InspectionController_create.Input) async throws
+        -> Operations.InspectionController_create.Output
+    {
         note("create")
         return try answer(create)
     }
 
-    func InspectionController_update(_ input: Operations.InspectionController_update.Input) async throws -> Operations.InspectionController_update.Output {
+    func InspectionController_update(_ input: Operations.InspectionController_update.Input) async throws
+        -> Operations.InspectionController_update.Output
+    {
         note("update")
         if case .json(let request) = input.body { lock.withLock { _updateBodies.append(request) } }
         return try answer(update)
     }
 
-    func InspectionController_recordCheckItem(_ input: Operations.InspectionController_recordCheckItem.Input) async throws -> Operations.InspectionController_recordCheckItem.Output {
+    func InspectionController_recordCheckItem(_ input: Operations.InspectionController_recordCheckItem.Input) async throws
+        -> Operations.InspectionController_recordCheckItem.Output
+    {
         note("record \(input.path.itemId)")
         if case .json(let request) = input.body { lock.withLock { _recordBodies.append(request) } }
         return try answer(recordCheckItem)
     }
 
-    func InspectionController_presignPhotos(_ input: Operations.InspectionController_presignPhotos.Input) async throws -> Operations.InspectionController_presignPhotos.Output {
+    func InspectionController_presignPhotos(_ input: Operations.InspectionController_presignPhotos.Input) async throws
+        -> Operations.InspectionController_presignPhotos.Output
+    {
         note("presign")
         if case .json(let request) = input.body { lock.withLock { _presigned.append(request) } }
         return try answer(presign)
     }
 
-    func InspectionController_addCheckItemPhotos(_ input: Operations.InspectionController_addCheckItemPhotos.Input) async throws -> Operations.InspectionController_addCheckItemPhotos.Output {
+    func InspectionController_addCheckItemPhotos(_ input: Operations.InspectionController_addCheckItemPhotos.Input) async throws
+        -> Operations.InspectionController_addCheckItemPhotos.Output
+    {
         note("add photos \(input.path.itemId)")
         if case .json(let request) = input.body { lock.withLock { _photoKeys.append(request.keys) } }
         return try answer(addPhotos)
     }
 
-    func InspectionController_removeCheckItemPhoto(_ input: Operations.InspectionController_removeCheckItemPhoto.Input) async throws -> Operations.InspectionController_removeCheckItemPhoto.Output {
+    func InspectionController_removeCheckItemPhoto(_ input: Operations.InspectionController_removeCheckItemPhoto.Input) async throws
+        -> Operations.InspectionController_removeCheckItemPhoto.Output
+    {
         note("remove photo \(input.query.key)")
         return .ok(.init(body: .any(body(InspectionFixtures.inspection()))))
     }
 
-    func InspectionController_readEvidence(_ input: Operations.InspectionController_readEvidence.Input) async throws -> Operations.InspectionController_readEvidence.Output {
+    func InspectionController_readEvidence(_ input: Operations.InspectionController_readEvidence.Input) async throws
+        -> Operations.InspectionController_readEvidence.Output
+    {
         note("evidence")
-        return .ok(.init(body: .any(HTTPBody(#"[{"id":5,"fileName":"Cube test.pdf","url":"https://files.example.invalid/5"},{"fileName":"no id"}]"#))))
+        return .ok(
+            .init(
+                body: .any(HTTPBody(#"[{"id":5,"fileName":"Cube test.pdf","url":"https://files.example.invalid/5"},{"fileName":"no id"}]"#))
+            ))
     }
 
-    func InspectionController_downloadReport(_ input: Operations.InspectionController_downloadReport.Input) async throws -> Operations.InspectionController_downloadReport.Output {
+    func InspectionController_downloadReport(_ input: Operations.InspectionController_downloadReport.Input) async throws
+        -> Operations.InspectionController_downloadReport.Output
+    {
         note("report")
         return .ok(.init(body: .any(HTTPBody(reportBody))))
     }
 
     var reportBody = "%PDF-1.7 report"
 
-    func InspectionEventController_inspectionTimeline(_ input: Operations.InspectionEventController_inspectionTimeline.Input) async throws -> Operations.InspectionEventController_inspectionTimeline.Output {
+    func InspectionEventController_inspectionTimeline(_ input: Operations.InspectionEventController_inspectionTimeline.Input) async throws
+        -> Operations.InspectionEventController_inspectionTimeline.Output
+    {
         note("history \(input.query.pageable.page ?? -1)")
-        return .ok(.init(body: .any(HTTPBody(#"{"content":[{"id":"e1","eventType":"check_item.result.recorded","actorType":"USER","occurredAt":"2026-09-01T10:00:00Z"},{"id":"e2","eventType":"widget.spun","actorType":"AI","note":" Auto "}],"last":true,"number":0}"#))))
+        return .ok(
+            .init(
+                body: .any(
+                    HTTPBody(
+                        #"{"content":[{"id":"e1","eventType":"check_item.result.recorded","actorType":"USER","occurredAt":"2026-09-01T10:00:00Z"},{"id":"e2","eventType":"widget.spun","actorType":"AI","note":" Auto "}],"last":true,"number":0}"#
+                    ))))
     }
 
-    func InspectionController_addDefectPhotos(_ input: Operations.InspectionController_addDefectPhotos.Input) async throws -> Operations.InspectionController_addDefectPhotos.Output {
+    func InspectionController_addDefectPhotos(_ input: Operations.InspectionController_addDefectPhotos.Input) async throws
+        -> Operations.InspectionController_addDefectPhotos.Output
+    {
         note("add defect photos \(input.path.defectId)")
         return .ok(.init(body: .any(body(InspectionFixtures.inspection()))))
     }
@@ -249,14 +281,16 @@ struct InspectionMappingTests {
         #expect(photos.first?.url?.absoluteString == "u2")
     }
 
-    @Test("The verdict follows echno-web's rule", arguments: [
-        (100, 0, InspectionResult.passed),
-        (95, 0, .passed),
-        (94, 0, .passedWithRemarks),
-        (80, 0, .passedWithRemarks),
-        (79, 0, .failed),
-        (100, 1, .failed),
-    ])
+    @Test(
+        "The verdict follows echno-web's rule",
+        arguments: [
+            (100, 0, InspectionResult.passed),
+            (95, 0, .passed),
+            (94, 0, .passedWithRemarks),
+            (80, 0, .passedWithRemarks),
+            (79, 0, .failed),
+            (100, 1, .failed),
+        ])
     func verdict(percentage: Int, critical: Int, expected: InspectionResult) {
         #expect(InspectionResult.from(compliance: percentage, criticalDefects: critical) == expected)
     }
@@ -287,35 +321,39 @@ struct InspectionMappingTests {
         #expect(CalendarDay(nil) == nil)
     }
 
-    @Test("Each vocabulary matches the document's enum", arguments: [
-        ("status", "InspectionSummaryDto", InspectionStatus.allCases.map(\.rawValue)),
-        ("result", "InspectionSummaryDto", InspectionResult.allCases.map(\.rawValue)),
-        ("type", "InspectionSummaryDto", InspectionType.allCases.map(\.rawValue)),
-        ("category", "InspectionSummaryDto", InspectionCategory.allCases.map(\.rawValue)),
-        ("status", "InspectionCheckItemDto", CheckItemStatus.allCases.map(\.rawValue)),
-        ("severity", "InspectionDefectDto", DefectSeverity.allCases.map(\.rawValue)),
-        ("status", "InspectionDefectDto", DefectStatus.allCases.map(\.rawValue)),
-        ("status", "NcrDto", NcrStatus.allCases.map(\.rawValue)),
-        ("type", "NcrDto", NcrType.allCases.map(\.rawValue)),
-    ])
+    @Test(
+        "Each vocabulary matches the document's enum",
+        arguments: [
+            ("status", "InspectionSummaryDto", InspectionStatus.allCases.map(\.rawValue)),
+            ("result", "InspectionSummaryDto", InspectionResult.allCases.map(\.rawValue)),
+            ("type", "InspectionSummaryDto", InspectionType.allCases.map(\.rawValue)),
+            ("category", "InspectionSummaryDto", InspectionCategory.allCases.map(\.rawValue)),
+            ("status", "InspectionCheckItemDto", CheckItemStatus.allCases.map(\.rawValue)),
+            ("severity", "InspectionDefectDto", DefectSeverity.allCases.map(\.rawValue)),
+            ("status", "InspectionDefectDto", DefectStatus.allCases.map(\.rawValue)),
+            ("status", "NcrDto", NcrStatus.allCases.map(\.rawValue)),
+            ("type", "NcrDto", NcrType.allCases.map(\.rawValue)),
+        ])
     func vocabularyMatches(property: String, schema: String, ours: [String]) throws {
         let document = try OpenAPIDocumentFixture.load()
         let theirs = try #require(document.enumValues(ofProperty: property, inSchema: schema))
         #expect(Set(theirs) == Set(ours))
     }
 
-    @Test("Each inspection operation the app calls is the mobile one, pinned to its path", arguments: [
-        ("InspectionController_listSummaries", "/api/v1/inspections/summary"),
-        ("InspectionController_get", "/api/v1/inspections/{id}"),
-        ("InspectionController_update", "/api/v1/inspections/{id}"),
-        ("InspectionController_recordCheckItem", "/api/v1/inspections/{id}/check-items/{itemId}"),
-        ("InspectionController_presignPhotos", "/api/v1/inspections/{id}/photos/presign"),
-        ("InspectionController_addCheckItemPhotos", "/api/v1/inspections/{id}/check-items/{itemId}/photos"),
-        ("NcrController_list", "/api/v1/ncrs"),
-        ("NcrController_verify", "/api/v1/ncrs/{id}/verify"),
-        ("CurrentUserAccessController_getCurrentUserAccess", "/api/v1/access/current-user-access"),
-        ("EmployeeController_lookupEmployees", "/api/v1/employee/lookup"),
-    ])
+    @Test(
+        "Each inspection operation the app calls is the mobile one, pinned to its path",
+        arguments: [
+            ("InspectionController_listSummaries", "/api/v1/inspections/summary"),
+            ("InspectionController_get", "/api/v1/inspections/{id}"),
+            ("InspectionController_update", "/api/v1/inspections/{id}"),
+            ("InspectionController_recordCheckItem", "/api/v1/inspections/{id}/check-items/{itemId}"),
+            ("InspectionController_presignPhotos", "/api/v1/inspections/{id}/photos/presign"),
+            ("InspectionController_addCheckItemPhotos", "/api/v1/inspections/{id}/check-items/{itemId}/photos"),
+            ("NcrController_list", "/api/v1/ncrs"),
+            ("NcrController_verify", "/api/v1/ncrs/{id}/verify"),
+            ("CurrentUserAccessController_getCurrentUserAccess", "/api/v1/access/current-user-access"),
+            ("EmployeeController_lookupEmployees", "/api/v1/employee/lookup"),
+        ])
     func operationsArePinned(operationID: String, path: String) throws {
         let document = try OpenAPIDocumentFixture.load()
         #expect(document.path(forOperation: operationID) == path)
@@ -331,14 +369,20 @@ struct InspectionServiceTests {
     func sendsTheFilter() async throws {
         let endpoint = StubInspectionEndpoint()
         endpoint.list = {
-            .ok(.init(body: .any(body(Components.Schemas.PageInspectionSummaryDto(
-                content: [InspectionFixtures.summary("a")], last: false, number: 0, totalElements: 7
-            )))))
+            .ok(
+                .init(
+                    body: .any(
+                        body(
+                            Components.Schemas.PageInspectionSummaryDto(
+                                content: [InspectionFixtures.summary("a")], last: false, number: 0, totalElements: 7
+                            )))))
         }
         let service = InspectionService(client: endpoint, uploader: RecordingUploader())
-        let page = try await service.inspections(page: 2, size: 15, filter: InspectionFilter(
-            status: .inProgress, category: .qaQc, search: "  slab ", from: CalendarDay(year: 2026, month: 8, day: 1)
-        ))
+        let page = try await service.inspections(
+            page: 2, size: 15,
+            filter: InspectionFilter(
+                status: .inProgress, category: .qaQc, search: "  slab ", from: CalendarDay(year: 2026, month: 8, day: 1)
+            ))
         #expect(page.items.map(\.id) == ["a"])
         #expect(page.hasMore)
         let query = try #require(endpoint.listQueries.first)
@@ -388,15 +432,22 @@ struct InspectionServiceTests {
     func addsPhotos() async throws {
         let endpoint = StubInspectionEndpoint()
         endpoint.presign = {
-            .ok(.init(body: .any(body([
-                Components.Schemas.PresignedUpload(contentType: "image/jpeg", key: "k1", url: "https://up.example.invalid/1"),
-                Components.Schemas.PresignedUpload(contentType: "image/jpeg", key: "k2", url: "https://up.example.invalid/2"),
-            ]))))
+            .ok(
+                .init(
+                    body: .any(
+                        body([
+                            Components.Schemas.PresignedUpload(contentType: "image/jpeg", key: "k1", url: "https://up.example.invalid/1"),
+                            Components.Schemas.PresignedUpload(contentType: "image/jpeg", key: "k2", url: "https://up.example.invalid/2"),
+                        ]))))
         }
         endpoint.addPhotos = {
-            .ok(.init(body: .any(body(InspectionFixtures.inspection(items: [
-                InspectionFixtures.checkItem("c-1", photos: ["k1", "k2"]),
-            ])))))
+            .ok(
+                .init(
+                    body: .any(
+                        body(
+                            InspectionFixtures.inspection(items: [
+                                InspectionFixtures.checkItem("c-1", photos: ["k1", "k2"])
+                            ])))))
         }
         let uploader = RecordingUploader()
         let service = InspectionService(client: endpoint, uploader: uploader)
@@ -424,11 +475,13 @@ struct InspectionServiceTests {
 
     @Test("Submitting sends the stored inspection back concluded, with the version the screen read")
     func submitsTheStoredCopy() async throws {
-        let stored = InspectionFixtures.inspection(version: 5, items: [
-            InspectionFixtures.checkItem("c-1", status: .passed, photosRequired: true, photos: ["k1"]),
-            InspectionFixtures.checkItem("c-2", status: .passed),
-            InspectionFixtures.checkItem("c-3", status: .not_hyphen_applicable),
-        ], defects: [.init(correctiveAction: "Re-pour", description: "Honeycombing", id: "d-1", photos: ["dk"], severity: .major)])
+        let stored = InspectionFixtures.inspection(
+            version: 5,
+            items: [
+                InspectionFixtures.checkItem("c-1", status: .passed, photosRequired: true, photos: ["k1"]),
+                InspectionFixtures.checkItem("c-2", status: .passed),
+                InspectionFixtures.checkItem("c-3", status: .not_hyphen_applicable),
+            ], defects: [.init(correctiveAction: "Re-pour", description: "Honeycombing", id: "d-1", photos: ["dk"], severity: .major)])
         let endpoint = StubInspectionEndpoint()
         endpoint.get = { .ok(.init(body: .any(body(stored)))) }
         endpoint.update = { .ok(.init(body: .any(body(InspectionFixtures.inspection(status: .completed, version: 6))))) }
@@ -468,10 +521,14 @@ struct InspectionServiceTests {
         let endpoint = StubInspectionEndpoint()
         endpoint.get = { .ok(.init(body: .any(body(InspectionFixtures.inspection())))) }
         endpoint.update = {
-            .unprocessableContent(.init(body: .any(HTTPBody("""
-            {"title":"Required Photos Missing","detail":"2 check points need a photo before INS-0042 can be submitted.",
-             "missingPhotoItems":[{"index":0,"id":"c-1","category":"A","checkPoint":"B"},{"index":3,"id":null}]}
-            """))))
+            .unprocessableContent(
+                .init(
+                    body: .any(
+                        HTTPBody(
+                            """
+                            {"title":"Required Photos Missing","detail":"2 check points need a photo before INS-0042 can be submitted.",
+                             "missingPhotoItems":[{"index":0,"id":"c-1","category":"A","checkPoint":"B"},{"index":3,"id":null}]}
+                            """))))
         }
         let service = InspectionService(client: endpoint, uploader: RecordingUploader())
         let refusal = await #expect(throws: SubmissionRefusal.self) {
@@ -506,8 +563,9 @@ struct InspectionServiceTests {
 
     @Test("A new inspection is sent with its checklist, blanks dropped")
     func createRequest() throws {
-        var draft = InspectionDraft(title: "  Slab pour ", type: .structural, projectID: 14,
-                                    scheduledDate: CalendarDay(year: 2026, month: 9, day: 3), inspectorID: 8)
+        var draft = InspectionDraft(
+            title: "  Slab pour ", type: .structural, projectID: 14,
+            scheduledDate: CalendarDay(year: 2026, month: 9, day: 3), inspectorID: 8)
         draft.checkPoints = [
             .init(category: "", checkPoint: " Cover blocks ", photosRequired: true),
             .init(category: "Rebar", checkPoint: "  "),

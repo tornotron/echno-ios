@@ -68,13 +68,16 @@ struct NotificationListView: View {
 
     private var filterRow: some View {
         HStack(spacing: Echno.Space.md) {
-            Picker("Show", selection: Binding(
-                get: { store.filter },
-                set: { filter in
-                    filters.wrappedValue.unreadOnly = filter == .unread
-                    Task { await store.select(filter) }
-                }
-            )) {
+            Picker(
+                "Show",
+                selection: Binding(
+                    get: { store.filter },
+                    set: { filter in
+                        filters.wrappedValue.unreadOnly = filter == .unread
+                        Task { await store.select(filter) }
+                    }
+                )
+            ) {
                 ForEach(NotificationFilter.allCases, id: \.self) { filter in
                     Text(filter.title).tag(filter)
                 }

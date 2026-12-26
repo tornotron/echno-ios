@@ -28,9 +28,11 @@ struct MappingErrorTests {
 
     @Test("Errors compare equal by DTO, field and reason")
     func equatable() {
-        #expect(MappingError.missing(field: "id", in: "UserDto")
+        #expect(
+            MappingError.missing(field: "id", in: "UserDto")
                 == MappingError.missing(field: "id", in: "UserDto"))
-        #expect(MappingError.missing(field: "id", in: "UserDto")
+        #expect(
+            MappingError.missing(field: "id", in: "UserDto")
                 != MappingError.missing(field: "email", in: "UserDto"))
     }
 }

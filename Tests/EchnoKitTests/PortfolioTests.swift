@@ -38,10 +38,11 @@ struct PortfolioTests {
 
     @Test("Active counts work under way: open and approved projects")
     func activeCount() {
-        let portfolio = Portfolio(projects: [
-            project(1, status: .open), project(2, status: .approved),
-            project(3, status: .onHold), project(4, status: .completed), project(5, status: .upcoming),
-        ], totalCount: 5)
+        let portfolio = Portfolio(
+            projects: [
+                project(1, status: .open), project(2, status: .approved),
+                project(3, status: .onHold), project(4, status: .completed), project(5, status: .upcoming),
+            ], totalCount: 5)
         #expect(portfolio.summary.activeCount == 2)
     }
 
@@ -51,29 +52,32 @@ struct PortfolioTests {
     func sitesAreAddresses() {
         // The backend has no worksite of its own: a project's address is its
         // site, and phases of one development share it.
-        let portfolio = Portfolio(projects: [
-            project(1, address: "Plot 14, Marine Drive", city: "Kochi"),
-            project(2, address: "Plot 14, Marine Drive", city: "Kochi"),
-            project(3, address: "Infopark Road", city: "Kakkanad"),
-        ], totalCount: 3)
+        let portfolio = Portfolio(
+            projects: [
+                project(1, address: "Plot 14, Marine Drive", city: "Kochi"),
+                project(2, address: "Plot 14, Marine Drive", city: "Kochi"),
+                project(3, address: "Infopark Road", city: "Kakkanad"),
+            ], totalCount: 3)
         #expect(portfolio.summary.siteCount == 2)
     }
 
     @Test("Case and spacing do not make two worksites of one address")
     func siteKeyIgnoresCaseAndSpacing() {
-        let portfolio = Portfolio(projects: [
-            project(1, address: "Plot 14,  Marine Drive ", city: "Kochi"),
-            project(2, address: "plot 14, marine drive", city: "KOCHI"),
-        ], totalCount: 2)
+        let portfolio = Portfolio(
+            projects: [
+                project(1, address: "Plot 14,  Marine Drive ", city: "Kochi"),
+                project(2, address: "plot 14, marine drive", city: "KOCHI"),
+            ], totalCount: 2)
         #expect(portfolio.summary.siteCount == 1)
     }
 
     @Test("One street in two cities is two worksites")
     func cityTellsSitesApart() {
-        let portfolio = Portfolio(projects: [
-            project(1, address: "MG Road", city: "Kochi"),
-            project(2, address: "MG Road", city: "Bengaluru"),
-        ], totalCount: 2)
+        let portfolio = Portfolio(
+            projects: [
+                project(1, address: "MG Road", city: "Kochi"),
+                project(2, address: "MG Road", city: "Bengaluru"),
+            ], totalCount: 2)
         #expect(portfolio.summary.siteCount == 2)
     }
 
@@ -85,9 +89,10 @@ struct PortfolioTests {
 
     @Test("Cities are counted once each, whatever their case")
     func cityCount() {
-        let portfolio = Portfolio(projects: [
-            project(1, city: "Kochi"), project(2, city: "kochi"), project(3, city: "Kakkanad"), project(4),
-        ], totalCount: 4)
+        let portfolio = Portfolio(
+            projects: [
+                project(1, city: "Kochi"), project(2, city: "kochi"), project(3, city: "Kakkanad"), project(4),
+            ], totalCount: 4)
         #expect(portfolio.summary.cityCount == 2)
     }
 
@@ -106,9 +111,10 @@ struct PortfolioTests {
 
     @Test("Progress is the average of the projects, rounded")
     func averageProgress() {
-        let portfolio = Portfolio(projects: [
-            project(1, progress: 30), project(2, progress: 45), project(3, progress: 50),
-        ], totalCount: 3)
+        let portfolio = Portfolio(
+            projects: [
+                project(1, progress: 30), project(2, progress: 45), project(3, progress: 50),
+            ], totalCount: 3)
         #expect(portfolio.summary.averageProgress == 42)  // 41.67
         #expect(portfolio.summary.averagedProjectCount == 3)
     }
@@ -117,10 +123,11 @@ struct PortfolioTests {
     func abandonedAreNotAveraged() {
         // They stopped where they were; their progress says nothing about the
         // work still going.
-        let portfolio = Portfolio(projects: [
-            project(1, progress: 80), project(2, status: .dropped, progress: 5),
-            project(3, status: .cancelled, progress: 0), project(4, status: .completed, progress: 100),
-        ], totalCount: 4)
+        let portfolio = Portfolio(
+            projects: [
+                project(1, progress: 80), project(2, status: .dropped, progress: 5),
+                project(3, status: .cancelled, progress: 0), project(4, status: .completed, progress: 100),
+            ], totalCount: 4)
         #expect(portfolio.summary.averageProgress == 90)
         #expect(portfolio.summary.averagedProjectCount == 2)
     }
@@ -136,10 +143,11 @@ struct PortfolioTests {
 
     @Test("The overview lists work under way first, otherwise in the backend's order")
     func overviewOrder() {
-        let portfolio = Portfolio(projects: [
-            project(1, status: .completed), project(2, status: .open),
-            project(3, status: .onHold), project(4, status: .approved),
-        ], totalCount: 4)
+        let portfolio = Portfolio(
+            projects: [
+                project(1, status: .completed), project(2, status: .open),
+                project(3, status: .onHold), project(4, status: .approved),
+            ], totalCount: 4)
         #expect(portfolio.summary.overview.map(\.id) == [2, 4, 1, 3])
     }
 }

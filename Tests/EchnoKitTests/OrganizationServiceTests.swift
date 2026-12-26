@@ -14,10 +14,15 @@ final class StubOrganizationEndpoint: OrganizationEndpoint, @unchecked Sendable 
     var result: @Sendable () throws -> Operations.UserController_readAllOrganizationsForCurrentUser.Output
 
     init(
-        result: @escaping @Sendable () throws -> Operations.UserController_readAllOrganizationsForCurrentUser.Output
-            = { .ok(.init(body: .any(HTTPBody(StubOrganizationEndpoint.encoded([
-                StubOrganizationEndpoint.organization()
-            ]))))) }
+        result: @escaping @Sendable () throws -> Operations.UserController_readAllOrganizationsForCurrentUser.Output = {
+            .ok(
+                .init(
+                    body: .any(
+                        HTTPBody(
+                            StubOrganizationEndpoint.encoded([
+                                StubOrganizationEndpoint.organization()
+                            ])))))
+        }
     ) {
         self.result = result
     }
@@ -44,7 +49,9 @@ final class StubOrganizationEndpoint: OrganizationEndpoint, @unchecked Sendable 
     func UserController_readAllOrganizationsForCurrentUser(
         _ input: Operations.UserController_readAllOrganizationsForCurrentUser.Input
     ) async throws -> Operations.UserController_readAllOrganizationsForCurrentUser.Output {
-        lock.withLock { _calls += 1; _lastUserID = input.path.userId }
+        lock.withLock {
+            _calls += 1; _lastUserID = input.path.userId
+        }
         return try result()
     }
 }
@@ -76,10 +83,14 @@ struct OrganizationServiceTests {
         // to two will act in the wrong tenant believing they have no choice.
         // Loud is the safe failure mode when the alternative is a silent one.
         let endpoint = StubOrganizationEndpoint(result: {
-            .ok(.init(body: .any(HTTPBody(StubOrganizationEndpoint.encoded([
-                StubOrganizationEndpoint.organization(),
-                StubOrganizationEndpoint.organization(id: 8, name: nil)
-            ])))))
+            .ok(
+                .init(
+                    body: .any(
+                        HTTPBody(
+                            StubOrganizationEndpoint.encoded([
+                                StubOrganizationEndpoint.organization(),
+                                StubOrganizationEndpoint.organization(id: 8, name: nil),
+                            ])))))
         })
         await #expect(throws: (any Error).self) {
             try await OrganizationService(client: endpoint).organizations(forUser: 42)

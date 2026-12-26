@@ -84,7 +84,7 @@ public final class InspectionDetailStore {
     /// submission, or `nil`.
     public func refusalReason(for item: Inspection.CheckItem) -> String? {
         guard let refusal, let index = inspection?.checkItems.firstIndex(where: { $0.id == item.id }),
-              refusal.names(item, at: index)
+            refusal.names(item, at: index)
         else { return nil }
         return refusal.rowReason.isEmpty ? nil : refusal.rowReason
     }
@@ -218,14 +218,15 @@ public final class NcrDetailStore {
         defer { isWorking = false }
         do {
             let id = id
-            let updated: Ncr = switch step {
-            case .assign(let engineer, let date): try await work.assign(id, to: engineer, targetDate: date)
-            case .completeCorrectiveAction(let remarks): try await work.completeCorrectiveAction(id, remarks: remarks)
-            case .verify(let remarks): try await work.verify(id, remarks: remarks)
-            case .reject(let remarks): try await work.reject(id, remarks: remarks)
-            case .reopen(let remarks): try await work.reopen(id, remarks: remarks)
-            case .close: try await work.close(id)
-            }
+            let updated: Ncr =
+                switch step {
+                case .assign(let engineer, let date): try await work.assign(id, to: engineer, targetDate: date)
+                case .completeCorrectiveAction(let remarks): try await work.completeCorrectiveAction(id, remarks: remarks)
+                case .verify(let remarks): try await work.verify(id, remarks: remarks)
+                case .reject(let remarks): try await work.reject(id, remarks: remarks)
+                case .reopen(let remarks): try await work.reopen(id, remarks: remarks)
+                case .close: try await work.close(id)
+                }
             apply(updated)
             return true
         } catch {

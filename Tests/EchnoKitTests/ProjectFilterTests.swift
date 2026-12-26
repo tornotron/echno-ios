@@ -15,13 +15,14 @@ private func project(
     )
 }
 
-private let portfolio = Portfolio(projects: [
-    project(1, "Tower B, Riverside Residences", status: .open, city: "Kochi"),
-    project(2, "Infopark Phase 3", status: .onHold, city: "Kakkanad"),
-    project(3, "Vyttila Flyover Repairs", status: .completed, address: "Vyttila Junction", city: "Kochi"),
-    project(4, "Marine Drive Walkway", status: .open, city: "Kochi"),
-    project(5, "Café Renovation", status: .completed),
-], totalCount: 5)
+private let portfolio = Portfolio(
+    projects: [
+        project(1, "Tower B, Riverside Residences", status: .open, city: "Kochi"),
+        project(2, "Infopark Phase 3", status: .onHold, city: "Kakkanad"),
+        project(3, "Vyttila Flyover Repairs", status: .completed, address: "Vyttila Junction", city: "Kochi"),
+        project(4, "Marine Drive Walkway", status: .open, city: "Kochi"),
+        project(5, "Café Renovation", status: .completed),
+    ], totalCount: 5)
 
 @Suite("Project filter")
 struct ProjectFilterTests {
@@ -30,11 +31,12 @@ struct ProjectFilterTests {
 
     @Test("Each status that has projects is counted, in the order statuses are listed")
     func statusCounts() {
-        #expect(portfolio.statusCounts == [
-            .init(status: .open, count: 2),
-            .init(status: .onHold, count: 1),
-            .init(status: .completed, count: 2),
-        ])
+        #expect(
+            portfolio.statusCounts == [
+                .init(status: .open, count: 2),
+                .init(status: .onHold, count: 1),
+                .init(status: .completed, count: 2),
+            ])
     }
 
     @Test("A status with no projects gets no count, so no filter is offered for it")

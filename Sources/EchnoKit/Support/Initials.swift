@@ -20,7 +20,8 @@ import Foundation
 /// through — and `Character.isLetter` is true for a whole grapheme cluster, so
 /// `കു` still qualifies.
 public func initials(of name: String) -> String {
-    let words = name
+    let words =
+        name
         .split(whereSeparator: \.isWhitespace)
         .filter { $0.first?.isLetter == true }
     guard let first = words.first else { return "" }

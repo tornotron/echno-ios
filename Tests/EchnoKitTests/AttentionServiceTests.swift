@@ -119,11 +119,13 @@ struct AttentionServiceTests {
 @Suite("Attention endpoints")
 struct AttentionEndpointTests {
 
-    @Test("Each figure comes from its own path", arguments: [
-        ("LeaveRequestController_getPendingApprovalCount", "/api/v1/leave-requests/pending-approvals/count"),
-        ("AttendanceController_getPendingApprovalCount", "/api/v1/attendance/pending-approvals/count"),
-        ("AssetController_readExpiringDocuments", "/api/v1/assets/documents/expiring"),
-    ])
+    @Test(
+        "Each figure comes from its own path",
+        arguments: [
+            ("LeaveRequestController_getPendingApprovalCount", "/api/v1/leave-requests/pending-approvals/count"),
+            ("AttendanceController_getPendingApprovalCount", "/api/v1/attendance/pending-approvals/count"),
+            ("AssetController_readExpiringDocuments", "/api/v1/assets/documents/expiring"),
+        ])
     func paths(operation: String, path: String) throws {
         let document = try OpenAPIDocumentFixture.load()
         #expect(document.path(forOperation: operation) == path)

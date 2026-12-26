@@ -37,13 +37,14 @@ public actor ProjectService {
         let trimmed = search?.trimmingCharacters(in: .whitespacesAndNewlines)
         let output: Operations.ProjectControllerWeb_readAllProjectSummaries.Output
         do {
-            output = try await client.ProjectControllerWeb_readAllProjectSummaries(.init(
-                query: .init(
-                    pageNo: Int32(clamping: page),
-                    pageSize: Int32(clamping: size),
-                    search: (trimmed?.isEmpty ?? true) ? nil : trimmed
-                )
-            ))
+            output = try await client.ProjectControllerWeb_readAllProjectSummaries(
+                .init(
+                    query: .init(
+                        pageNo: Int32(clamping: page),
+                        pageSize: Int32(clamping: size),
+                        search: (trimmed?.isEmpty ?? true) ? nil : trimmed
+                    )
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -78,7 +79,9 @@ public actor ProjectService {
     }
 
     /// The messages only this operation can give.
-    private static let failure = ResponseFailure("projects", messages: [
-        403: "Your account does not have access to this organization's projects.",
-    ])
+    private static let failure = ResponseFailure(
+        "projects",
+        messages: [
+            403: "Your account does not have access to this organization's projects."
+        ])
 }

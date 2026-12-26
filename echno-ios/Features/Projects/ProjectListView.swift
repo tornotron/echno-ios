@@ -108,7 +108,8 @@ struct ProjectListView: View {
             if matches.isEmpty {
                 let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
                 if query.isEmpty {
-                    EmptyState(title: "No \(status.label) Projects", message: "No project in this organization is \(status.label.lowercased()).")
+                    EmptyState(
+                        title: "No \(status.label) Projects", message: "No project in this organization is \(status.label.lowercased()).")
                 } else {
                     EmptyState(title: "No Matching Projects", message: "No \(status.label.lowercased()) project matches “\(query)”.")
                 }
