@@ -17,9 +17,11 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same PR makes the running checks moot.
+# A newer push to the same PR makes the running checks moot. On `development`
+# every commit keeps its own run, so running an old one again cannot cancel the
+# newest.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 env:
