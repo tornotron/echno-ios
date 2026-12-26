@@ -98,7 +98,7 @@ public actor KeycloakAuthenticator: AuthenticationService {
         // has replaced nothing.
         startNewSession()
         try await store.save(tokens)
-        Log.auth.info("Signed in; access token \(Log.redacted(tokens.accessToken), privacy: .public)")
+        Log.auth.info("Signed in")
         return tokens
     }
 
