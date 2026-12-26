@@ -43,3 +43,14 @@ jobs:
       - name: Tests of that check
         if: ${{ !cancelled() }}
         run: node --test Scripts/check-commits.test.mjs
+
+      - name: Passwords and keys in the new commits
+        if: ${{ !cancelled() }}
+        env:
+          GITLEAKS: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+        # What it finds is blacked out in the log. It gets no network and cannot write. In commits
+        # that do not exist it finds nothing, so Git looks for them first.
+        run: |
+          git rev-list --count "$BASE..$HEAD"
+          docker run --rm --network none --volume "$PWD:/repo:ro" --workdir /repo "$GITLEAKS" \
+            git --no-banner --redact --verbose --log-opts="$BASE..$HEAD"
