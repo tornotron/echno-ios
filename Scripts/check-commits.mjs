@@ -1,14 +1,17 @@
 /**
- * Checks a commit against the rules in CONTRIBUTING.md.
+ * Checks commits and pull requests against the rules in CONTRIBUTING.md.
  *
  *   node Scripts/check-commits.mjs commit <message-file>   run by .githooks/commit-msg
+ *   node Scripts/check-commits.mjs pr <base> <head>        run by .github/workflows/rules.yml
  *
+ * In the second form, the variable PR_TEXT holds title and text of the pull request.
  * Uses only Node's own modules, so there is nothing to install.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const COMMIT = { aimLines: 300, maxLines: 600, aimFiles: 10, maxFiles: 20 };
+const PULL_REQUEST = { aimLines: 1500, maxLines: 2500, maxCommits: 30 };
 const MAX_SUBJECT = 72;
 
 // Nobody reads these line by line. Deleted files are left out in changedFiles().
@@ -27,6 +30,9 @@ const TOOL = [
   /\b(generated|written|created|made) (with|by)\W+(claude|copilot|codex|cursor|gemini|chatgpt)\b/i,
   /\bclaude\.ai\/code\b/i,
 ];
+
+// "Closes #12", "Refs #12", or an issue of another repository: "Refs tornotron/echno-backend#12".
+const ISSUE = /\b(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?):? ([\w.-]+\/[\w.-]+)?#\d+/i;
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28 });
 
@@ -144,10 +150,63 @@ function checkCommit(messageFile) {
   return result.level !== 'error';
 }
 
+function checkPullRequest(base, head) {
+  let ok = true;
+  const say = (level, text) => {
+    if (level === 'error') ok = false;
+    console.log(process.env.GITHUB_ACTIONS ? `::${level}::${text}` : `${level}: ${text}`);
+  };
+
+  const files = changedFiles('diff', `${base}...${head}`);
+  const lines = sumLines(files);
+  const commits = git('rev-list', '--reverse', '--no-merges', `${base}..${head}`)
+    .split('\n')
+    .filter(Boolean);
+
+  console.log(`Pull request: ${sizeOf(files)}, ${count(commits.length, 'commit')}`);
+  for (const file of [...files].sort((a, b) => b.lines - a.lines).slice(0, 10)) {
+    console.log(`  ${String(file.lines).padStart(5)}  ${file.path}`);
+  }
+  if (lines > PULL_REQUEST.maxLines) {
+    say('error', `${lines} changed lines. The limit is ${PULL_REQUEST.maxLines}: split it.`);
+  } else if (lines > PULL_REQUEST.aimLines) {
+    say('warning', `${lines} changed lines. Aim for ${PULL_REQUEST.aimLines} or fewer.`);
+  }
+  if (commits.length > PULL_REQUEST.maxCommits) {
+    say('error', `${commits.length} commits. The limit is ${PULL_REQUEST.maxCommits}: split it.`);
+  }
+
+  const messages = [];
+  for (const sha of commits) {
+    const message = git('show', '--no-patch', '--format=%B', sha).trim();
+    messages.push(message);
+    const subject = message.split('\n')[0];
+    const name = `Commit ${sha.slice(0, 7)}`;
+    const size = judgeSize(changedFiles('show', '--format=', sha), message);
+    console.log(`${name}: ${size.text}  ${subject}`);
+
+    if (size.level === 'error') say('error', `${name} is too large: ${size.text}`);
+    const wrong = judgeSubject(subject);
+    if (wrong) say('error', `The first line of ${name} ${wrong}: ${subject}`);
+    const tool = findTool(message);
+    if (tool) say('error', `${name} names a tool: ${tool.trim()}`);
+  }
+
+  if (!messages.some((message) => ISSUE.test(message))) {
+    say('warning', 'No commit names an issue. The one that finishes it ends with "Closes #12".');
+  }
+  const tool = findTool(process.env.PR_TEXT ?? '');
+  if (tool) say('error', `The text names a tool: ${tool.trim()}`);
+
+  return ok;
+}
+
 const [mode, ...args] = process.argv.slice(2);
 if (mode === 'commit' && args.length === 1) {
   process.exitCode = checkCommit(args[0]) ? 0 : 1;
+} else if (mode === 'pr' && args.length === 2) {
+  process.exitCode = checkPullRequest(args[0], args[1]) ? 0 : 1;
 } else {
-  console.error('Usage: check-commits.mjs commit <message-file>');
+  console.error('Usage: check-commits.mjs commit <message-file> | pr <base> <head>');
   process.exitCode = 2;
 }
