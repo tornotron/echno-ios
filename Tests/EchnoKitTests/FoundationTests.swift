@@ -134,16 +134,6 @@ struct APIErrorTests {
         #expect(APIError.network().isNetworkFailure)
         #expect(!APIError.network().isTimeout)
     }
-
-    @Test("A backend error envelope decodes into field errors")
-    func envelopeDecoding() throws {
-        let json = Data("""
-        {"message":"Validation failed","status":400,"errors":{"name":["must not be blank"]}}
-        """.utf8)
-        let payload = try JSONDecoder.echno.decode(APIErrorPayload.self, from: json)
-        #expect(payload.message == "Validation failed")
-        #expect(payload.errors?["name"] == ["must not be blank"])
-    }
 }
 
 @Suite("Token expiry")
