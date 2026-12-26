@@ -13,6 +13,7 @@ xcuserdata/
 # `git add -A` cannot re-add them.
 CLAUDE.md
 local-docs/
+AGENTS.md
 
 # Smoke-test credentials. Sourced by hand before running the live suite; never
 # committed. See `Tests/EchnoKitTests/LiveSmokeTests.swift`.
