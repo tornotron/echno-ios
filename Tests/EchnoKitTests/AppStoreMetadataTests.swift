@@ -49,6 +49,16 @@ struct AppStoreMetadataTests {
         #expect((manifest["NSPrivacyTrackingDomains"] as? [String])?.isEmpty == true)
     }
 
+    @Test("The privacy manifest gives a reason for using UserDefaults")
+    func declaresUserDefaults() throws {
+        // LastOrganizationPreference uses it. An upload without this is refused.
+        let entries = try #require(try manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        let defaults = entries.first {
+            $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryUserDefaults"
+        }
+        #expect(defaults?["NSPrivacyAccessedAPITypeReasons"] as? [String] == ["CA92.1"])
+    }
+
     @Test("Every collected data type is linked to the account, not tracked, and has a purpose")
     func collectedDataIsWellFormed() throws {
         let entries = try #require(try manifest["NSPrivacyCollectedDataTypes"] as? [[String: Any]])

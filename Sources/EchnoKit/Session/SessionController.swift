@@ -170,7 +170,9 @@ public final class SessionController {
             tenant: credentials,
             users: UserStore(loader: userLoader ?? UserService(client: client)),
             organizations: OrganizationStore(
-                loader: organizationLoader ?? OrganizationService(client: client)
+                loader: organizationLoader ?? OrganizationService(client: client),
+                // A preview brings its own loader, and keeps nothing.
+                last: organizationLoader == nil ? LastOrganizationPreference() : nil
             ),
             projects: ProjectStore(loader: projectLoader),
             portfolio: PortfolioStore(loader: projectLoader),

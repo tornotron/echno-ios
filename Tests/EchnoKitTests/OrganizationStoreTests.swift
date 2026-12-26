@@ -303,3 +303,54 @@ struct OrganizationGateTests {
         #expect(store.gate(profileFailed: false) == .loading)
     }
 }
+
+/// Keeps the last organization in memory.
+private final class RememberedOrganization: LastOrganizationKeeping, @unchecked Sendable {
+    private let lock = NSLock()
+    private var id: Organization.ID?
+    init(_ id: Organization.ID? = nil) { self.id = id }
+    func load() -> Organization.ID? { lock.withLock { id } }
+    func save(_ id: Organization.ID?) { lock.withLock { self.id = id } }
+}
+
+@Suite("The organization of the last launch")
+@MainActor
+struct LastOrganizationTests {
+
+    private let two = StubLoader(result: .success([org(1), org(2)]))
+
+    @Test("A launch opens the organization chosen last time, before the profile's default")
+    func opensTheLastOne() async {
+        let store = OrganizationStore(loader: two, last: RememberedOrganization(2))
+        await store.load(forUser: 42, preferring: 1)
+        #expect(store.selected?.id == 2)
+    }
+
+    @Test("An organization the user has left since is not opened")
+    func ignoresOneThatWasLeft() async {
+        let store = OrganizationStore(loader: two, last: RememberedOrganization(9))
+        await store.load(forUser: 42, preferring: nil)
+        #expect(store.selected == nil)
+    }
+
+    @Test("Choosing an organization keeps it, and signing out forgets it")
+    func keepsAndForgets() async {
+        let last = RememberedOrganization()
+        let store = OrganizationStore(loader: two, last: last)
+        await store.load(forUser: 42, preferring: nil)
+        store.select(id: 2)
+        #expect(last.load() == 2)
+        store.clear()
+        #expect(last.load() == nil)
+    }
+
+    @Test("The preference survives a launch")
+    func preference() throws {
+        let suite = "LastOrganizationTests.\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        LastOrganizationPreference(suite: suite).save(7)
+        #expect(LastOrganizationPreference(suite: suite).load() == 7)
+        LastOrganizationPreference(suite: suite).save(nil)
+        #expect(LastOrganizationPreference(suite: suite).load() == nil)
+    }
+}
