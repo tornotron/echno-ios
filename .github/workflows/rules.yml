@@ -1,0 +1,45 @@
+# Checks each pull request against the rules in CONTRIBUTING.md. Nothing here needs a Mac: the tests
+# and builds of the app are in pull-request.yml.
+#
+# One job, so one name to require on `development`, whatever is added here later.
+name: Rules
+
+on:
+  pull_request:
+    # "edited", because the text of the pull request is checked too.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    name: Rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # In a stack, the base is the pull request below. So each one answers for its own commits only.
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Every step runs, also after a mistake in an earlier one. So one run shows all of them.
+      - name: Size, messages and version
+        env:
+          PR_TEXT: |
+            ${{ github.event.pull_request.title }}
+            ${{ github.event.pull_request.body }}
+        run: node Scripts/check-commits.mjs pr "$BASE" "$HEAD"
+
+      - name: Tests of that check
+        if: ${{ !cancelled() }}
+        run: node --test Scripts/check-commits.test.mjs

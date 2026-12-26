@@ -250,6 +250,16 @@ example `v0.2.0`. Nothing has been released yet: the `1.0` in the project is Xco
 Release when a group of issues is finished, and at once for a fix that people wait for. Never release
 for a clean-up or a guide alone.
 
+## How the rules are checked
+
+| Where | What |
+|---|---|
+| `.githooks/commit-msg`, on your computer | The message and the size of each commit |
+| The workflow "Rules", on GitHub | The same for every commit of a pull request, its size, its number of commits, its text and the version |
+| The workflow "Pull request", on GitHub | The format, the tests, the app in all three configurations, and that the generated client is current. A compiler warning fails it. Skipped if only documents or these checks changed |
+
+The numbers live in `Scripts/check-commits.mjs`.
+
 ## Security
 
 Never log a token, a password or a request body, and never commit credentials: `.env.smoke` and
