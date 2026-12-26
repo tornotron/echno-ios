@@ -237,7 +237,7 @@ struct MenuView: View {
         case .profile:
             ProfileView()
         case .organizations:
-            WorkspaceSwitchView { path.removeLast() }
+            WorkspaceSwitchView { path.close(.organizations) }
         case .feature(.inspections):
             InspectionsView(selection: $inspection, section: $inspectionSection)
                 .navigationDestination(item: $inspection) { detail(of: $0) }
