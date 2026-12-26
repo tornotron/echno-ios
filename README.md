@@ -105,7 +105,7 @@ that the committed client matches it.
 
 ## Checks
 
-CI runs these on every pull request that changes more than documents:
+CI runs these on every pull request that changes the app or its tests:
 
 ```bash
 swift format lint --strict --recursive --parallel Sources/EchnoKit Tests echno-ios

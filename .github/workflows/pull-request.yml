@@ -31,9 +31,9 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.app/Contents/Developer
 
 jobs:
-  # A change to a document has nothing to do for the three jobs on a Mac, and
-  # xcode-27 runners are scarce. Only what is listed here can do without them:
-  # anything else, and any doubt, runs them.
+  # A change to a document, or to a check that runs on Linux, has nothing to do
+  # for the three jobs on a Mac, and xcode-27 runners are scarce. Only what is
+  # listed here can do without them: anything else, and any doubt, runs them.
   changes:
     name: What changed
     runs-on: ubuntu-latest
@@ -47,19 +47,22 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Look past the documents
+      - name: Look past what needs no Mac
         id: look
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          documents=(
+          no_mac=(
             ':(exclude,glob)*.md'
             ':(exclude).github/ISSUE_TEMPLATE'
             ':(exclude).github/PULL_REQUEST_TEMPLATE.md'
+            ':(exclude).github/workflows/rules.yml'
+            ':(exclude).githooks'
+            ':(exclude,glob)Scripts/check-*.mjs'
           )
           app=true
-          if files="$(git diff --name-only "$BASE...$HEAD" -- . "${documents[@]}")" && [ -z "$files" ]; then
+          if files="$(git diff --name-only "$BASE...$HEAD" -- . "${no_mac[@]}")" && [ -z "$files" ]; then
             app=false
           fi
           echo "app=$app" | tee -a "$GITHUB_OUTPUT"
@@ -196,7 +199,7 @@ jobs:
       # reports here instead of leaving the required check pending. Anything
       # but success fails it — failed, cancelled and skipped alike — rather
       # than a list of bad outcomes that can miss one. The one exception is a
-      # change to documents alone: then all three have to be skipped.
+      # change that needs no Mac: then all three have to be skipped.
       - name: Every job passed
         env:
           CHANGES: ${{ needs.changes.result }}
