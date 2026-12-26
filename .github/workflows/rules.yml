@@ -40,9 +40,14 @@ jobs:
             ${{ github.event.pull_request.body }}
         run: node Scripts/check-commits.mjs pr "$BASE" "$HEAD"
 
-      - name: Tests of that check
+      # GitHub has merged the pull request into its base here, so the commit before is the base.
+      - name: Doc comments of changed names
         if: ${{ !cancelled() }}
-        run: node --test Scripts/check-commits.test.mjs
+        run: node Scripts/check-doc-comments.mjs HEAD^1
+
+      - name: Tests of these two checks
+        if: ${{ !cancelled() }}
+        run: node --test Scripts/*.test.mjs
 
       - name: Passwords and keys in the new commits
         if: ${{ !cancelled() }}
