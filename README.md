@@ -105,7 +105,7 @@ that the committed client matches it.
 
 ## Checks
 
-CI runs these on every pull request:
+CI runs these on every pull request that changes more than documents:
 
 ```bash
 swift test
