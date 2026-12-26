@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'check-commits.mjs');
 // None of the settings, hooks or signatures of whoever runs this.
 const ENV = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
-for (const name of ['GIT_DIR', 'GIT_INDEX_FILE']) delete ENV[name];
+for (const name of ['GIT_DIR', 'GIT_INDEX_FILE', 'GITHUB_ACTIONS', 'PR_TEXT']) delete ENV[name];
 
 let folder;
 const git = (...args) =>
@@ -44,8 +44,15 @@ function checkCommit(message, files = { 'a.txt': lines(1) }) {
   return run('commit', join(folder, '.git/MESSAGE'));
 }
 
+const checkPullRequest = (text = '') => run('pr', 'base', 'HEAD', { PR_TEXT: text });
+
 function run(...args) {
-  const result = spawnSync('node', [SCRIPT, ...args], { cwd: folder, env: ENV, encoding: 'utf8' });
+  const extra = typeof args.at(-1) === 'object' ? args.pop() : {};
+  const result = spawnSync('node', [SCRIPT, ...args], {
+    cwd: folder,
+    env: { ...ENV, ...extra },
+    encoding: 'utf8',
+  });
   return { ok: result.status === 0, text: result.stdout + result.stderr };
 }
 
@@ -62,6 +69,7 @@ beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), 'check-commits-'));
   git('init', '--quiet');
   commit('Start', { 'README.md': '# Echno\n' });
+  git('branch', 'base');
 });
 afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
@@ -135,4 +143,27 @@ test('No other line names a tool', () => {
 
 test('What Git writes into the message for the editor is ignored', () => {
   passes(checkCommit('Add a store\n# Generated with Copilot\n# ------ >8 ------\nfeat: a diff'));
+});
+
+test('A pull request is checked commit by commit', () => {
+  commit('Add a list', { 'a.txt': lines(400) });
+  commit('Test the list\n\nCloses #12', { 'b.txt': lines(200) });
+  passes(checkPullRequest('Add a list'));
+  fails(checkPullRequest('Generated with Copilot'), /The text names a tool/);
+  commit('feat: more', { 'c.txt': lines(1) });
+  fails(checkPullRequest(), /starts with a type/);
+});
+
+test('A pull request may have 2,500 changed lines, not more', () => {
+  for (let i = 0; i < 5; i++) commit(`Add part ${i}`, { [`${i}.txt`]: lines(500) });
+  passes(checkPullRequest());
+  commit('Add one more line', { 'more.txt': lines(1) });
+  fails(checkPullRequest(), /2501 changed lines/);
+});
+
+test('A pull request may have 30 commits, not 31', () => {
+  for (let i = 0; i < 30; i++) commit(`Add part ${i}`, { [`${i}.txt`]: 'x\n' });
+  passes(checkPullRequest());
+  commit('Add one more', { 'more.txt': 'x\n' });
+  fails(checkPullRequest(), /31 commits/);
 });
