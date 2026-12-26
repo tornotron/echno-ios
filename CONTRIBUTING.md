@@ -196,9 +196,24 @@ into one element where it reads as one, and mark headers.
 
 ## Documentation
 
-Every `public` declaration has a doc comment. Say why, not what: the signature already says what,
-and a comment earns its place by recording the constraint or the bug that shaped the code. A `TODO`
-names the issue or phase that resolves it.
+A doc comment is the `///` above a name. Xcode shows it wherever the name is used, and
+[DocC](https://developer.apple.com/documentation/xcode/writing-symbol-documentation-in-your-source-files)
+says how it is written.
+
+1. **Every type and every `public` function has one.** A property, a case or an `init` needs one if
+   its name doesn't say everything: a unit, a limit, what `nil` means. `private` names, and small
+   types inside another one, can do without.
+2. **The first sentence says what it is for.** For a function, it starts with a verb: "Loads …",
+   "Returns …".
+3. **Then say why, not what.** The signature already says what. A comment earns its place by recording
+   the constraint, the odd case or the bug that shaped the code.
+4. **Never only repeat the name.** "Loads the user" above `loadUser()` helps nobody. For the same
+   reason, `- Parameter`, `- Returns:` and `- Throws:` stand only where they add something.
+5. **Change the code, change the comment,** in the same commit. A wrong comment is a bug.
+6. A `TODO` names the issue that resolves it, such as `TODO(echno-backend#<n>)`.
+
+Older code has a few gaps. Whoever changes such a declaration closes its gap. Nobody needs to write
+comments for a whole file at once.
 
 ## Dependencies
 
