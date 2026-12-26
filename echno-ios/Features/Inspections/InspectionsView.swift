@@ -181,6 +181,7 @@ private struct InspectionListContent: View {
                         InspectionCard(inspection: inspection)
                     }
                     .buttonStyle(.plain)
+                    .pointerHighlight(.rect(cornerRadius: Echno.Radius.card))
                     .onAppear {
                         if index >= store.items.count - Self.loadAhead { Task { await store.loadMore() } }
                     }

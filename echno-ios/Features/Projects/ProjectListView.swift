@@ -24,6 +24,8 @@ struct ProjectListView: View {
     @State private var searchText = ""
     /// The status filter; `nil` for every project.
     @State private var status: ProjectStatus?
+    @FocusState private var isSearching: Bool
+    @Environment(\.searchRequests) private var searchRequests
 
     /// How many cards before the end the next page is asked for, so it is
     /// usually there before the list runs out.
@@ -38,6 +40,7 @@ struct ProjectListView: View {
                         .padding(.horizontal, -Echno.Space.xl)
                 }
                 SearchField(text: $searchText, prompt: "Search projects")
+                    .focused($isSearching)
                 if let status {
                     filtered(status)
                 } else {
@@ -77,6 +80,7 @@ struct ProjectListView: View {
             async let counts: Void = portfolio.load()
             _ = await (list, counts)
         }
+        .onChange(of: searchRequests) { isSearching = true }
         // A short pause after typing, so each keystroke is not a request.
         .task(id: searchText) {
             guard searchText.trimmingCharacters(in: .whitespacesAndNewlines) != store.query else { return }
@@ -219,6 +223,7 @@ private struct StatusFilters: View {
             .overlay(Capsule().stroke(isSelected ? .clear : Echno.border, lineWidth: Echno.Size.hairline))
         }
         .buttonStyle(.plain)
+        .pointerHighlight(.capsule)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title), \(count) \(count == 1 ? "project" : "projects")")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)

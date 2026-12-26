@@ -38,6 +38,7 @@ struct MenuRow: View {
             .contentShape(.rect(cornerRadius: Echno.Radius.control))
         }
         .buttonStyle(MenuRowStyle())
+        .pointerHighlight(.rect(cornerRadius: Echno.Radius.control))
     }
 
     private var titleText: some View {

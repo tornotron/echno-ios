@@ -100,6 +100,7 @@ private struct ScopeSelector: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .pointerHighlight(.rect(cornerRadius: 9))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -247,6 +248,7 @@ private struct ScopePicker: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .pointerHighlight(.rect)
         .accessibilityAddTraits(scope == selected ? .isSelected : [])
     }
 }

@@ -116,6 +116,7 @@ private struct NcrCards: View {
                         NcrCard(ncr: ncr)
                     }
                     .buttonStyle(.plain)
+                    .pointerHighlight(.rect(cornerRadius: Echno.Radius.card))
                     .onAppear {
                         if index >= store.items.count - 5 { Task { await store.loadMore() } }
                     }
@@ -268,6 +269,7 @@ struct NcrDetailView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .pointerHighlight(.rect)
         }
         .padding(.horizontal, Echno.Space.lg)
         .echnoCard()

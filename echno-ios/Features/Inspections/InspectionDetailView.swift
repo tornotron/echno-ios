@@ -416,6 +416,7 @@ private struct OutcomeButton: View {
                 .overlay(RoundedRectangle(cornerRadius: Echno.Radius.tile).stroke(color.opacity(0.6), lineWidth: 1))
         }
         .buttonStyle(.plain)
+        .pointerHighlight(.rect(cornerRadius: Echno.Radius.tile))
         .disabled(!isEnabled)
         .accessibilityLabel(status.label)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
