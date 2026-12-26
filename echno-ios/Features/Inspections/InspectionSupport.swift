@@ -58,6 +58,7 @@ struct InspectionChip: View {
             .overlay(Capsule().stroke(isSelected ? .clear : Echno.border, lineWidth: Echno.Size.hairline))
         }
         .buttonStyle(.plain)
+        .pointerHighlight(.capsule)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -234,6 +235,7 @@ struct PhotoStrip: View {
                         thumbnail(photo)
                     }
                     .buttonStyle(.plain)
+                    .pointerHighlight(.rect(cornerRadius: Echno.Radius.tile))
                     .accessibilityLabel("Photo")
                     .overlay(alignment: .topTrailing) {
                         if let remove {

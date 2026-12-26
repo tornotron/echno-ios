@@ -17,5 +17,6 @@ struct EchnoApp: App {
         WindowGroup {
             AuthFlowView(session: session)
         }
+        .commands { AppCommands() }
     }
 }

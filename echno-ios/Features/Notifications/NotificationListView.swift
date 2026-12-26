@@ -235,6 +235,7 @@ private struct NotificationCard: View {
             )
         }
         .buttonStyle(.plain)
+        .pointerHighlight(.rect(cornerRadius: Echno.Radius.card))
         .disabled(!isUnread)
         .accessibilityElement(children: .combine)
         .accessibilityValue(isUnread ? "Unread" : "")

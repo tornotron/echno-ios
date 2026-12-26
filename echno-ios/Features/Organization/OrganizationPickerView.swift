@@ -105,6 +105,7 @@ struct OrganizationCard: View {
             .echnoCard()
         }
         .buttonStyle(.plain)
+        .pointerHighlight(.rect(cornerRadius: Echno.Radius.card))
         .disabled(!organization.isActive)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

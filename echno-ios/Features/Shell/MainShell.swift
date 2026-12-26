@@ -21,6 +21,8 @@ struct MainShell: View {
     /// What the account button has opened on each tab that has one. The Menu
     /// keeps its own.
     @State private var accountPaths: [MainTab: [AccountRoute]] = [:]
+    /// How often the search was asked for from the keyboard.
+    @State private var searchRequests = 0
 
     var body: some View {
         HStack(spacing: 0) {
@@ -50,6 +52,15 @@ struct MainShell: View {
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.safeAreaInsets.bottom
         } action: { homeIndicator = $0 }
+        .environment(\.searchRequests, searchRequests)
+        .focusedSceneValue(\.shellActions, ShellActions(select: { selection = $0 }, searchProjects: searchProjects))
+    }
+
+    /// Opens the Projects tab at its list, with the cursor in its search.
+    private func searchProjects() {
+        selection = .projects
+        accountPaths[.projects] = []
+        searchRequests += 1
     }
 
     /// How much of a page the bar covers above the home indicator: nothing on

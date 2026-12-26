@@ -178,6 +178,7 @@ private struct TabButton<Label: View>: View {
             label.contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .pointerHighlight(.rect(cornerRadius: Echno.Radius.control))
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(tab.title)

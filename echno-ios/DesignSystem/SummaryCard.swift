@@ -35,6 +35,7 @@ struct SummaryCard<Leading: View, Content: View>: View {
             if let action {
                 Button(action: action) { card }
                     .buttonStyle(.plain)
+                    .pointerHighlight(.rect(cornerRadius: Echno.Radius.card))
                     .accessibilityHint(actionLabel ?? "")
             } else {
                 card

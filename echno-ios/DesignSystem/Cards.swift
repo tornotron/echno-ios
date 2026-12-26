@@ -110,7 +110,16 @@ struct RowActionButton: View {
                 .background(Echno.primaryTint, in: Capsule())
         }
         .buttonStyle(.plain)
+        .pointerHighlight(.capsule)
         .accessibilityLabel(accessibilityLabel)
+    }
+}
+
+extension View {
+    /// Lights a control up while an iPad's pointer is over it, as the system's
+    /// own controls do. Nothing changes under a finger.
+    func pointerHighlight(_ shape: some Shape) -> some View {
+        contentShape(.hoverEffect, shape).hoverEffect(.highlight)
     }
 }
 
