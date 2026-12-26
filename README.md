@@ -20,9 +20,12 @@ Early development. What works today:
 * **Projects:** the organization's projects, page by page, with search and status filters.
 * **Notifications:** your inbox (leave requests and approvals, low stock, document reversals), all
   or only unread, with mark as read and mark all read. Home's bell shows when something is unread.
+* **Inspections:** find an inspection or create one, answer its checklist with photos and
+  measurements, and submit it. Raise non-conformance reports (NCRs) and take them through to
+  closing. Download the inspection report and the punch list as PDF.
 * **Profile:** the signed-in user's details and the organization they work in.
 
-Scan and the modules in the Menu show a "Coming soon" screen until they are built.
+Scan and the other modules in the Menu show a "Coming soon" screen until they are built.
 
 ## Tech stack
 
