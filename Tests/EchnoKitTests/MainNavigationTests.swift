@@ -138,3 +138,26 @@ struct MenuTests {
     }
     #endif
 }
+
+@Suite("Closing a page")
+struct PageClosingTests {
+
+    private enum Route: Hashable { case profile, switchWorkspace }
+
+    @Test("A page that closes itself twice is closed once")
+    func closesOnce() {
+        // Two quick taps in Switch Workspace each switch, then close the page.
+        // The second used to take the last page off an empty path: a crash.
+        var path: [Route] = [.switchWorkspace]
+        path.close(.switchWorkspace)
+        path.close(.switchWorkspace)
+        #expect(path.isEmpty)
+    }
+
+    @Test("Closing a page leaves another one on top alone")
+    func leavesOtherPages() {
+        var path: [Route] = [.profile]
+        path.close(.switchWorkspace)
+        #expect(path == [.profile])
+    }
+}
