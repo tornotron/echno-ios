@@ -12,6 +12,7 @@ import { afterEach, beforeEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'check-commits.mjs');
+const PROJECT = 'echno-ios.xcodeproj/project.pbxproj';
 // None of the settings, hooks or signatures of whoever runs this.
 const ENV = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
 for (const name of ['GIT_DIR', 'GIT_INDEX_FILE', 'GITHUB_ACTIONS', 'PR_TEXT']) delete ENV[name];
@@ -68,7 +69,7 @@ function fails(result, reason) {
 beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), 'check-commits-'));
   git('init', '--quiet');
-  commit('Start', { 'README.md': '# Echno\n' });
+  commit('Start', { [PROJECT]: 'MARKETING_VERSION = 1.0;\n', 'CHANGELOG.md': '# Changelog\n' });
   git('branch', 'base');
 });
 afterEach(() => rmSync(folder, { recursive: true, force: true }));
@@ -107,7 +108,7 @@ test('Generated files, lock files and deleted files do not count', () => {
       'Sources/EchnoAPI/Generated/Types.swift': lines(5000),
       'Sources/EchnoAPI/openapi.json': lines(5000),
       'Package.resolved': lines(900),
-      'echno-ios.xcodeproj/project.pbxproj': lines(900),
+      [PROJECT]: lines(900),
     }),
   );
   fails(checkCommit('Edit it', { 'Sources/EchnoKit/Types.swift': lines(5000) }), /too large/);
@@ -166,4 +167,25 @@ test('A pull request may have 30 commits, not 31', () => {
   passes(checkPullRequest());
   commit('Add one more', { 'more.txt': 'x\n' });
   fails(checkPullRequest(), /31 commits/);
+});
+
+test('The version changes only in a release of its own', () => {
+  const project = 'MARKETING_VERSION = 0.2.0;\n'.repeat(3);
+  const changelog = '# Changelog\n\n## [0.2.0] - 2026-01-31\n';
+
+  commit('Prepare version 0.2.0', { [PROJECT]: project });
+  fails(checkPullRequest(), /CHANGELOG.md needs the heading/);
+  commit('Name it in the changelog', { 'CHANGELOG.md': changelog });
+  passes(checkPullRequest());
+  commit('Add a feature', { 'a.txt': 'x\n' });
+  fails(checkPullRequest(), /only in a release of its own, without a.txt/);
+});
+
+test('A version follows the last release and is the same everywhere', () => {
+  const changelog = '# Changelog\n\n## [0.2.0] - 2026-01-31\n';
+  git('tag', 'v0.2.0');
+  commit('Prepare it', { [PROJECT]: 'MARKETING_VERSION = 0.2.0;\n', 'CHANGELOG.md': changelog });
+  fails(checkPullRequest(), /0.2.0 does not follow 0.2.0/);
+  commit('Forget one', { [PROJECT]: 'MARKETING_VERSION = 0.3.0;\nMARKETING_VERSION = 1.0;\n' });
+  fails(checkPullRequest(), /configurations differ: 0.3.0, 1.0/);
 });
