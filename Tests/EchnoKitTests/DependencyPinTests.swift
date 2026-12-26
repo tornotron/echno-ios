@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-// F-11: the package's dependencies are pinned by committed Package.resolved
+// The package's dependencies are pinned by committed Package.resolved
 // files, and there are two. SwiftPM writes one at the repository root, read by
 // `swift test` and `Scripts/sync-openapi.sh`; Xcode writes its own inside the
 // project, read by `xcodebuild` and every build in the IDE. Each tool resolves

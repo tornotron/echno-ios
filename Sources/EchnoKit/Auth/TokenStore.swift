@@ -2,7 +2,7 @@ import Foundation
 
 /// A set of OAuth tokens plus the moment the access token stops being valid.
 ///
-/// No ID token (audit F-23). Keycloak returns one because `openid` is
+/// No ID token. Keycloak returns one because `openid` is
 /// requested, but nothing would read it: identity comes from the backend's
 /// `GET /user/web`, and sign-out ends the Keycloak session with the refresh
 /// token. Its only use would be `id_token_hint` on a logout done in the

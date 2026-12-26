@@ -16,7 +16,7 @@ import EchnoAPI
 // ## `package`, not `public`
 //
 // These protocols name generated operations, and generated types never reach
-// the app target (audit F-08). `package` keeps them, the services' initialisers
+// the app target. `package` keeps them, the services' initialisers
 // that take them, and `EchnoClient.make` usable by EchnoKit and its tests and
 // invisible to the app, which builds its session through
 // `SessionController.make` instead.
@@ -54,7 +54,7 @@ import EchnoAPI
 // - `IssueEndpoint`: the issue counts exist only on web (echno-backend#856).
 //
 // This used to be an `Endpoints` enum that claimed to make the decision, but
-// nothing called it — editing it changed nothing (audit F-15).
+// nothing called it — editing it changed nothing.
 
 /// The operations ``RegistrationService`` calls.
 package protocol RegistrationEndpoint: Sendable {

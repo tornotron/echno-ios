@@ -5,7 +5,7 @@ import EchnoKit
 /// The app's half of the session: what needs UIKit or this bundle.
 ///
 /// Everything else, the rules included, is ``EchnoKit/SessionController``,
-/// where `swift test` reaches it (audit F-02). Two things cannot go there: the
+/// where `swift test` reaches it. Two things cannot go there: the
 /// build configuration's values, read from this app's Info.plist, and the
 /// hosted login, which presents from a SwiftUI view.
 extension SessionController {

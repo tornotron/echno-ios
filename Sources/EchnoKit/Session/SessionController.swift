@@ -10,7 +10,7 @@ import EchnoAPI
 /// them without a `do/catch` in its body.
 ///
 /// This used to be the app target's `AuthSession`, which no test could reach,
-/// although it held real rules (audit F-02). The app keeps only what needs
+/// although it held real rules. The app keeps only what needs
 /// UIKit or its own bundle: the hosted login's presenter and the build
 /// configuration's values, passed to ``make(configuration:server:store:browser:userLoader:organizationLoader:projectLoader:issueLoader:attentionLoader:notificationLoader:inspections:)``.
 @Observable

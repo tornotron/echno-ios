@@ -49,7 +49,7 @@ public actor KeycloakAuthenticator: AuthenticationService {
     /// Actors are reentrant: ``signOut()`` runs while a refresh is suspended
     /// on the network, and the refresh used to save its tokens into the
     /// Keychain sign-out had just cleared — the next launch then restored the
-    /// session the user had ended (audit F-03). A refresh now records the
+    /// session the user had ended. A refresh now records the
     /// epoch it started in and acts on its result only if that is still the
     /// current one.
     private var epoch = 0
@@ -119,7 +119,7 @@ public actor KeycloakAuthenticator: AuthenticationService {
     ///
     /// The local expiry is a guess: a device clock that is wrong, or a session
     /// ended elsewhere, makes a token the server refuses look valid here, and
-    /// ``validAccessToken()`` would keep handing it back (audit F-06).
+    /// ``validAccessToken()`` would keep handing it back.
     ///
     /// Comparing with the token held is what keeps this to one refresh. Ten
     /// requests refused together each ask; the first refreshes, and the rest
@@ -239,8 +239,8 @@ public actor KeycloakAuthenticator: AuthenticationService {
     /// `invalid_grant` alone. A response that is not a token response
     /// (``AuthError/malformedTokenResponse``) used to count too, but a captive
     /// portal or a proxy answering with a 200 HTML page says nothing about the
-    /// grant — it signed people out for walking into a hotel lobby (audit
-    /// F-05). Like any other transient failure it now keeps the session for
+    /// grant — it signed people out for walking into a hotel lobby.
+    /// Like any other transient failure it now keeps the session for
     /// the next attempt.
     private static func isTerminal(_ error: any Error) -> Bool {
         (error as? AuthError) == .sessionExpired

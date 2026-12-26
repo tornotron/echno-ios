@@ -85,7 +85,7 @@ struct SessionPhaseTests {
         ]
     )
     func unreachableKeepsSession(failure: any Error) {
-        // F-04: on a site with no signal, a launch with an expired access
+        // On a site with no signal, a launch with an expired access
         // token could not refresh, and the app showed the sign-in screen —
         // whose browser could not load either — though the refresh token on
         // the device was good. The authenticator keeps the tokens for exactly

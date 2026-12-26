@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import EchnoKit
 
-// F-10: every build pointed wherever EchnoConfiguration's Swift defaults
+// Every build pointed wherever EchnoConfiguration's Swift defaults
 // said, because no build setting defined the ECHNO_* values. Those defaults
 // were labelled production and were in fact the staging deployment. The values
 // now come from the build configuration alone, and a build that is missing one

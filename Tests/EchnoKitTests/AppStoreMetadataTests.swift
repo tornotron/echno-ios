@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-// F-20: two files App Store Connect reads from the app bundle, and neither is
+// Two files App Store Connect reads from the app bundle, and neither is
 // checked by the build. Info.plist's export-compliance answer is read on every
 // upload, and without it each build waits in TestFlight until someone answers
 // the encryption question by hand. The privacy manifest is copied as a plain

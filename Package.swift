@@ -25,7 +25,7 @@ let package = Package(
         .macOS(.v14)
     ],
     // EchnoKit only. The generated client is EchnoKit's implementation detail:
-    // generated types never reach the app target (audit F-08). What enforces
+    // generated types never reach the app target. What enforces
     // that is EchnoAPI's `package` access (openapi-generator-config.yaml);
     // leaving it out of the product says the same thing about intent.
     products: [

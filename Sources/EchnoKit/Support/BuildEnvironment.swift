@@ -46,7 +46,7 @@ public struct BuildEnvironment: Sendable, Equatable {
     ///
     /// No value has a default. The old defaults were labelled production and
     /// were the staging deployment, which is how every build — Debug included —
-    /// came to talk to it with nothing to say so (audit F-10). A build missing
+    /// came to talk to it with nothing to say so. A build missing
     /// a value is misconfigured, and is better stopped at launch with the
     /// setting named than pointed at whatever a default says.
     ///

@@ -10,7 +10,7 @@ import EchnoKit
 ///
 /// The session comes from the view that asked to sign in
 /// (`@Environment(\.webAuthenticationSession)`), handed over for one sign-in by
-/// ``SessionController/signIn(using:)``. That is the point of it (audit F-14). The
+/// ``SessionController/signIn(using:)``. That is the point of it. The
 /// `ASWebAuthenticationSession` this replaces anchored to the key window of
 /// the first active scene — on an iPad with several windows, possibly not the
 /// one where Sign In was tapped — and fell back to a window with no scene,

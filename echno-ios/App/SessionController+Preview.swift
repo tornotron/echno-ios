@@ -2,7 +2,7 @@ import Foundation
 import EchnoKit
 
 // Sessions for SwiftUI previews, which must never touch the Keychain or a
-// server (audit F-17). A preview used to build a real session: the
+// server. A preview used to build a real session: the
 // Keychain token store, the network client and the staging URLs, with
 // `AuthFlowView`'s preview restoring a session from the Keychain on every
 // render. And it built its own stores beside the session's, so a view that

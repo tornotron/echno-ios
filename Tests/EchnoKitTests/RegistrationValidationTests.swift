@@ -76,7 +76,7 @@ struct RegistrationValidationTests {
     }
 
     @Test("Name accepts spaces, apostrophes, dots and hyphens", arguments: [
-        "Mary-Jane O'Neill", "J. R. Smith", "Anand Rajashekar"
+        "Mary-Jane O'Neill", "J. R. Smith", "Meera Krishnan"
     ])
     func nameAcceptsRealNames(candidate: String) {
         #expect(validDraft(name: candidate).validate()[.name] == nil)

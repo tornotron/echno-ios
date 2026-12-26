@@ -3,7 +3,7 @@ import OpenAPIRuntime
 import Testing
 @testable import EchnoKit
 
-// F-09: every operation used to switch over its generated Output and write its
+// Every operation used to switch over its generated Output and write its
 // own message and log line for each status. Four services in, they disagreed:
 // a 401 the document omits was "unexpected status" in one and "session ended"
 // in another, only one logged the backend's ProblemDetail, and the fallback
