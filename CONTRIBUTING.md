@@ -14,6 +14,13 @@ xcodebuild -project echno-ios.xcodeproj -scheme echno-ios \
   -destination 'generic/platform=iOS Simulator' build
 ```
 
+CI also fails on a compiler warning and on a file that isn't formatted. The formatter comes with
+Xcode, its rules are in `.swift-format`, and the generated client is left alone:
+
+```bash
+swift format format --in-place --recursive --parallel Sources/EchnoKit Tests echno-ios
+```
+
 Use `generic/platform=iOS Simulator` for compile checks. A named simulator that isn't installed on
 the requested OS version fails with exit code 70 and a list of destinations, which is not a build
 error.
