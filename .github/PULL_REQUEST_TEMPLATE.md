@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- What changes for the user or the code, and why. Link the issue it closes, e.g. "Closes #12". -->
+<!-- What changes for the user or the code, and why. Name the issue. The last commit closes it ("Closes #12"): in a stack, GitHub ignores that line here. -->
 
 ## Commits
 
@@ -23,6 +23,7 @@
 
 - [ ] At most 1,500 changed lines (2,500 is the limit) and 30 commits
 - [ ] Every commit has one purpose and works on its own
+- [ ] The commit that finishes the issue ends with `Closes #…`, and no message names a co-author or a tool
 - [ ] Tests written first, for every behavior change
 - [ ] No generated types in the app target; new operations pinned to their paths
 - [ ] Mobile operations used, or the web one explained with a `TODO(echno-backend#…)`
