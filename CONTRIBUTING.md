@@ -214,6 +214,30 @@ own: `swift package update`, then Xcode's *Update to Latest Package Versions*, t
 6. Merge with **Rebase and merge**, the only method the repository allows, and delete the branch. In
    a stack, merge the top pull request: everything below goes in with it.
 
+## Versions
+
+The app follows [Semantic Versioning](https://semver.org/). Its number is `MARKETING_VERSION` in the
+Xcode project, the same in all three configurations, and the tag is that number with a `v`, for
+example `v0.2.0`. Nothing has been released yet: the `1.0` in the project is Xcode's default.
+
+| What changed since the last release | Before 1.0.0 | From 1.0.0 on |
+|---|---|---|
+| Something people use is gone or works differently | 0.2.3 → 0.3.0 | 1.2.3 → 2.0.0 |
+| Something new | 0.2.3 → 0.3.0 | 1.2.3 → 1.3.0 |
+| Only fixes | 0.2.3 → 0.2.4 | 1.2.3 → 1.2.4 |
+
+1.0.0 is the first version for customers.
+
+1. Whoever changes something that people notice adds a line to [CHANGELOG.md](CHANGELOG.md) under
+   "Unreleased", in the same pull request. Nobody touches the number.
+2. A release is a pull request of its own with one commit, "Prepare version 0.2.0". It turns
+   "Unreleased" into the number with the date, and sets `MARKETING_VERSION`. Nothing else.
+3. After the merge, a maintainer publishes the release on GitHub, which creates the tag. Nobody else
+   creates tags.
+
+Release when a group of issues is finished, and at once for a fix that people wait for. Never release
+for a clean-up or a guide alone.
+
 ## Security
 
 Never log a token, a password or a request body, and never commit credentials: `.env.smoke` and
