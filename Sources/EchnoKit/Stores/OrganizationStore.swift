@@ -16,7 +16,7 @@ extension OrganizationService: OrganizationLoading {}
 /// The one rule specific to this store is that **selection is restricted to
 /// what was loaded**. `X-Organization-Id` is a tenant boundary, and a store
 /// that accepted any id would be one bad call site away from sending a header
-/// the signed-in user is not entitled to — see `CLAUDE.md` § Security.
+/// the signed-in user is not entitled to.
 @Observable
 @MainActor
 public final class OrganizationStore {

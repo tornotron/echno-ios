@@ -60,7 +60,7 @@ public enum SessionPhase: String, CaseIterable, Equatable, Sendable {
     /// the tokens), or the Keychain could not be read. Anything else — no
     /// signal, a timeout, the identity provider down — is a failure the
     /// authenticator keeps the tokens through, so the launch keeps the session
-    /// too (audit F-04). Sending a site worker with no signal to a sign-in
+    /// too. Sending a site worker with no signal to a sign-in
     /// page that cannot load either, while a good refresh token sat on the
     /// device, was the bug. The first request then reports being offline,
     /// with a retry, and succeeds once the signal is back.

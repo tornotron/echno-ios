@@ -15,7 +15,7 @@ generate:
   - client
 
 # `package`, not `public`: generated types never reach the app target
-# (audit F-08). EchnoKit and its tests share this Swift package and can use
+# EchnoKit and its tests share this Swift package and can use
 # them; the app is outside it and cannot, even if it imports EchnoAPI.
 # Dropping EchnoAPI from the library product was not enough on its own: Xcode
 # still finds the module, and a probe importing it built.
@@ -23,9 +23,9 @@ accessModifier: package
 
 filter:
   tags:
-    # Phase 0.5 — registration, so the register screen can stop being a stub.
+    # Registration, so the register screen can stop being a stub.
     - Auth
-    # Phase 2 / Wave 1 — the user module, the reference for every later port.
+    # The user module, the reference for every later port.
     # `Users` is one of the six tags shared by a mobile and a web controller,
     # so this pulls both families in until the backend suffixes the web one.
     - Users

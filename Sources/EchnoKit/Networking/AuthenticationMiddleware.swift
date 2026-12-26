@@ -65,7 +65,7 @@ public struct AuthenticationMiddleware: ClientMiddleware {
             renewed = try await credentials.accessToken(replacing: token)
         } catch let error as AuthError where error == .sessionExpired {
             // The server noticed first: the session is over. Thrown, so it
-            // reaches the caller as an ended session (audit F-01), not a 401.
+            // reaches the caller as an ended session, not a 401.
             throw error
         } catch {
             // Offline, say. The 401 is still the truest answer to give back.

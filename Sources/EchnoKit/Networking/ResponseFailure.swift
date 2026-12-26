@@ -13,7 +13,7 @@ import EchnoAPI
 /// in they already disagreed: a 401 the document omits was "unexpected status"
 /// in one and "session ended" in another, one logged the backend's
 /// `ProblemDetail` and three did not, and an undocumented status was worded
-/// three ways (audit F-09). At about thirty modules still to port, that drift
+/// three ways. At about thirty modules still to port, that drift
 /// would become the largest body of hand-written code in the project.
 ///
 /// ```swift

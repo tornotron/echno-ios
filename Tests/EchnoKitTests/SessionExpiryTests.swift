@@ -4,7 +4,7 @@ import OpenAPIRuntime
 import Testing
 @testable import EchnoKit
 
-// F-01: a session that ended mid-use left the user in the app, with the
+// A session that ended mid-use left the user in the app, with the
 // previous user's data on screen and every request failing. These pin the two
 // halves the app puts together — the ending is reported as an ending, and the
 // teardown forgets everything the session loaded.
@@ -106,7 +106,7 @@ struct SessionExpiryTests {
 
     @Test("A refused token whose renewal is rejected ends the session, and announces it")
     func refusedTokenWithDeadGrant() async throws {
-        // F-06 meeting F-01: the server noticed first. The renewal finds the
+        // The server noticed first. The renewal finds the
         // grant dead, so the request reports an ended session rather than a
         // 401 the user could only retry.
         let authenticator = KeycloakAuthenticator(

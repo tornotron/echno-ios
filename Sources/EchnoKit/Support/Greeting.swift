@@ -3,8 +3,7 @@ import Foundation
 /// The line at the top of Home.
 ///
 /// Here rather than in the view because it is a rule with boundaries and edge
-/// cases, and a rule that matters is a rule worth testing — see `CLAUDE.md`
-/// § Test-driven development.
+/// cases, and a rule that matters is a rule worth testing.
 public enum Greeting {
 
     /// The time-of-day phrase for `date`, in the device's own calendar.

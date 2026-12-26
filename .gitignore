@@ -9,8 +9,8 @@ xcuserdata/
 # are committed — the root one (swift test) and Xcode's in the project — and
 # DependencyPinTests fails if they disagree.
 
-# Local working notes and the agent working agreement — kept on disk, out of
-# the repo. Ignored as well as untracked, so a `git add -A` cannot re-add them.
+# Local working notes, kept out of the repo. Ignored as well as untracked, so a
+# `git add -A` cannot re-add them.
 CLAUDE.md
 local-docs/
 

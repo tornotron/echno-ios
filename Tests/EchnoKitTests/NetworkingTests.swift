@@ -212,7 +212,7 @@ struct UnauthorizedRetryTests {
 
     @Test("A 401 is retried once with a renewed token")
     func retriesWithRenewedToken() async throws {
-        // F-06: a token the device's clock calls valid can still be refused —
+        // A token the device's clock calls valid can still be refused —
         // a skewed clock, a session ended elsewhere. Nothing renewed it, so
         // every request failed until the cached expiry passed.
         let credentials = RenewingCredentials()
@@ -286,7 +286,7 @@ struct UnauthorizedRetryTests {
 
     @Test("A renewal that finds the session ended surfaces as an ended session")
     func endedSessionPropagates() async {
-        // So F-01's handling runs: the refusal was the server noticing first.
+        // So the ended-session handling runs: the refusal was the server noticing first.
         await #expect(throws: AuthError.sessionExpired) {
             _ = try await send(
                 answering: [401, 200],
@@ -448,7 +448,7 @@ struct ErrorMappingTests {
 
     @Test("An ended session survives the client's wrapping as a session expiry")
     func sessionExpirySurvivesWrapping() {
-        // F-01: it used to fall through to the catch-all as status 0 — a
+        // It used to fall through to the catch-all as status 0 — a
         // network failure — so nothing could tell it apart from a lost signal.
         let wrapped = ClientError(
             operationID: "getCurrentUser",
@@ -464,7 +464,7 @@ struct ErrorMappingTests {
 
     @Test("A refused request is not mistaken for an ended session")
     func plainUnauthorizedIsNotExpiry() {
-        // A 401 from the server may be fixed by a fresh token (F-06); only the
+        // A 401 from the server may be fixed by a fresh token; only the
         // authenticator can say the session itself is over.
         #expect(!APIError(message: "Unauthorized", status: 401).isSessionExpired)
     }

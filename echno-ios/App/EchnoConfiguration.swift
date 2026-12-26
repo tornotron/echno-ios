@@ -6,12 +6,11 @@ import EchnoKit
 /// Read from the `ECHNO_*` build settings in `Config/*.xcconfig`, through
 /// `Config/Info.plist`: Debug and Staging point at the staging deployment,
 /// Release at a placeholder until a production deployment exists. None of the
-/// values is a secret — the iOS Keycloak client is public and uses PKCE — see
-/// `CLAUDE.md` § Security.
+/// values is a secret — the iOS Keycloak client is public and uses PKCE.
 ///
 /// There are no defaults here any more. The old ones were labelled production
 /// and were the staging deployment, which is how every build came to talk to
-/// it with nothing to say so (audit F-10). The rules for reading the values
+/// it with nothing to say so. The rules for reading the values
 /// live in ``EchnoKit/BuildEnvironment``, where they are tested.
 enum EchnoConfiguration {
 

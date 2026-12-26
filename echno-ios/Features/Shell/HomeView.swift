@@ -129,7 +129,7 @@ struct HomeView: View {
 //
 // One session, and its own stores in the environment — what `SignedInView`
 // gives HomeView in the app. A preview that built stores beside the session
-// showed one set of data and acted through another (audit F-17).
+// showed one set of data and acted through another.
 
 @MainActor
 private func homePreview(user: Result<User, any Error> = .success(.preview)) -> some View {

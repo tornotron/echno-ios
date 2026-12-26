@@ -27,7 +27,7 @@ import Foundation
 ///
 /// TODO(Wave 3 — projects): no domain type adopts this yet; the user and
 /// organization modules answer with full DTOs. Kept, unlike the rest of the
-/// unused Phase 0 scaffolding (audit F-15), because the rule it encodes is the
+/// unused early scaffolding, because the rule it encodes is the
 /// one that lost data on web, and the first `SimpleDto` mutation must use it.
 public protocol NestedMergeable: Sendable {
 

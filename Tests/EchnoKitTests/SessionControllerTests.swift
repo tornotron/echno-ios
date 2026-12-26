@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import EchnoKit
 
-// F-02: the session's rules lived in the app target's AuthSession, which no
+// The session's rules lived in the app target's AuthSession, which no
 // test could reach. What a launch decides, what signing in and out do, what an
 // expired session leaves behind, and how the tenant follows the selection are
 // all tested here now, through fakes that stand in for Keycloak and the
@@ -30,7 +30,7 @@ struct SessionControllerTests {
 
     @Test("A launch with no network keeps the session")
     func restoreOffline() async {
-        // Being offline is not being signed out (audit F-04).
+        // Being offline is not being signed out.
         let session = makeSession(auth: FakeAuth(token: .failure(URLError(.notConnectedToInternet))))
         await session.restore()
         #expect(session.phase == .signedIn)

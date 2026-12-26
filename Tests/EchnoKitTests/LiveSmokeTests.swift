@@ -153,8 +153,8 @@ enum SmokeConfiguration {
 
     /// Sent as `X-Organization-Id`. Absent by default: the current-user lookup
     /// answers across every organization the caller belongs to, so it does not
-    /// need one, and inventing a tenant id is precisely what `CLAUDE.md`
-    /// forbids.
+    /// need one, and inventing a tenant id would send a tenant header
+    /// nobody granted.
     static var organizationID: Int64? {
         value("ECHNO_SMOKE_ORGANIZATION_ID").flatMap(Int64.init)
     }

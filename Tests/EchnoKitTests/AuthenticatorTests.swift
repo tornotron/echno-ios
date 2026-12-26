@@ -192,7 +192,7 @@ struct AccessTokenTests {
 
     @Test("A response that is not a token response leaves the stored session intact")
     func malformedResponseKeepsSession() async throws {
-        // F-05: a captive portal or a proxy answering a refresh with a 200
+        // A captive portal or a proxy answering a refresh with a 200
         // HTML page is not the identity provider saying the grant is dead —
         // it is the network being in the way. Clearing on it signed people
         // out for walking into a hotel lobby. Only invalid_grant ends a
@@ -290,7 +290,7 @@ struct SessionEventTests {
 
     @Test("A rejected grant announces that the session has ended")
     func rejectedGrantAnnounces() async {
-        // F-01: without this, the tokens were cleared and nothing above the
+        // Without this, the tokens were cleared and nothing above the
         // authenticator knew — the app stayed signed in with every request
         // failing and a Try Again that could never succeed.
         let endpoint = StubTokenEndpoint(refreshResult: .failure(AuthError.sessionExpired))
@@ -426,7 +426,7 @@ struct RefreshRaceTests {
 
     @Test("A sign-out during a refresh is not undone when the refresh returns")
     func signOutWins() async throws {
-        // F-03: the refresh saved its tokens into the Keychain sign-out had
+        // The refresh saved its tokens into the Keychain sign-out had
         // just cleared, and the next launch restored the session the user had
         // ended — on a shared device, a sign-out that did not happen.
         let endpoint = GatedTokenEndpoint()

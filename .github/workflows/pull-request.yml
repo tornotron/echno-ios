@@ -2,7 +2,7 @@ name: Pull request
 
 # The working agreement — every commit builds, its tests pass, and the committed
 # OpenAPI client is not stale — checked on every PR instead of left to memory
-# (audit F-12). `CI` at the bottom is the one check to require on `development`:
+# `CI` at the bottom is the one check to require on `development`:
 # it fails if any job above it did.
 #
 # Runs on push to `development` too, so the branch itself shows whether the
@@ -48,7 +48,7 @@ jobs:
 
       # The suite runs on macOS: EchnoKit is Foundation-only, so it needs no
       # simulator. --force-resolved-versions fails rather than resolving past
-      # the committed Package.resolved (audit F-11).
+      # the committed Package.resolved.
       - name: Test
         run: swift test --force-resolved-versions
 
@@ -76,7 +76,8 @@ jobs:
       # stops the app at launch — so each is built, not just Debug.
       #
       # A generic destination resolves without a device, so it cannot fail for
-      # a reason that has nothing to do with the code (see CLAUDE.md, exit 70).
+      # a reason that has nothing to do with the code (a named one that is not
+      # installed fails with exit 70).
       # Signing is off: a simulator build needs none, and the runner has no
       # account to sign with.
       - name: Build Debug, Staging and Release

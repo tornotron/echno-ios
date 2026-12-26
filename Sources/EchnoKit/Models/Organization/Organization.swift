@@ -6,7 +6,7 @@ import EchnoAPI
 /// `X-Organization-Id` is a tenant boundary, so this type is what the app has
 /// instead of a guess: the switcher offers only these, and the header carries
 /// only an id that came from one. Nothing here is inferred from user input —
-/// see `CLAUDE.md` § Security.
+/// a guessed id would send a tenant header the user has no claim to.
 ///
 /// Follows the shape ``User`` establishes: `struct`, `let`-only, `Sendable`,
 /// `Hashable`, `Identifiable`, with invariants separated from honest optionals
