@@ -1,0 +1,87 @@
+name: Release
+
+# A tag such as v1.0.0 on `development` builds the Staging app and uploads it to
+# TestFlight. The `release` environment holds the App Store Connect key and the
+# approval; see "Releasing" in CONTRIBUTING.md.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# One upload at a time, and never cancel one half way.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.app/Contents/Developer
+
+jobs:
+  testflight:
+    name: TestFlight
+    runs-on: xcode-27
+    environment: release
+    timeout-minutes: 60
+    steps:
+      # First, so a missing secret costs seconds and says what is missing.
+      - name: The signing secrets are set
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=()
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [[ -n "${!name}" ]] || missing+=("$name")
+          done
+          if (( ${#missing[@]} )); then
+            echo "::error::Nothing was built or uploaded. Add these secrets to the 'release' environment: ${missing[*]}. See 'Releasing' in CONTRIBUTING.md."
+            exit 1
+          fi
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # A tag can point anywhere. Only what was reviewed and merged is released.
+      - name: The tag is on development
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/development; then
+            echo "::error::$GITHUB_REF_NAME is not on development."
+            exit 1
+          fi
+
+      - name: Cache packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build
+          key: spm-${{ runner.os }}-xcode-27.0-${{ hashFiles('Package.resolved') }}
+
+      - name: Test
+        run: swift test --force-resolved-versions
+
+      # The archive and the signed app stay on the runner: this repository is
+      # public, so neither is uploaded as an artifact.
+      - name: Archive and upload
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          VERSION: ${{ github.ref_name }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          key="$RUNNER_TEMP/key.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s' "$KEY_P8" > "$key")
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key"
+                -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID")
+          xcodebuild archive -project echno-ios.xcodeproj -scheme echno-ios \
+            -configuration Staging -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/echno.xcarchive" -disableAutomaticPackageResolution \
+            MARKETING_VERSION="${VERSION#v}" CURRENT_PROJECT_VERSION="$BUILD" "${auth[@]}"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/echno.xcarchive" \
+            -exportOptionsPlist Config/ExportOptions.plist "${auth[@]}"

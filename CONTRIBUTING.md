@@ -183,6 +183,34 @@ own: `swift package update`, then Xcode's *Update to Latest Package Versions*, t
    or date handling.
 5. Merge with **Rebase and merge**, the only method the repository allows, and delete the branch.
 
+## Releasing
+
+Pushing a tag such as `v1.0.0` on a commit of `development` builds the Staging app and uploads it
+to TestFlight (`.github/workflows/release.yml`). The tag gives the version, and the workflow's run
+number gives the build number, so don't rename the workflow file: the numbering would start again,
+and App Store Connect refuses a number it has seen.
+
+```bash
+git tag v1.0.0 origin/development
+git push origin v1.0.0
+```
+
+Who can: a maintainer pushes the tag, and a required reviewer of the `release` environment approves
+the run before anything is built. Keep each release's dSYM files, or App Store Connect's copy, to
+read crash reports.
+
+Set up once, by someone with the Apple developer account and admin rights on the repository:
+
+1. App Store Connect: create the app with the Staging bundle ID.
+2. App Store Connect, Users and Access, Integrations: create an API key with the App Manager role
+   (Admin if the upload stops with "Cloud signing permission error").
+3. GitHub, Settings, Environments: create `release`, with a required reviewer, limited to tags `v*`.
+4. Add `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` (the text of the `.p8` file) as secrets of
+   that environment, not of the repository.
+5. GitHub, Settings, Rules: protect tags `v*`, so only maintainers can create them.
+
+Do steps 3 and 5 before the first tag: GitHub creates a missing environment with no approval.
+
 ## Security
 
 Never log a token, a password or a request body, and never commit credentials: `.env.smoke` and
