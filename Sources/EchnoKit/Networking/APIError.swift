@@ -127,12 +127,3 @@ extension APIError: LocalizedError {
     public var errorDescription: String? { message }
     public var failureReason: String? { details }
 }
-
-/// The error envelope the Spring Boot backend returns on failure.
-struct APIErrorPayload: Decodable {
-    let message: String?
-    let error: String?
-    let status: Int?
-    let details: String?
-    let errors: [String: [String]]?
-}
