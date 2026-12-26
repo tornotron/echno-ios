@@ -1,0 +1,11 @@
+#!/bin/sh
+# Checks the message and the size of each commit. Switch it on once per clone:
+#
+#   git config core.hooksPath .githooks
+#
+# GitHub checks every pull request the same way, so a commit goes through if Node is missing.
+if ! command -v node > /dev/null; then
+  echo "Node is missing, so nothing checked this commit. GitHub will." >&2
+  exit 0
+fi
+exec node Scripts/check-commits.mjs commit "$1"

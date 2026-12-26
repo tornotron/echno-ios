@@ -25,6 +25,13 @@ Use `generic/platform=iOS Simulator` for compile checks. A named simulator that 
 the requested OS version fails with exit code 70 and a list of destinations, which is not a build
 error.
 
+Then let Git check the message and the size of each commit you make, against the rules below. This
+needs [Node](https://nodejs.org), but no packages:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Branches
 
 * `development` is the integration branch, and it is protected: nobody pushes to it directly, and
