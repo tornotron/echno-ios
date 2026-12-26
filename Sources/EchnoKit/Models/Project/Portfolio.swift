@@ -90,7 +90,7 @@ public struct Portfolio: Sendable, Hashable {
 }
 
 /// Which part of the portfolio Home's figures cover.
-public enum PortfolioScope: Sendable, Hashable {
+public enum PortfolioScope: Sendable, Hashable, Codable {
     case all
     /// One project, by id.
     case project(Int64)

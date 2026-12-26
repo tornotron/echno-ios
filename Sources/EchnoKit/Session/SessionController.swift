@@ -82,6 +82,15 @@ public final class SessionController {
     /// store joins this list, and is cleared on a switch and on sign-out.
     private var tenantScoped: [any TenantScopedStore] {
         [projects, portfolio, issues, attention, notifications, unreadNotifications, inspections]
+            + windowStores.compactMap(\.store)
+    }
+
+    /// The stores made for single windows. Held weakly: a closed window's go
+    /// with it.
+    @ObservationIgnored private var windowStores: [WeakStore] = []
+
+    private struct WeakStore {
+        weak var store: (any TenantScopedStore)?
     }
 
     /// - Parameters:
@@ -352,6 +361,26 @@ public final class SessionController {
             scopedOrganization = selected
         }
         await tenant.select(organization: selected)
+    }
+
+    // MARK: Windows
+
+    /// A project list for one window, with its own search. Cleared on a switch
+    /// and on sign-out like the rest.
+    public func makeProjectList() -> ProjectStore {
+        track(projects.emptyCopy())
+    }
+
+    /// An inbox for one window, with its own filter. All of them keep the one
+    /// unread count.
+    public func makeInbox() -> NotificationInboxStore {
+        track(notifications.emptyCopy())
+    }
+
+    private func track<Store: TenantScopedStore>(_ store: Store) -> Store {
+        windowStores.removeAll { $0.store == nil }
+        windowStores.append(WeakStore(store: store))
+        return store
     }
 
     // MARK: Registering
