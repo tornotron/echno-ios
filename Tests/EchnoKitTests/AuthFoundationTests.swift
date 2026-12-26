@@ -18,15 +18,15 @@ struct KeycloakConfigurationTests {
     func endpointPaths() {
         #expect(
             configuration.authorizationEndpoint.absoluteString
-            == "https://auth.echno.in/realms/echno-realm/protocol/openid-connect/auth"
+                == "https://auth.echno.in/realms/echno-realm/protocol/openid-connect/auth"
         )
         #expect(
             configuration.tokenEndpoint.absoluteString
-            == "https://auth.echno.in/realms/echno-realm/protocol/openid-connect/token"
+                == "https://auth.echno.in/realms/echno-realm/protocol/openid-connect/token"
         )
         #expect(
             configuration.endSessionEndpoint.absoluteString
-            == "https://auth.echno.in/realms/echno-realm/protocol/openid-connect/logout"
+                == "https://auth.echno.in/realms/echno-realm/protocol/openid-connect/logout"
         )
     }
 

@@ -22,7 +22,8 @@ struct InboxNotificationTests {
 
     @Test("A notification is read from the backend's fields")
     func mapsFields() throws {
-        let notification = try one(#"""
+        let notification = try one(
+            #"""
             ,"notificationType":"LEAVE_APPROVED","title":"Leave approved",\#
             "message":"Your leave from 14 Sep was approved","entityType":"LEAVE_REQUEST",\#
             "entityId":241,"actionUrl":"/leave-requests/241","isRead":false,\#
@@ -85,12 +86,13 @@ struct InboxNotificationTests {
 
     @Test("Every kind belongs to a part of the app", arguments: NotificationKind.allCases)
     func categories(kind: NotificationKind) {
-        let expected: NotificationCategory = switch kind.rawValue {
-        case let raw where raw.hasPrefix("LEAVE_"): .leave
-        case "APPROVAL_DELEGATED": .approvals
-        case "MATERIAL_LOW_STOCK": .materials
-        default: .documents
-        }
+        let expected: NotificationCategory =
+            switch kind.rawValue {
+            case let raw where raw.hasPrefix("LEAVE_"): .leave
+            case "APPROVAL_DELEGATED": .approvals
+            case "MATERIAL_LOW_STOCK": .materials
+            default: .documents
+            }
         #expect(kind.category == expected)
     }
 

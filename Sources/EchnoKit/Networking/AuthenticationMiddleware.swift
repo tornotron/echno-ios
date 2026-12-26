@@ -26,7 +26,7 @@ public struct AuthenticationMiddleware: ClientMiddleware {
     /// operations — `registerUser` became `AuthController_registerUser` — so
     /// each entry is checked against the vendored document by a test.
     public static let unauthenticatedOperations: Set<String> = [
-        "AuthController_registerUser"   // POST /api/v1/auth/register — permitAll on the backend
+        "AuthController_registerUser"  // POST /api/v1/auth/register — permitAll on the backend
     ]
 
     private let credentials: any APICredentialProvider

@@ -20,7 +20,8 @@ enum NavigationBarAppearance {
     /// preferred descriptor at launch would be frozen at the launch size.
     private static func serif(_ style: UIFont.TextStyle) -> UIFont {
         let defaultSize = UITraitCollection(preferredContentSizeCategory: .large)
-        let base = UIFontDescriptor
+        let base =
+            UIFontDescriptor
             .preferredFontDescriptor(withTextStyle: style, compatibleWith: defaultSize)
             .addingAttributes([.traits: [UIFontDescriptor.TraitKey.weight: UIFont.Weight.semibold]])
         let descriptor = base.withDesign(.serif) ?? base

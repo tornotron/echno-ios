@@ -23,15 +23,16 @@ public actor NcrService {
         typealias Query = Operations.NcrController_list.Input.Query
         let output: Operations.NcrController_list.Output
         do {
-            output = try await client.NcrController_list(.init(
-                query: Query(
-                    inspectionId: filter.inspectionID,
-                    status: filter.status.flatMap { Query.statusPayload(rawValue: $0.rawValue) },
-                    open: filter.openOnly ? true : nil,
-                    search: filter.trimmedSearch,
-                    pageable: .init(page: Int32(clamping: page), size: Int32(clamping: max(1, size)))
-                )
-            ))
+            output = try await client.NcrController_list(
+                .init(
+                    query: Query(
+                        inspectionId: filter.inspectionID,
+                        status: filter.status.flatMap { Query.statusPayload(rawValue: $0.rawValue) },
+                        open: filter.openOnly ? true : nil,
+                        search: filter.trimmedSearch,
+                        pageable: .init(page: Int32(clamping: page), size: Int32(clamping: max(1, size)))
+                    )
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -81,15 +82,18 @@ public actor NcrService {
         typealias Request = Components.Schemas.CreateNcrRequest
         let output: Operations.NcrController_create.Output
         do {
-            output = try await client.NcrController_create(.init(body: .json(Request(
-                defectId: draft.defectID,
-                description: draft.description.trimmingCharacters(in: .whitespacesAndNewlines),
-                inspectionId: draft.inspectionID,
-                severity: draft.severity.flatMap { Request.severityPayload(rawValue: $0.rawValue) },
-                siteEngineerId: draft.siteEngineerID,
-                targetDate: draft.targetDate?.wireValue,
-                title: draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
-            ))))
+            output = try await client.NcrController_create(
+                .init(
+                    body: .json(
+                        Request(
+                            defectId: draft.defectID,
+                            description: draft.description.trimmingCharacters(in: .whitespacesAndNewlines),
+                            inspectionId: draft.inspectionID,
+                            severity: draft.severity.flatMap { Request.severityPayload(rawValue: $0.rawValue) },
+                            siteEngineerId: draft.siteEngineerID,
+                            targetDate: draft.targetDate?.wireValue,
+                            title: draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                        ))))
         } catch {
             throw APIError.from(error)
         }
@@ -113,10 +117,11 @@ public actor NcrService {
     public func assign(_ id: String, to siteEngineerID: Int64, targetDate: CalendarDay?) async throws -> Ncr {
         let output: Operations.NcrController_assign.Output
         do {
-            output = try await client.NcrController_assign(.init(
-                path: .init(id: id),
-                body: .json(.init(siteEngineerId: siteEngineerID, targetDate: targetDate?.wireValue))
-            ))
+            output = try await client.NcrController_assign(
+                .init(
+                    path: .init(id: id),
+                    body: .json(.init(siteEngineerId: siteEngineerID, targetDate: targetDate?.wireValue))
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -135,16 +140,16 @@ public actor NcrService {
         case .undocumented(let statusCode, _): throw await failure.error(statusCode)
         }
     }
-
 
     /// Reports the corrective work done, with what was done.
     public func completeCorrectiveAction(_ id: String, remarks: String) async throws -> Ncr {
         let output: Operations.NcrController_markCorrectiveActionComplete.Output
         do {
-            output = try await client.NcrController_markCorrectiveActionComplete(.init(
-                path: .init(id: id),
-                body: .json(.init(remarks: Self.remarks(remarks)))
-            ))
+            output = try await client.NcrController_markCorrectiveActionComplete(
+                .init(
+                    path: .init(id: id),
+                    body: .json(.init(remarks: Self.remarks(remarks)))
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -163,16 +168,16 @@ public actor NcrService {
         case .undocumented(let statusCode, _): throw await failure.error(statusCode)
         }
     }
-
 
     /// Accepts the corrective work on re-inspection.
     public func verify(_ id: String, remarks: String) async throws -> Ncr {
         let output: Operations.NcrController_verify.Output
         do {
-            output = try await client.NcrController_verify(.init(
-                path: .init(id: id),
-                body: .json(.init(remarks: Self.remarks(remarks)))
-            ))
+            output = try await client.NcrController_verify(
+                .init(
+                    path: .init(id: id),
+                    body: .json(.init(remarks: Self.remarks(remarks)))
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -191,16 +196,16 @@ public actor NcrService {
         case .undocumented(let statusCode, _): throw await failure.error(statusCode)
         }
     }
-
 
     /// Sends the corrective work back as not acceptable, saying why.
     public func reject(_ id: String, remarks: String) async throws -> Ncr {
         let output: Operations.NcrController_reject.Output
         do {
-            output = try await client.NcrController_reject(.init(
-                path: .init(id: id),
-                body: .json(.init(remarks: Self.remarks(remarks)))
-            ))
+            output = try await client.NcrController_reject(
+                .init(
+                    path: .init(id: id),
+                    body: .json(.init(remarks: Self.remarks(remarks)))
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -219,16 +224,16 @@ public actor NcrService {
         case .undocumented(let statusCode, _): throw await failure.error(statusCode)
         }
     }
-
 
     /// Reopens a verified or closed NCR: the same non-conformance came back.
     public func reopen(_ id: String, remarks: String) async throws -> Ncr {
         let output: Operations.NcrController_reopen.Output
         do {
-            output = try await client.NcrController_reopen(.init(
-                path: .init(id: id),
-                body: .json(.init(remarks: Self.remarks(remarks)))
-            ))
+            output = try await client.NcrController_reopen(
+                .init(
+                    path: .init(id: id),
+                    body: .json(.init(remarks: Self.remarks(remarks)))
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -248,14 +253,14 @@ public actor NcrService {
         }
     }
 
-
     /// Closes a verified NCR.
     public func close(_ id: String) async throws -> Ncr {
         let output: Operations.NcrController_close.Output
         do {
-            output = try await client.NcrController_close(.init(
-                path: .init(id: id)
-            ))
+            output = try await client.NcrController_close(
+                .init(
+                    path: .init(id: id)
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -279,10 +284,11 @@ public actor NcrService {
     public func history(ncr id: String, page: Int) async throws -> Page<InspectionEvent> {
         let output: Operations.InspectionEventController_ncrTimeline.Output
         do {
-            output = try await client.InspectionEventController_ncrTimeline(.init(
-                path: .init(id: id),
-                query: .init(pageable: .init(page: Int32(clamping: page), size: 30))
-            ))
+            output = try await client.InspectionEventController_ncrTimeline(
+                .init(
+                    path: .init(id: id),
+                    query: .init(pageable: .init(page: Int32(clamping: page), size: 30))
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -337,20 +343,28 @@ public actor NcrService {
         try Ncr(try await ResponseBody.decode(body, as: Components.Schemas.NcrDto.self))
     }
 
-    private static let listFailure = ResponseFailure("ncrs", messages: [
-        403: "Your account does not have access to this organization's NCRs.",
-    ])
-    private static let readFailure = ResponseFailure("ncr", messages: [
-        403: "Your account does not have access to this NCR.",
-        404: "This NCR no longer exists.",
-    ])
-    private static let createFailure = ResponseFailure("create ncr", messages: [
-        403: "Your account cannot raise NCRs.",
-    ], showsDetail: [400, 422])
-    private static let actionFailure = ResponseFailure("ncr action", messages: [
-        403: "Your account cannot take this step on this NCR.",
-        404: "This NCR no longer exists.",
-    ], showsDetail: [400, 409, 422])
+    private static let listFailure = ResponseFailure(
+        "ncrs",
+        messages: [
+            403: "Your account does not have access to this organization's NCRs."
+        ])
+    private static let readFailure = ResponseFailure(
+        "ncr",
+        messages: [
+            403: "Your account does not have access to this NCR.",
+            404: "This NCR no longer exists.",
+        ])
+    private static let createFailure = ResponseFailure(
+        "create ncr",
+        messages: [
+            403: "Your account cannot raise NCRs."
+        ], showsDetail: [400, 422])
+    private static let actionFailure = ResponseFailure(
+        "ncr action",
+        messages: [
+            403: "Your account cannot take this step on this NCR.",
+            404: "This NCR no longer exists.",
+        ], showsDetail: [400, 409, 422])
 }
 
 /// What the user may do, and the employees a picker offers.
@@ -373,10 +387,11 @@ public actor AccessService {
         let failure = Self.accessFailure
         switch output {
         case .ok(let response):
-            return UserAccess(try await ResponseBody.decode(
-                try response.body.any,
-                as: Components.Schemas.CurrentUserAccessDto.self
-            ))
+            return UserAccess(
+                try await ResponseBody.decode(
+                    try response.body.any,
+                    as: Components.Schemas.CurrentUserAccessDto.self
+                ))
         case .badRequest(let response): throw await failure.error(400, body: try? response.body.any)
         case .forbidden(let response): throw await failure.error(403, body: try? response.body.any)
         case .notFound(let response): throw await failure.error(404, body: try? response.body.any)
@@ -396,9 +411,10 @@ public actor AccessService {
         let trimmed = search.trimmingCharacters(in: .whitespacesAndNewlines)
         let output: Operations.EmployeeController_lookupEmployees.Output
         do {
-            output = try await client.EmployeeController_lookupEmployees(.init(
-                query: .init(search: trimmed.isEmpty ? nil : trimmed, limit: Int32(clamping: limit))
-            ))
+            output = try await client.EmployeeController_lookupEmployees(
+                .init(
+                    query: .init(search: trimmed.isEmpty ? nil : trimmed, limit: Int32(clamping: limit))
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -424,7 +440,9 @@ public actor AccessService {
     }
 
     private static let accessFailure = ResponseFailure("current user access")
-    private static let employeeFailure = ResponseFailure("employee lookup", messages: [
-        403: "Your account cannot list this organization's employees.",
-    ])
+    private static let employeeFailure = ResponseFailure(
+        "employee lookup",
+        messages: [
+            403: "Your account cannot list this organization's employees."
+        ])
 }

@@ -252,7 +252,8 @@ public struct Inspection: Sendable, Hashable, Identifiable {
             let point = item.checkPoint.trimmingCharacters(in: .whitespaces).isEmpty ? "check point \(index + 1)" : item.checkPoint
             return "\(category) / \(point)"
         }
-        var message = "Inspection \(number) cannot be submitted: \(missing.count)"
+        var message =
+            "Inspection \(number) cannot be submitted: \(missing.count)"
             + (missing.count == 1 ? " check point needs" : " check points need")
             + " a photo. Add at least one photo to each: "
             + labels.joined(separator: "; ")

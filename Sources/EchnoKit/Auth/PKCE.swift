@@ -36,9 +36,10 @@ public struct PKCE: Sendable, Equatable {
     /// code intercepted from an earlier attempt be redeemed against a later one.
     public init() {
         var generator = SystemRandomNumberGenerator()
-        let verifier = String((0..<64).map { _ in
-            Self.alphabet[Int(generator.next(upperBound: UInt64(Self.alphabet.count)))]
-        })
+        let verifier = String(
+            (0..<64).map { _ in
+                Self.alphabet[Int(generator.next(upperBound: UInt64(Self.alphabet.count)))]
+            })
         // Safe to force: the string was built from the allowed alphabet at a
         // length inside the permitted range.
         self = try! PKCE(verifier: verifier)

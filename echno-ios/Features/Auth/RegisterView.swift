@@ -282,7 +282,8 @@ struct RegisterView: View {
                 form.scrollTarget = form.firstInvalidField()
             } catch {
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
-                failure = (error as? LocalizedError)?.errorDescription
+                failure =
+                    (error as? LocalizedError)?.errorDescription
                     ?? "Registration could not be completed."
             }
         }
@@ -323,7 +324,9 @@ struct RegisterView: View {
                 second().frame(maxWidth: .infinity, alignment: .leading)
             }
         } else {
-            VStack(spacing: Echno.Space.lg) { first(); second() }
+            VStack(spacing: Echno.Space.lg) {
+                first(); second()
+            }
         }
     }
 }

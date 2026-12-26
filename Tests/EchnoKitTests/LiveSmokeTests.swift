@@ -45,7 +45,7 @@ enum SmokeConfiguration {
         "ECHNO_SMOKE_REFRESH_TOKEN",
         "ECHNO_SMOKE_USERNAME",
         "ECHNO_SMOKE_PASSWORD",
-        "ECHNO_SMOKE_CLIENT_SECRET"
+        "ECHNO_SMOKE_CLIENT_SECRET",
     ]
 
     static var credential: Credential? {
@@ -197,14 +197,16 @@ enum SmokeConfiguration {
         var request = URLRequest(url: keycloak.tokenEndpoint)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        request.httpBody = FormBody.encode([
-            URLQueryItem(name: "grant_type", value: "password"),
-            URLQueryItem(name: "client_id", value: keycloak.clientID),
-            URLQueryItem(name: "username", value: username),
-            URLQueryItem(name: "password", value: password)
-        ] + (value("ECHNO_SMOKE_CLIENT_SECRET").map {
-            [URLQueryItem(name: "client_secret", value: $0)]
-        } ?? []))
+        request.httpBody = FormBody.encode(
+            [
+                URLQueryItem(name: "grant_type", value: "password"),
+                URLQueryItem(name: "client_id", value: keycloak.clientID),
+                URLQueryItem(name: "username", value: username),
+                URLQueryItem(name: "password", value: password),
+            ]
+                + (value("ECHNO_SMOKE_CLIENT_SECRET").map {
+                    [URLQueryItem(name: "client_secret", value: $0)]
+                } ?? []))
 
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
@@ -212,7 +214,8 @@ enum SmokeConfiguration {
             // The body of a token failure names the reason (`unauthorized_client`
             // when the grant is not enabled for the client) and carries no
             // credential, so it is safe to surface and saves a guessing game.
-            let reason = (try? JSONDecoder().decode(TokenErrorResponse.self, from: data))
+            let reason =
+                (try? JSONDecoder().decode(TokenErrorResponse.self, from: data))
                 .map { "\($0.error): \($0.errorDescription ?? "")" } ?? "status \(status)"
             throw APIError(message: "Direct grant refused — \(reason)", status: status)
         }
@@ -297,7 +300,7 @@ struct LiveSmokeTests {
         // `if let` here would let the whole assertion evaporate, leaving a test
         // that passes without checking the thing it exists to check.
         let created = try #require(user.createdAt, "the backend sent no createdAt")
-        let tolerance = Date.now.addingTimeInterval(60)   // clock skew, not slack
+        let tolerance = Date.now.addingTimeInterval(60)  // clock skew, not slack
         #expect(created <= tolerance)
         if let updated = user.updatedAt {
             #expect(created <= updated)
@@ -339,7 +342,7 @@ struct SmokeHarnessTests {
             "https://",
             // Parses as a relative path, not an origin.
             "backend.echno.in",
-            "   "
+            "   ",
         ]
     )
     func setButUnusableThrows(raw: String) {
@@ -370,7 +373,7 @@ struct SmokeHarnessTests {
             "http://localhost:8080",
             "http://127.0.0.1:8080",
             "http://127.1.2.3:8080",
-            "http://[::1]:8080"
+            "http://[::1]:8080",
         ]
     )
     func loopbackAccepted(raw: String) throws {
@@ -391,7 +394,7 @@ struct SmokeHarnessTests {
             "http://127.0.0.1.evil.com",
             "http://localhost.evil.com",
             "ws://backend.echno.in",
-            "backend.echno.in"
+            "backend.echno.in",
         ]
     )
     func cleartextRefused(raw: String) throws {

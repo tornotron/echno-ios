@@ -64,7 +64,7 @@ public enum NotificationKind: String, Sendable, Hashable, CaseIterable {
     public var category: NotificationCategory {
         switch self {
         case .leaveSubmitted, .leavePendingApproval, .leaveApproved, .leaveRejected,
-             .leaveCancelled, .leaveBalanceLow, .leaveReminder:
+            .leaveCancelled, .leaveBalanceLow, .leaveReminder:
             .leave
         case .approvalDelegated: .approvals
         case .materialLowStock: .materials

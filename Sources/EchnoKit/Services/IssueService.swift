@@ -27,9 +27,10 @@ public actor IssueService {
     public func issueCounts(projectID: Int64?) async throws -> IssueCounts {
         let output: Operations.IssueControllerWeb_readIssueStats.Output
         do {
-            output = try await client.IssueControllerWeb_readIssueStats(.init(
-                query: .init(projectId: projectID)
-            ))
+            output = try await client.IssueControllerWeb_readIssueStats(
+                .init(
+                    query: .init(projectId: projectID)
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -64,7 +65,9 @@ public actor IssueService {
     }
 
     /// The messages only this operation can give.
-    private static let failure = ResponseFailure("issue counts", messages: [
-        403: "Your account does not have access to this organization's issues.",
-    ])
+    private static let failure = ResponseFailure(
+        "issue counts",
+        messages: [
+            403: "Your account does not have access to this organization's issues."
+        ])
 }

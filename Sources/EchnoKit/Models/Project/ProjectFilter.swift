@@ -48,9 +48,10 @@ extension Portfolio {
         let text = search.trimmingCharacters(in: .whitespacesAndNewlines)
         return projects.filter { project in
             (status == nil || project.status == status)
-                && (text.isEmpty || [project.name, project.address, project.city]
-                    .compactMap(\.self)
-                    .contains { $0.range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil })
+                && (text.isEmpty
+                    || [project.name, project.address, project.city]
+                        .compactMap(\.self)
+                        .contains { $0.range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil })
         }
     }
 }

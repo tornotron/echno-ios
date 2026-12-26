@@ -313,4 +313,5 @@ package protocol AccessEndpoint: Sendable {
 }
 
 extension Client: RegistrationEndpoint, UserEndpoint, OrganizationEndpoint, ProjectEndpoint, IssueEndpoint, AttentionEndpoint,
-    NotificationEndpoint, InspectionEndpoint, NcrEndpoint, AccessEndpoint {}
+    NotificationEndpoint, InspectionEndpoint, NcrEndpoint, AccessEndpoint
+{}

@@ -171,7 +171,8 @@ public struct PortfolioSummary: Sendable, Hashable {
         // progress says nothing about the work still going.
         let averaged = projects.filter { !$0.status.isAbandoned }
         averagedProjectCount = averaged.count
-        averageProgress = averaged.isEmpty
+        averageProgress =
+            averaged.isEmpty
             ? nil
             : Int((averaged.reduce(0) { $0 + $1.progress } / Double(averaged.count)).rounded())
         overview = projects.filter { $0.status.isActive } + projects.filter { !$0.status.isActive }

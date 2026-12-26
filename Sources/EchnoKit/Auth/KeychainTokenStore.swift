@@ -93,7 +93,7 @@ public actor KeychainTokenStore: TokenStoring {
             kSecAttrAccount as String: account,
             // Opts into the modern keychain on macOS too, so the same code path
             // and the same semantics apply when the tests run there.
-            kSecUseDataProtectionKeychain as String: true
+            kSecUseDataProtectionKeychain as String: true,
         ]
     }
 }

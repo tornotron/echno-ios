@@ -54,10 +54,14 @@ struct MainShell: View {
         }
         .onGeometryChange(for: MainNavigationStyle.self) { proxy in
             MainNavigationStyle(width: proxy.size.width, height: proxy.size.height)
-        } action: { style = $0 }
+        } action: {
+            style = $0
+        }
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.safeAreaInsets.bottom
-        } action: { homeIndicator = $0 }
+        } action: {
+            homeIndicator = $0
+        }
         .environment(\.searchRequests, searchRequests)
         .environment(\.windowFilters, filters)
         // Over the session's own, so each window searches on its own.

@@ -76,9 +76,11 @@ public actor OrganizationService {
 
     /// The messages only this operation can give; every other status gets
     /// ``ResponseFailure``'s shared wording.
-    private static let failure = ResponseFailure("organizations", messages: [
-        402: "This organization's subscription has lapsed.",
-        403: "Your account does not have access to these organizations.",
-        409: "Your organization memberships are being changed. Try again.",
-    ])
+    private static let failure = ResponseFailure(
+        "organizations",
+        messages: [
+            402: "This organization's subscription has lapsed.",
+            403: "Your account does not have access to these organizations.",
+            409: "Your organization memberships are being changed. Try again.",
+        ])
 }

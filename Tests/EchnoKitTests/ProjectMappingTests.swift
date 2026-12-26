@@ -59,14 +59,15 @@ struct ProjectSummaryMappingTests {
         arguments: ["id", "projectName", "status", "progress", "memberCount", "taskCount"]
     )
     func missingInvariantIsNamed(field: String) {
-        let dto = switch field {
-        case "id": summaryDTO(id: nil)
-        case "projectName": summaryDTO(name: nil)
-        case "status": summaryDTO(status: nil)
-        case "progress": summaryDTO(progress: nil)
-        case "memberCount": summaryDTO(memberCount: nil)
-        default: summaryDTO(taskCount: nil)
-        }
+        let dto =
+            switch field {
+            case "id": summaryDTO(id: nil)
+            case "projectName": summaryDTO(name: nil)
+            case "status": summaryDTO(status: nil)
+            case "progress": summaryDTO(progress: nil)
+            case "memberCount": summaryDTO(memberCount: nil)
+            default: summaryDTO(taskCount: nil)
+            }
         #expect(throws: MappingError.missing(field: field, in: "ProjectSummaryDto")) {
             try ProjectSummary(dto)
         }
@@ -136,28 +137,34 @@ struct ProjectSummaryTests {
 @Suite("Project status")
 struct ProjectStatusTests {
 
-    @Test("Statuses read as the web and Android apps word them", arguments: [
-        (ProjectStatus.open, "Open"), (.upcoming, "Upcoming"), (.approved, "Approved"),
-        (.onHold, "On Hold"), (.completed, "Completed"), (.closed, "Closed"),
-        (.dropped, "Dropped"), (.cancelled, "Cancelled"),
-    ])
+    @Test(
+        "Statuses read as the web and Android apps word them",
+        arguments: [
+            (ProjectStatus.open, "Open"), (.upcoming, "Upcoming"), (.approved, "Approved"),
+            (.onHold, "On Hold"), (.completed, "Completed"), (.closed, "Closed"),
+            (.dropped, "Dropped"), (.cancelled, "Cancelled"),
+        ])
     func labels(status: ProjectStatus, label: String) {
         #expect(status.label == label)
     }
 
-    @Test("Under way is blue, waiting amber, done green, ended otherwise plain", arguments: [
-        (ProjectStatus.open, Tone.info), (.approved, .info),
-        (.upcoming, .warning), (.onHold, .warning),
-        (.completed, .success),
-        (.closed, .neutral), (.dropped, .neutral), (.cancelled, .neutral),
-    ])
+    @Test(
+        "Under way is blue, waiting amber, done green, ended otherwise plain",
+        arguments: [
+            (ProjectStatus.open, Tone.info), (.approved, .info),
+            (.upcoming, .warning), (.onHold, .warning),
+            (.completed, .success),
+            (.closed, .neutral), (.dropped, .neutral), (.cancelled, .neutral),
+        ])
     func tones(status: ProjectStatus, tone: Tone) {
         #expect(status.tone == tone)
     }
 
-    @Test("Project types read in title case", arguments: [
-        (ProjectType.residential, "Residential"), (.mixedUse, "Mixed Use"), (.other, "Other"),
-    ])
+    @Test(
+        "Project types read in title case",
+        arguments: [
+            (ProjectType.residential, "Residential"), (.mixedUse, "Mixed Use"), (.other, "Other"),
+        ])
     func typeLabels(type: ProjectType, label: String) {
         #expect(type.label == label)
     }

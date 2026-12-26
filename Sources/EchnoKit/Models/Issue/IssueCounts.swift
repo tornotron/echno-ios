@@ -52,7 +52,8 @@ extension IssueCounts {
     init(_ dto: Components.Schemas.IssueStatsDto) throws {
         let total = try require(dto.total, "total", in: Self.dtoName)
         let byStatus = try require(dto.byStatus, "byStatus", in: Self.dtoName).additionalProperties
-        let finished = byStatus
+        let finished =
+            byStatus
             .filter { Self.finishedStatuses.contains($0.key) }
             .values.reduce(0, +)
         self.init(

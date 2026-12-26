@@ -115,8 +115,8 @@ enum PhotoPreparation {
         var uploads: [PhotoUpload] = []
         for (index, item) in items.enumerated() {
             guard let data = try? await item.loadTransferable(type: Data.self),
-                  let image = UIImage(data: data),
-                  let upload = upload(from: image, index: index)
+                let image = UIImage(data: data),
+                let upload = upload(from: image, index: index)
             else { continue }
             uploads.append(upload)
         }
@@ -231,7 +231,9 @@ struct PhotoStrip: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Echno.Space.sm) {
                 ForEach(photos) { photo in
-                    Button { opened = photo } label: {
+                    Button {
+                        opened = photo
+                    } label: {
                         thumbnail(photo)
                     }
                     .buttonStyle(.plain)
@@ -239,7 +241,9 @@ struct PhotoStrip: View {
                     .accessibilityLabel("Photo")
                     .overlay(alignment: .topTrailing) {
                         if let remove {
-                            Button { remove(photo) } label: {
+                            Button {
+                                remove(photo)
+                            } label: {
                                 Image(systemName: "xmark.circle.fill")
                                     .symbolRenderingMode(.palette)
                                     .foregroundStyle(.white, Echno.destructive)

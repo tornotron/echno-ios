@@ -85,12 +85,14 @@ public struct RegistrationService: Sendable {
 
     /// The messages only this operation can give; every other status gets
     /// ``ResponseFailure``'s shared wording.
-    private static let failure = ResponseFailure("registerUser", messages: [
-        400: "Some of those details were not accepted.",
-        422: "Some of those details were not accepted.",
-        403: "Registration is not permitted for those details.",
-        404: "The registration service could not be reached.",
-    ])
+    private static let failure = ResponseFailure(
+        "registerUser",
+        messages: [
+            400: "Some of those details were not accepted.",
+            422: "Some of those details were not accepted.",
+            403: "Registration is not permitted for those details.",
+            404: "The registration service could not be reached.",
+        ])
 
     /// Maps the form draft onto the backend's `UserRegistrationDto`.
     ///

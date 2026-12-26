@@ -152,7 +152,9 @@ private struct Unavailable: InspectionWorking, NcrWorking, AccessLoading {
     private var failure: APIError { APIError(message: "Inspections are not available in this session.", status: 0) }
     func inspections(page: Int, size: Int, filter: InspectionFilter) async throws -> Page<InspectionSummary> { throw failure }
     func inspection(_ id: String) async throws -> Inspection { throw failure }
-    func record(inspection id: String, item itemID: String, status: CheckItemStatus?, remarks: String?, measurement: String?) async throws -> Inspection { throw failure }
+    func record(inspection id: String, item itemID: String, status: CheckItemStatus?, remarks: String?, measurement: String?) async throws
+        -> Inspection
+    { throw failure }
     func addPhotos(_ photos: [PhotoUpload], inspection id: String, item itemID: String) async throws -> Inspection { throw failure }
     func addPhotos(_ photos: [PhotoUpload], inspection id: String, defect defectID: String) async throws -> Inspection { throw failure }
     func removePhoto(_ key: String, inspection id: String, item itemID: String) async throws -> Inspection { throw failure }

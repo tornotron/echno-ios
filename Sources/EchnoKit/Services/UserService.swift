@@ -81,10 +81,12 @@ public actor UserService {
 
     /// The messages only this operation can give; every other status gets
     /// ``ResponseFailure``'s shared wording.
-    private static let failure = ResponseFailure("getCurrentUser", messages: [
-        403: "Your account does not have access to this profile.",
-        404: "No profile exists for this account.",
-    ])
+    private static let failure = ResponseFailure(
+        "getCurrentUser",
+        messages: [
+            403: "Your account does not have access to this profile.",
+            404: "No profile exists for this account.",
+        ])
 
     /// Reads a raw response body — see ``ResponseBody/decode(_:as:)``.
     ///

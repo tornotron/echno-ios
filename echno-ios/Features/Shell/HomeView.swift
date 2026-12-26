@@ -92,10 +92,12 @@ struct HomeView: View {
         // or a portfolio arrives, for a new organization or after a switch.
         // A scope already counted is not asked for again.
         // Another window's refresh can drop this scope's count; asked again.
-        .task(id: IssueCountKey(
-            organization: organizations.selected?.id, scope: scope,
-            isLoaded: portfolio.portfolio != nil, isCounted: issues.counts(for: scope) != nil
-        )) {
+        .task(
+            id: IssueCountKey(
+                organization: organizations.selected?.id, scope: scope,
+                isLoaded: portfolio.portfolio != nil, isCounted: issues.counts(for: scope) != nil
+            )
+        ) {
             guard let loaded = portfolio.portfolio else { return }
             await issues.load(scope, in: loaded)
         }
@@ -132,7 +134,6 @@ struct HomeView: View {
         .accessibilityLabel(count > 0 ? "Notifications, \(count) unread" : "Notifications")
     }
 }
-
 
 // MARK: - Previews
 //

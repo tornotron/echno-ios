@@ -191,11 +191,12 @@ public final class SessionController {
                 loader: notificationLoader,
                 unread: UnreadNotificationStore(loader: notificationLoader)
             ),
-            inspections: inspections ?? InspectionModule(
-                work: InspectionService(client: client),
-                ncrWork: NcrService(client: client),
-                people: AccessService(client: client)
-            ),
+            inspections: inspections
+                ?? InspectionModule(
+                    work: InspectionService(client: client),
+                    ncrWork: NcrService(client: client),
+                    people: AccessService(client: client)
+                ),
             registration: RegistrationService(client: client),
             events: authenticator.sessionEvents
         )
@@ -250,7 +251,8 @@ public final class SessionController {
             phase = .signedOut
         } catch {
             phase = .signedOut
-            self.error = (error as? LocalizedError)?.errorDescription
+            self.error =
+                (error as? LocalizedError)?.errorDescription
                 ?? "Sign-in could not be completed."
         }
     }

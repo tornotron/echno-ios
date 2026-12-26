@@ -81,7 +81,7 @@ struct SessionPhaseTests {
             URLError(.notConnectedToInternet) as any Error,
             URLError(.timedOut),
             URLError(.networkConnectionLost),
-            AuthError.provider("Sign-in service returned 503.")
+            AuthError.provider("Sign-in service returned 503."),
         ]
     )
     func unreachableKeepsSession(failure: any Error) {

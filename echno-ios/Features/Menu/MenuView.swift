@@ -47,7 +47,9 @@ struct MenuView: View {
         }
         .onGeometryChange(for: ListDetailLayout.self) { proxy in
             ListDetailLayout(width: proxy.size.width, height: proxy.size.height)
-        } action: { layout = $0 }
+        } action: {
+            layout = $0
+        }
         .onChange(of: organizations.selected?.id) { inspection = nil }
     }
 
