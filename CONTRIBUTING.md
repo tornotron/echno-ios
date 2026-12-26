@@ -275,10 +275,11 @@ for a clean-up or a guide alone.
 | Where | What |
 |---|---|
 | `.githooks/commit-msg`, on your computer | The message and the size of each commit |
-| The workflow "Rules", on GitHub | The same for every commit of a pull request, its size, its number of commits, its text and the version. Passwords and keys in the new commits |
+| The workflow "Rules", on GitHub | The same for every commit of a pull request, its size, its number of commits, its text and the version. Doc comments of changed names. Passwords and keys in the new commits |
 | The workflow "Pull request", on GitHub | The format, the tests, the app in all three configurations, and that the generated client is current. A compiler warning fails it. Skipped if only documents or these checks changed |
 
-The numbers live in `Scripts/check-commits.mjs`.
+The numbers live in `Scripts/check-commits.mjs`, the words that say nothing in
+`Scripts/check-doc-comments.mjs`.
 
 ## Security
 
