@@ -133,7 +133,8 @@ private struct NoOrganizationView: View {
         ScrollView {
             EmptyState(
                 title: "You're Not in an Organization Yet",
-                message: "Ask your company's Echno admin to invite you by email. Once you've accepted the invitation, check again here. To start a new organization, use the Echno web console."
+                message:
+                    "Ask your company's Echno admin to invite you by email. Once you've accepted the invitation, check again here. To start a new organization, use the Echno web console."
             ) {
                 VStack(spacing: 10) {
                     EchnoPrimaryButton(title: "Check Again", isLoading: isChecking) {

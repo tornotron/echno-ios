@@ -33,9 +33,10 @@ public actor NotificationService {
         if unreadOnly {
             let output: Operations.NotificationController_getUnreadNotifications.Output
             do {
-                output = try await client.NotificationController_getUnreadNotifications(.init(
-                    query: .init(pageNo: pageNo, pageSize: pageSize)
-                ))
+                output = try await client.NotificationController_getUnreadNotifications(
+                    .init(
+                        query: .init(pageNo: pageNo, pageSize: pageSize)
+                    ))
             } catch {
                 throw APIError.from(error)
             }
@@ -55,9 +56,10 @@ public actor NotificationService {
         }
         let output: Operations.NotificationController_getNotifications.Output
         do {
-            output = try await client.NotificationController_getNotifications(.init(
-                query: .init(pageNo: pageNo, pageSize: pageSize)
-            ))
+            output = try await client.NotificationController_getNotifications(
+                .init(
+                    query: .init(pageNo: pageNo, pageSize: pageSize)
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -170,9 +172,11 @@ public actor NotificationService {
     // The messages only these operations can give.
     private static let listFailure = ResponseFailure("notifications", messages: [403: noInboxMessage])
     private static let countFailure = ResponseFailure("unread notification count", messages: [403: noInboxMessage])
-    private static let markFailure = ResponseFailure("mark notification read", messages: [
-        403: "This notification is addressed to someone else.",
-        404: "This notification no longer exists.",
-    ])
+    private static let markFailure = ResponseFailure(
+        "mark notification read",
+        messages: [
+            403: "This notification is addressed to someone else.",
+            404: "This notification no longer exists.",
+        ])
     private static let markAllFailure = ResponseFailure("mark all notifications read", messages: [403: noInboxMessage])
 }

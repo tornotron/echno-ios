@@ -29,7 +29,9 @@ actor FakeInspectionWork: InspectionWorking, NcrWorking, AccessLoading {
         return pages[page] ?? Page(items: [], number: page, hasMore: false, totalCount: nil)
     }
     func inspection(_ id: String) async throws -> Inspection { calls.append("get"); return try inspectionAnswer.get() }
-    func record(inspection id: String, item itemID: String, status: CheckItemStatus?, remarks: String?, measurement: String?) async throws -> Inspection {
+    func record(inspection id: String, item itemID: String, status: CheckItemStatus?, remarks: String?, measurement: String?) async throws
+        -> Inspection
+    {
         calls.append("record \(itemID) \(status?.rawValue ?? "-")")
         return try inspectionAnswer.get()
     }
@@ -50,27 +52,37 @@ actor FakeInspectionWork: InspectionWorking, NcrWorking, AccessLoading {
         return try (submitAnswer ?? inspectionAnswer).get()
     }
     func create(_ draft: InspectionDraft) async throws -> Inspection { calls.append("create"); return try inspectionAnswer.get() }
-    func ncrs(page: Int, size: Int, filter: NcrFilter) async throws -> Page<Ncr> { Page(items: [], number: 0, hasMore: false, totalCount: nil) }
+    func ncrs(page: Int, size: Int, filter: NcrFilter) async throws -> Page<Ncr> {
+        Page(items: [], number: 0, hasMore: false, totalCount: nil)
+    }
     func ncr(_ id: String) async throws -> Ncr { calls.append("ncr"); return try ncrAnswer.get() }
     func create(_ draft: NcrDraft) async throws -> Ncr { calls.append("create ncr"); return try ncrAnswer.get() }
     func assign(_ id: String, to siteEngineerID: Int64, targetDate: CalendarDay?) async throws -> Ncr {
         calls.append("assign \(siteEngineerID)"); return try ncrAnswer.get()
     }
-    func completeCorrectiveAction(_ id: String, remarks: String) async throws -> Ncr { calls.append("complete"); return try ncrAnswer.get() }
+    func completeCorrectiveAction(_ id: String, remarks: String) async throws -> Ncr {
+        calls.append("complete"); return try ncrAnswer.get()
+    }
     func verify(_ id: String, remarks: String) async throws -> Ncr { calls.append("verify"); return try ncrAnswer.get() }
     func reject(_ id: String, remarks: String) async throws -> Ncr { calls.append("reject"); return try ncrAnswer.get() }
     func reopen(_ id: String, remarks: String) async throws -> Ncr { calls.append("reopen"); return try ncrAnswer.get() }
     func close(_ id: String) async throws -> Ncr { calls.append("close"); return try ncrAnswer.get() }
-    func history(inspection id: String, page: Int) async throws -> Page<InspectionEvent> { Page(items: [], number: 0, hasMore: false, totalCount: nil) }
+    func history(inspection id: String, page: Int) async throws -> Page<InspectionEvent> {
+        Page(items: [], number: 0, hasMore: false, totalCount: nil)
+    }
     func evidence(inspection id: String) async throws -> [EvidenceFile] { [] }
     func report(inspection id: String) async throws -> Data { Data("%PDF".utf8) }
-    func history(ncr id: String, page: Int) async throws -> Page<InspectionEvent> { Page(items: [], number: 0, hasMore: false, totalCount: nil) }
+    func history(ncr id: String, page: Int) async throws -> Page<InspectionEvent> {
+        Page(items: [], number: 0, hasMore: false, totalCount: nil)
+    }
     func punchList(inspection inspectionID: String?) async throws -> Data { Data("%PDF".utf8) }
     func currentAccess() async throws -> UserAccess { calls.append("access"); return try accessAnswer.get() }
     func employees(matching search: String, limit: Int) async throws -> [EmployeeOption] { [] }
 }
 
-private func item(_ id: String, _ status: CheckItemStatus, remarks: String? = nil, required: Bool = false, photos: Int = 0) -> Inspection.CheckItem {
+private func item(_ id: String, _ status: CheckItemStatus, remarks: String? = nil, required: Bool = false, photos: Int = 0)
+    -> Inspection.CheckItem
+{
     Inspection.CheckItem(
         id: id, category: "Formwork", checkPoint: "Check \(id)", status: status, remarks: remarks,
         photosRequired: required, photos: (0..<photos).map { .init(key: "k\($0)", url: nil) }
@@ -141,10 +153,12 @@ struct InspectionStoreTests {
     @Test("Submitting is refused locally while a check point needs something, and sends nothing")
     func localRefusal() async {
         let work = FakeInspectionWork(inspection: inspection([]))
-        let store = InspectionDetailStore(id: "i-1", work: work, inspection: inspection([
-            item("c-1", .passed, required: true),
-            item("c-2", .failed),
-        ]))
+        let store = InspectionDetailStore(
+            id: "i-1", work: work,
+            inspection: inspection([
+                item("c-1", .passed, required: true),
+                item("c-2", .failed),
+            ]))
         let sent = await store.submit()
         #expect(!sent)
         #expect(store.notice == "2 check points still need attention before the inspection can be submitted.")
@@ -154,14 +168,17 @@ struct InspectionStoreTests {
     @Test("Missing photos are refused locally in the server's words")
     func missingPhotoRefusal() async {
         let work = FakeInspectionWork(inspection: inspection([]))
-        let store = InspectionDetailStore(id: "i-1", work: work, inspection: inspection([
-            item("c-1", .passed, required: true),
-            item("c-2", .notApplicable, required: true),
-            item("c-3", .failed, remarks: "Short", required: true),
-        ]))
+        let store = InspectionDetailStore(
+            id: "i-1", work: work,
+            inspection: inspection([
+                item("c-1", .passed, required: true),
+                item("c-2", .notApplicable, required: true),
+                item("c-3", .failed, remarks: "Short", required: true),
+            ]))
         await store.submit()
-        #expect(store.notice == "Inspection INS-1 cannot be submitted: 2 check points need a photo. "
-            + "Add at least one photo to each: Formwork / Check c-1; Formwork / Check c-3.")
+        #expect(
+            store.notice == "Inspection INS-1 cannot be submitted: 2 check points need a photo. "
+                + "Add at least one photo to each: Formwork / Check c-1; Formwork / Check c-3.")
         #expect(await work.calls.isEmpty)
     }
 
@@ -178,9 +195,12 @@ struct InspectionStoreTests {
     @Test("The server's refusal highlights the check points it named")
     func serverRefusal() async throws {
         let work = FakeInspectionWork(inspection: inspection([]))
-        await work.set(submit: .failure(SubmissionRefusal(
-            message: "1 check point needs a photo.", checkItemIDs: ["c-2"], rowReason: "The server has no photo for this check point."
-        )))
+        await work.set(
+            submit: .failure(
+                SubmissionRefusal(
+                    message: "1 check point needs a photo.", checkItemIDs: ["c-2"],
+                    rowReason: "The server has no photo for this check point."
+                )))
         let shown = inspection([item("c-1", .passed), item("c-2", .passed)])
         let store = InspectionDetailStore(id: "i-1", work: work, inspection: shown)
         await store.submit()
@@ -192,11 +212,13 @@ struct InspectionStoreTests {
     @Test("Access says yes until it is known, then follows the grants")
     func accessStore() async {
         let work = FakeInspectionWork(inspection: inspection([]))
-        await work.set(access: .success(UserAccess(
-            employeeID: 8,
-            grants: ["inspections:read": ["ALL"]],
-            projectGrants: [14: ["inspections:edit": ["ASSIGNED_PROJECTS"]]]
-        )))
+        await work.set(
+            access: .success(
+                UserAccess(
+                    employeeID: 8,
+                    grants: ["inspections:read": ["ALL"]],
+                    projectGrants: [14: ["inspections:edit": ["ASSIGNED_PROJECTS"]]]
+                )))
         let store = AccessStore(loader: work)
         #expect(store.can("inspections", "create"))
         await store.load()
@@ -231,15 +253,17 @@ struct NcrLifecycleTests {
         Ncr(id: "n-1", number: "NCR-1", title: "Cover short", status: status, type: type)
     }
 
-    @Test("Each status offers what the lifecycle allows to someone holding every permission", arguments: [
-        (NcrStatus.open, [NcrSteps.Kind.assign]),
-        (.assigned, [.completeCorrectiveAction]),
-        (.correctiveActionComplete, [.verify, .reject]),
-        (.verified, [.close, .reopen]),
-        (.closed, [.reopen]),
-        (.rejected, [.assign]),
-        (.reopened, [.assign]),
-    ])
+    @Test(
+        "Each status offers what the lifecycle allows to someone holding every permission",
+        arguments: [
+            (NcrStatus.open, [NcrSteps.Kind.assign]),
+            (.assigned, [.completeCorrectiveAction]),
+            (.correctiveActionComplete, [.verify, .reject]),
+            (.verified, [.close, .reopen]),
+            (.closed, [.reopen]),
+            (.rejected, [.assign]),
+            (.reopened, [.assign]),
+        ])
     func offersByStatus(status: NcrStatus, expected: [NcrSteps.Kind]) {
         #expect(NcrSteps.offered(for: ncr(status), can: { _, _ in true }) == expected)
     }

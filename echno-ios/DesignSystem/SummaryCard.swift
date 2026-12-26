@@ -41,7 +41,11 @@ struct SummaryCard<Leading: View, Content: View>: View {
                 card
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            width = $0
+        }
     }
 
     private var card: some View {

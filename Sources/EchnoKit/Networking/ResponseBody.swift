@@ -45,7 +45,8 @@ public enum ResponseBody {
         } catch {
             // One literal, not two concatenated: an os_log message is built by
             // a result builder and cannot be assembled with `+`.
-            Log.network.error("Could not decode \(String(describing: T.self), privacy: .public): \(String(describing: error), privacy: .public)")
+            Log.network.error(
+                "Could not decode \(String(describing: T.self), privacy: .public): \(String(describing: error), privacy: .public)")
             throw APIError.decoding()
         }
     }

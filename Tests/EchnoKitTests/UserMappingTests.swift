@@ -106,10 +106,12 @@ struct UserEndpointTests {
     // carried a `_1` suffix that followed document order rather than the /web
     // split. These stay read off openapi.json, so a rename or a reshuffle
     // fails here instead of the app silently calling the wrong controller.
-    @Test("Each user operation the app calls is pinned to its path", arguments: [
-        ("UserControllerWeb_getCurrentUser", "/api/v1/user/web"),
-        ("UserController_readAllOrganizationsForCurrentUser", "/api/v1/user/{userId}/organizations")
-    ])
+    @Test(
+        "Each user operation the app calls is pinned to its path",
+        arguments: [
+            ("UserControllerWeb_getCurrentUser", "/api/v1/user/web"),
+            ("UserController_readAllOrganizationsForCurrentUser", "/api/v1/user/{userId}/organizations"),
+        ])
     func operationsArePinned(operationID: String, path: String) throws {
         let document = try OpenAPIDocumentFixture.load()
         #expect(document.path(forOperation: operationID) == path)
@@ -160,9 +162,11 @@ struct UserInitialsTests {
         #expect(user("  Ravi   Kumar  ").initials == "RK")
     }
 
-    @Test("A name with no letters yields nothing to show", arguments: [
-        "   ", "---", "123", "...", "'", "-- --"
-    ])
+    @Test(
+        "A name with no letters yields nothing to show",
+        arguments: [
+            "   ", "---", "123", "...", "'", "-- --",
+        ])
     func namesWithoutLetters(name: String) {
         // Empty is the signal for the person-glyph fallback. Returning "-" or
         // "1" instead puts punctuation in the avatar, which reads as a

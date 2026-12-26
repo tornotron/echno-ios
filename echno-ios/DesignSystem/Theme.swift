@@ -256,9 +256,10 @@ extension Color {
     /// Nothing here touches state: it maps two numbers to a colour, which is
     /// safe anywhere.
     init(light: UInt32, dark: UInt32) {
-        self.init(uiColor: UIColor { @Sendable traits in
-            UIColor(rgb: traits.userInterfaceStyle == .dark ? dark : light)
-        })
+        self.init(
+            uiColor: UIColor { @Sendable traits in
+                UIColor(rgb: traits.userInterfaceStyle == .dark ? dark : light)
+            })
     }
 
     init(rgb: UInt32) {

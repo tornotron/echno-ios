@@ -87,9 +87,10 @@ public actor AttentionService {
     public func expiringDocuments(withinDays: Int) async throws -> Int {
         let output: Operations.AssetController_readExpiringDocuments.Output
         do {
-            output = try await client.AssetController_readExpiringDocuments(.init(
-                query: .init(withinDays: Int32(clamping: withinDays))
-            ))
+            output = try await client.AssetController_readExpiringDocuments(
+                .init(
+                    query: .init(withinDays: Int32(clamping: withinDays))
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -116,13 +117,19 @@ public actor AttentionService {
     }
 
     // The messages only these operations can give.
-    private static let leaveFailure = ResponseFailure("pending leave approvals", messages: [
-        403: "Your account has no leave requests to approve in this organization.",
-    ])
-    private static let attendanceFailure = ResponseFailure("pending attendance approvals", messages: [
-        403: "Your account has no attendance to approve in this organization.",
-    ])
-    private static let documentsFailure = ResponseFailure("expiring asset documents", messages: [
-        403: "Your account does not have access to this organization's assets.",
-    ])
+    private static let leaveFailure = ResponseFailure(
+        "pending leave approvals",
+        messages: [
+            403: "Your account has no leave requests to approve in this organization."
+        ])
+    private static let attendanceFailure = ResponseFailure(
+        "pending attendance approvals",
+        messages: [
+            403: "Your account has no attendance to approve in this organization."
+        ])
+    private static let documentsFailure = ResponseFailure(
+        "expiring asset documents",
+        messages: [
+            403: "Your account does not have access to this organization's assets."
+        ])
 }

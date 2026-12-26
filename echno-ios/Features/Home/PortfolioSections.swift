@@ -295,7 +295,11 @@ private struct StatCards: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            width = $0
+        }
     }
 
     private var cards: [StatCard.Model] {
@@ -404,11 +408,12 @@ private struct ChipLabel: View {
     let chip: StatCard.Model.Chip
 
     var body: some View {
-        let (text, ink, ground): (String, Color, Color) = switch chip {
-        case .good(let text): (text, Color(Tone.success.mark), Color(Tone.success.tint))
-        case .bad(let text): (text, Color(Tone.danger.mark), Color(Tone.danger.tint))
-        case .plain(let text): (text, Echno.mutedForeground, Echno.track)
-        }
+        let (text, ink, ground): (String, Color, Color) =
+            switch chip {
+            case .good(let text): (text, Color(Tone.success.mark), Color(Tone.success.tint))
+            case .bad(let text): (text, Color(Tone.danger.mark), Color(Tone.danger.tint))
+            case .plain(let text): (text, Echno.mutedForeground, Echno.track)
+            }
         Text(text)
             .font(.caption2.weight(.bold))
             .foregroundStyle(ink)

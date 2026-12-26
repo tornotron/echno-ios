@@ -14,7 +14,7 @@ private let staging: [String: String] = [
     "ECHNO_KEYCLOAK_ISSUER": "https://auth.echno.in/realms/echno-realm",
     "ECHNO_KEYCLOAK_CLIENT_ID": "echno-ios-client",
     "ECHNO_OAUTH_REDIRECT_URI": "com.tornotron.echno-ios://oauth/callback",
-    "ECHNO_WEB_CONSOLE_URL": "https://ui.echno.in"
+    "ECHNO_WEB_CONSOLE_URL": "https://ui.echno.in",
 ]
 
 private func info(_ overrides: [String: String]) -> [String: Any] {
@@ -71,7 +71,8 @@ struct BuildEnvironmentTests {
         arguments: ["ECHNO_API_BASE_URL", "ECHNO_KEYCLOAK_ISSUER"]
     )
     func plainHTTPIsRefused(key: String) {
-        let value = key == "ECHNO_API_BASE_URL"
+        let value =
+            key == "ECHNO_API_BASE_URL"
             ? "http://backend.echno.in"
             : "http://auth.echno.in/realms/echno-realm"
         #expect(throws: BuildEnvironmentError.insecure(key)) {
@@ -81,11 +82,12 @@ struct BuildEnvironmentTests {
 
     @Test("Plain http to this machine is allowed, for a backend run locally")
     func loopbackHTTPIsAllowed() throws {
-        let environment = try BuildEnvironment.resolve(from: info([
-            "ECHNO_ENVIRONMENT": "Local",
-            "ECHNO_API_BASE_URL": "http://localhost:8080",
-            "ECHNO_KEYCLOAK_ISSUER": "http://127.0.0.1:8180/realms/echno-realm"
-        ]))
+        let environment = try BuildEnvironment.resolve(
+            from: info([
+                "ECHNO_ENVIRONMENT": "Local",
+                "ECHNO_API_BASE_URL": "http://localhost:8080",
+                "ECHNO_KEYCLOAK_ISSUER": "http://127.0.0.1:8180/realms/echno-realm",
+            ]))
         #expect(environment.apiBaseURL.port == 8080)
     }
 

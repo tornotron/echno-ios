@@ -83,11 +83,12 @@ public final class IssueCountStore {
         inFlight[scope, default: 0] += 1
         error = nil
 
-        let projectIDs: [Int64?] = switch scope {
-        case .all: [nil]
-        case .project(let id): [id]
-        case .site: portfolio.projects(in: scope).map(\.id)
-        }
+        let projectIDs: [Int64?] =
+            switch scope {
+            case .all: [nil]
+            case .project(let id): [id]
+            case .site: portfolio.projects(in: scope).map(\.id)
+            }
         let result: Result<IssueCounts, any Error>
         do {
             result = .success(try await Self.total(of: projectIDs, from: loader))

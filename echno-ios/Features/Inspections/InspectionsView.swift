@@ -304,10 +304,12 @@ struct OptionalDayRow: View {
     @Binding var day: CalendarDay?
 
     var body: some View {
-        Toggle(title, isOn: Binding(
-            get: { day != nil },
-            set: { day = $0 ? (day ?? CalendarDay(.now)) : nil }
-        ))
+        Toggle(
+            title,
+            isOn: Binding(
+                get: { day != nil },
+                set: { day = $0 ? (day ?? CalendarDay(.now)) : nil }
+            ))
         if let current = day {
             DatePicker(
                 title,

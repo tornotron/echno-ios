@@ -56,9 +56,10 @@ public struct Attention: Sendable, Hashable {
 
     /// A figure missing from `figures` is on its way.
     public init(figures: [AttentionKind: AttentionFigure]) {
-        self.figures = Dictionary(uniqueKeysWithValues: AttentionKind.allCases.map {
-            ($0, figures[$0] ?? .loading)
-        })
+        self.figures = Dictionary(
+            uniqueKeysWithValues: AttentionKind.allCases.map {
+                ($0, figures[$0] ?? .loading)
+            })
     }
 
     /// The queues with something in them, in ``AttentionKind``'s order.

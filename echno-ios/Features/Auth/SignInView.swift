@@ -61,11 +61,14 @@ struct SignInView: View {
         // worked. Started here, after the sheet has gone, and not from the
         // sheet: the browser presents over the window of the view that asks,
         // and a view on its way out of its window is not one to present from.
-        .sheet(isPresented: $showRegister, onDismiss: {
-            guard signInAfterRegistering else { return }
-            signInAfterRegistering = false
-            signIn()
-        }) {
+        .sheet(
+            isPresented: $showRegister,
+            onDismiss: {
+                guard signInAfterRegistering else { return }
+                signInAfterRegistering = false
+                signIn()
+            }
+        ) {
             RegisterView(onRegistered: { signInAfterRegistering = true })
                 .environment(session)
                 .tint(Echno.primary)
@@ -117,7 +120,7 @@ struct SignInView: View {
                     stops: [
                         .init(color: Echno.background.opacity(0.85), location: 0),
                         .init(color: Echno.background.opacity(0.6), location: 0.45),
-                        .init(color: .clear, location: 0.7)
+                        .init(color: .clear, location: 0.7),
                     ],
                     startPoint: .top,
                     endPoint: .bottom

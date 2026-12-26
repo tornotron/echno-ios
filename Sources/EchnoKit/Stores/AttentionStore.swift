@@ -78,16 +78,17 @@ public final class AttentionStore {
         let result = await Self.figure(kind, from: loader)
         guard generation == self.generation else { return }
         let current = attention.figures[kind]
-        let next: AttentionFigure? = switch result {
-        case .success(let count):
-            .ready(count)
-        case .failure(let error) where ProjectStore.isCancellation(error):
-            nil
-        case .failure(let error) where (error as? APIError)?.status == 403:
-            .noAccess
-        case .failure:
-            if keep, case .ready = current { nil } else { .failed }
-        }
+        let next: AttentionFigure? =
+            switch result {
+            case .success(let count):
+                .ready(count)
+            case .failure(let error) where ProjectStore.isCancellation(error):
+                nil
+            case .failure(let error) where (error as? APIError)?.status == 403:
+                .noAccess
+            case .failure:
+                if keep, case .ready = current { nil } else { .failed }
+            }
         if let next { attention = attention.with(kind, next) }
     }
 
@@ -97,11 +98,12 @@ public final class AttentionStore {
         from loader: any AttentionLoading
     ) async -> Result<Int, any Error> {
         do {
-            let count = switch kind {
-            case .leaveApprovals: try await loader.pendingLeaveApprovals()
-            case .attendanceApprovals: try await loader.pendingAttendanceApprovals()
-            case .expiringDocuments: try await loader.expiringDocuments(withinDays: Attention.expiringWithinDays)
-            }
+            let count =
+                switch kind {
+                case .leaveApprovals: try await loader.pendingLeaveApprovals()
+                case .attendanceApprovals: try await loader.pendingAttendanceApprovals()
+                case .expiringDocuments: try await loader.expiringDocuments(withinDays: Attention.expiringWithinDays)
+                }
             return .success(count)
         } catch {
             return .failure(error)

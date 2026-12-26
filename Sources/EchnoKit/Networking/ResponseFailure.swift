@@ -58,8 +58,9 @@ struct ResponseFailure: Sendable {
         var message = messages[status] ?? Self.message(for: status)
         let problem: Components.Schemas.ProblemDetail? = if let body { await Self.problem(in: body) } else { nil }
         if showsDetail.contains(status),
-           let detail = problem?.detail?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !detail.isEmpty {
+            let detail = problem?.detail?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !detail.isEmpty
+        {
             message = detail
         }
         if let problem, let diagnosis = Self.diagnosis(of: problem) {
