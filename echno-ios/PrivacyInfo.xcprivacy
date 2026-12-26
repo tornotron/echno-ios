@@ -13,15 +13,25 @@
 	check-in will add a photo and a location. AppStoreMetadataTests holds the
 	shape and the registration fields.
 
-	No required-reason APIs: the app target and EchnoKit call none
-	(UserDefaults, file timestamps, system boot time, disk space, keyboards).
+	One required-reason API: UserDefaults, for the app's own preferences
+	(CA92.1). None of the others: file timestamps, system boot time, disk
+	space, keyboards.
 	-->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>

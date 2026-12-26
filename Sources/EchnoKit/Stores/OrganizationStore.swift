@@ -43,14 +43,18 @@ public final class OrganizationStore {
     public private(set) var error: (any Error)?
 
     private let loader: any OrganizationLoading
+    private let last: (any LastOrganizationKeeping)?
 
     /// Bumped by every load and by every write that does not come from one
     /// (``clear()``), so a load that has been overtaken cannot
     /// write its result afterwards — the rule ``UserStore`` follows.
     private var generation = 0
 
-    public init(loader: any OrganizationLoading) {
+    /// - Parameter last: Where the choice is kept for the next launch. `nil`
+    ///   keeps nothing: previews and most tests.
+    public init(loader: any OrganizationLoading, last: (any LastOrganizationKeeping)? = nil) {
         self.loader = loader
+        self.last = last
     }
 
     /// Loads the memberships if they have not been loaded already.
@@ -96,7 +100,7 @@ public final class OrganizationStore {
             selected = Organization.selection(
                 from: loaded,
                 preferring: preferred,
-                keeping: selected?.id
+                keeping: selected?.id ?? last?.load()
             )
         case .failure(let failure):
             error = failure
@@ -111,6 +115,7 @@ public final class OrganizationStore {
     public func select(id: Int64) {
         guard let match = organizations.first(where: { $0.id == id }) else { return }
         selected = match
+        last?.save(match.id)
     }
 
     /// Drops everything, and invalidates any load still in flight.
@@ -119,6 +124,7 @@ public final class OrganizationStore {
     /// after the next sign-in would repopulate the previous user's tenants.
     public func clear() {
         invalidateLoadInFlight()
+        last?.save(nil)
         organizations = []
         selected = nil
         error = nil

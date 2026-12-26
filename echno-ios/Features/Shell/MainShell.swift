@@ -12,6 +12,9 @@ import EchnoKit
 struct MainShell: View {
 
     @State private var selection = MainTab.initial
+    /// The tabs opened so far. A tab is built the first time it is shown, so a
+    /// launch loads Home alone, and is kept from then on.
+    @State private var opened: Set<MainTab> = [.initial]
     @State private var style = MainNavigationStyle.bar
     /// The home indicator's inset: 0 on a phone with a Home button.
     @State private var homeIndicator: CGFloat = 0
@@ -55,11 +58,11 @@ struct MainShell: View {
         style == .bar ? MainTabBar.height(homeIndicator: homeIndicator) : 0
     }
 
-    /// All five, stacked, with only the selected one visible, touchable and
-    /// read by VoiceOver.
+    /// The tabs opened so far, stacked, with only the selected one visible,
+    /// touchable and read by VoiceOver.
     private var tabs: some View {
         ZStack {
-            ForEach(MainTab.allCases) { tab in
+            ForEach(MainTab.allCases.filter { opened.contains($0) || $0 == selection }) { tab in
                 let isSelected = tab == selection
                 root(for: tab)
                     .opacity(isSelected ? 1 : 0)
@@ -67,6 +70,7 @@ struct MainShell: View {
                     .accessibilityHidden(!isSelected)
             }
         }
+        .onChange(of: selection) { _, tab in opened.insert(tab) }
     }
 
     @ViewBuilder
