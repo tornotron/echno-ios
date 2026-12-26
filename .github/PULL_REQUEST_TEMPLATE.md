@@ -21,6 +21,8 @@
 
 ## Checklist
 
+- [ ] At most 1,500 changed lines (2,500 is the limit) and 30 commits
+- [ ] Every commit has one purpose and works on its own
 - [ ] Tests written first, for every behavior change
 - [ ] No generated types in the app target; new operations pinned to their paths
 - [ ] Mobile operations used, or the web one explained with a `TODO(echno-backend#…)`
