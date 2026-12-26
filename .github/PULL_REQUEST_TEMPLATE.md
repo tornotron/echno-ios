@@ -31,6 +31,7 @@
 - [ ] Works with VoiceOver and larger text (labels, headers, combined elements)
 - [ ] Titles, labels and buttons in Title Case; body, helper text and messages in sentence case
 - [ ] No secrets, tokens or personal data in code, logs or screenshots
+- [ ] `CHANGELOG.md` has a line, if people will notice the change
 - [ ] README or CONTRIBUTING.md updated if setup or conventions changed
 
 ## Notes for reviewers

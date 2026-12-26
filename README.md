@@ -141,4 +141,5 @@ module.
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and commit rules, the checks and the review
-process. Report security issues as described in [SECURITY.md](SECURITY.md), not in public issues.
+process. [CHANGELOG.md](CHANGELOG.md) lists what people will notice in the next version. Report
+security issues as described in [SECURITY.md](SECURITY.md), not in public issues.
