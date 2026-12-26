@@ -63,6 +63,19 @@ private struct FailingCredentials: APICredentialProvider {
     func currentOrganizationID() async -> Int64? { nil }
 }
 
+/// Switches organization while a token is being renewed, as a tap in Switch
+/// Workspace does when it lands during the renewal.
+private actor SwitchingCredentials: APICredentialProvider {
+    private var organizationID: Int64 = 1
+
+    func accessToken() async throws -> String {
+        organizationID = 2
+        return "test-token"
+    }
+    func accessToken(replacing refused: String) async throws -> String { "test-token" }
+    func currentOrganizationID() async -> Int64? { organizationID }
+}
+
 @Suite("Authentication middleware")
 struct AuthenticationMiddlewareTests {
 
@@ -131,6 +144,16 @@ struct AuthenticationMiddlewareTests {
         let request = try #require(await send(operationID: "UserControllerWeb_getCurrentUser", credentials: credentials))
         #expect(request.headerFields[.authorization] == "Bearer test-token")
         #expect(request.headerFields[.xOrganizationID] == nil)
+    }
+
+    @Test("A request is sent to the organization it was begun in")
+    func keepsItsOrganization() async throws {
+        // Waiting for the token can take a second or more on a poor network.
+        // A switch in that time must not redirect a save already made.
+        let request = try #require(
+            await send(operationID: "NotificationController_markAllAsRead", credentials: SwitchingCredentials())
+        )
+        #expect(request.headerFields[.xOrganizationID] == "1")
     }
 
     @Test("A failed refresh surfaces as an auth error, not a silent 401 later")

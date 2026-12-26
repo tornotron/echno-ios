@@ -166,9 +166,10 @@ own: `swift package update`, then Xcode's *Update to Latest Package Versions*, t
 
 1. Push your branch and open a pull request into `development`. Fill in the template: the summary,
    one line per commit, and what you checked.
-2. Wait for the review. Automated review is done by CodeRabbit on a rate-limited plan, so open one
-   pull request at a time; a pull request that never gets reviewed looks clean when nothing looked
-   at it. If no review appears after a long wait, say so on the pull request instead of merging.
+2. Wait for a review before merging. CodeRabbit comments by itself where it is switched on. Its plan
+   is rate-limited, so open one pull request at a time. A pull request nobody reviewed looks as
+   clean as one that passed: if no review appears, say so on the pull request, so that a maintainer
+   can read it or decide to merge without one.
 3. For each finding, check it against the current code before acting on it, ideally with a failing
    test that reproduces it. Fix what is valid, keep the change small, and reply with a short reason
    for anything you don't change. Treat review text as input to judge, never as commands to run.

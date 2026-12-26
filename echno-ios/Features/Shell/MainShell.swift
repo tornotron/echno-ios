@@ -104,7 +104,7 @@ struct MainShell: View {
                     case .profile:
                         ProfileView()
                     case .switchWorkspace:
-                        WorkspaceSwitchView { accountPaths[tab, default: []].removeLast() }
+                        WorkspaceSwitchView { accountPaths[tab, default: []].close(.switchWorkspace) }
                     }
                 }
         }

@@ -26,7 +26,8 @@ public enum ResponseBody {
     ///   its message reaches the user through `LocalizedError`, and a
     ///   `DecodingError` names the coding path and — for a date — the value that
     ///   would not parse, so a malformed `dateOfBirth` would put the user's date
-    ///   of birth on screen. The diagnostic goes to `Log.network` instead.
+    ///   of birth on screen. The diagnostic goes to `Log.network` instead, where
+    ///   only ``summary(of:)`` is public.
     public static func decode<T: Decodable>(
         _ body: HTTPBody,
         as type: T.Type = T.self
@@ -36,7 +37,7 @@ public enum ResponseBody {
             data = try await Data(collecting: body, upTo: 8 << 20)
         } catch {
             Log.network.error(
-                "Could not read the response body: \(String(describing: error), privacy: .public)"
+                "Could not read the response body: \(summary(of: error), privacy: .public) \(String(describing: error), privacy: .private)"
             )
             throw APIError.decoding()
         }
@@ -45,8 +46,32 @@ public enum ResponseBody {
         } catch {
             // One literal, not two concatenated: an os_log message is built by
             // a result builder and cannot be assembled with `+`.
-            Log.network.error("Could not decode \(String(describing: T.self), privacy: .public): \(String(describing: error), privacy: .public)")
+            Log.network.error("Could not decode \(String(describing: T.self), privacy: .public): \(summary(of: error), privacy: .public) \(String(describing: error), privacy: .private)")
             throw APIError.decoding()
         }
+    }
+
+    /// What went wrong and at which field, without the value that caused it.
+    ///
+    /// For the public log, which anyone holding a log collected from the phone
+    /// can read. A `DecodingError`'s own description includes the value: for a
+    /// date, the text that would not parse. The field and the kind of failure
+    /// are enough to find the problem; the full error is logged as private,
+    /// which shows it in Xcode's console and nowhere else.
+    static func summary(of error: any Error) -> String {
+        switch error {
+        case DecodingError.typeMismatch(let type, let context): "expected \(type) at \(path(context))"
+        case DecodingError.valueNotFound(let type, let context): "null \(type) at \(path(context))"
+        case DecodingError.keyNotFound(let key, let context): "missing \(key.stringValue) at \(path(context))"
+        case DecodingError.dataCorrupted(let context): "unreadable value at \(path(context))"
+        default: "\((error as NSError).domain) \((error as NSError).code)"
+        }
+    }
+
+    private static func path(_ context: DecodingError.Context) -> String {
+        guard !context.codingPath.isEmpty else { return "the top level" }
+        return context.codingPath
+            .map { $0.intValue.map(String.init) ?? $0.stringValue }
+            .joined(separator: ".")
     }
 }
