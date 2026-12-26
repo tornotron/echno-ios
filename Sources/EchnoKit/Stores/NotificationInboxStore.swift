@@ -112,7 +112,20 @@ public final class NotificationInboxStore {
         self.pageSize = pageSize
     }
 
+    /// An inbox with nothing in it, for a window's own filter. It keeps the
+    /// same unread count.
+    func emptyCopy() -> NotificationInboxStore {
+        NotificationInboxStore(loader: loader, unread: unread, pageSize: pageSize)
+    }
+
     // MARK: Loading
+
+    /// Sets the filter a window was left on, before its first load. Does
+    /// nothing once a load has started.
+    public func restore(_ filter: NotificationFilter) {
+        guard !hasLoaded, !isLoading else { return }
+        self.filter = filter
+    }
 
     /// Loads the first page unless it has been loaded or is on its way, and
     /// the unread count unless it is fresh. Safe to call from `.task`.

@@ -59,6 +59,12 @@ public final class ProjectStore {
         self.pageSize = pageSize
     }
 
+    /// A store with nothing in it that reads from the same place, for a
+    /// window's own search.
+    func emptyCopy() -> ProjectStore {
+        ProjectStore(loader: loader, pageSize: pageSize)
+    }
+
     /// Loads the first page, unless it has been loaded or is on its way.
     /// Safe to call from every view's `.task`.
     public func load() async {

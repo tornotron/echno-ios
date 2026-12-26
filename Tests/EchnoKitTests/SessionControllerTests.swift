@@ -353,6 +353,60 @@ struct SessionControllerTests {
         #expect(!session.projects.projects.isEmpty)
     }
 
+    // MARK: Windows
+
+    @Test("Two windows search on their own")
+    func windowsSearchAlone() async {
+        let session = makeSession()
+        await session.loadWorkspace()
+        let left = session.makeProjectList(), right = session.makeProjectList()
+        await left.search("tower")
+        await right.load()
+        #expect(left.query == "tower")
+        #expect(right.query.isEmpty)
+    }
+
+    @Test("Reading a notification in one window lowers the count in both")
+    func windowsShareTheCount() async {
+        let session = makeSession()
+        await session.loadWorkspace()
+        let left = session.makeInbox(), right = session.makeInbox()
+        await left.load()
+        #expect(right.unread.count == 1)
+        await left.markAsRead(1)
+        #expect(right.unread.count == 0)
+    }
+
+    @Test("Switching organization empties every window's lists, and so does signing out")
+    func switchingEmptiesEveryWindow() async {
+        let session = makeSession(organizations: [.fixture(id: 1), .fixture(id: 2)])
+        await session.loadWorkspace()
+        await session.select(organization: 1)
+        let list = session.makeProjectList(), inbox = session.makeInbox()
+        await list.search("tower")
+        await inbox.load()
+
+        await session.select(organization: 2)
+
+        #expect(list.projects.isEmpty && list.query.isEmpty)
+        #expect(inbox.notifications.isEmpty)
+
+        await list.load()
+        await session.signOut()
+        #expect(list.projects.isEmpty)
+    }
+
+    @Test("A window's inbox opens on the filter it was left on")
+    func inboxRestoresItsFilter() async {
+        let session = makeSession()
+        let inbox = session.makeInbox()
+        inbox.restore(.unread)
+        await inbox.load()
+        #expect(inbox.filter == .unread)
+        inbox.restore(.all)
+        #expect(inbox.filter == .unread)
+    }
+
     // MARK: Registering
 
     @Test("Registering hands the draft to the registration service")

@@ -16,6 +16,7 @@ struct NotificationListView: View {
     @Environment(NotificationInboxStore.self) private var store
     @Environment(UnreadNotificationStore.self) private var unread
     @Environment(OrganizationStore.self) private var organizations
+    @Environment(\.windowFilters) private var filters
 
     /// How many cards before the end the next page is asked for.
     private static let loadAhead = 5
@@ -54,6 +55,7 @@ struct NotificationListView: View {
             await Task { await store.reload() }.value
         }
         .task(id: organizations.selected?.id) {
+            store.restore(filters.wrappedValue.notificationFilter)
             await store.load()
         }
     }
@@ -68,7 +70,10 @@ struct NotificationListView: View {
         HStack(spacing: Echno.Space.md) {
             Picker("Show", selection: Binding(
                 get: { store.filter },
-                set: { filter in Task { await store.select(filter) } }
+                set: { filter in
+                    filters.wrappedValue.unreadOnly = filter == .unread
+                    Task { await store.select(filter) }
+                }
             )) {
                 ForEach(NotificationFilter.allCases, id: \.self) { filter in
                     Text(filter.title).tag(filter)

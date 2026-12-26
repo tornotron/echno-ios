@@ -13,6 +13,7 @@ struct PortfolioSections: View {
     @Environment(PortfolioStore.self) private var store
     @Environment(IssueCountStore.self) private var issues
     @Environment(\.selectTab) private var selectTab
+    @Environment(\.windowFilters) private var filters
 
     /// Which list the picker sheet offers, while it is open.
     @State private var picking: ScopePicker.Mode?
@@ -21,18 +22,20 @@ struct PortfolioSections: View {
     private static let overviewLength = 3
 
     var body: some View {
-        if let portfolio = store.portfolio, let summary = store.summary {
+        if let portfolio = store.portfolio {
+            let scope = filters.wrappedValue.scope(in: portfolio)
+            let summary = portfolio.summary(for: scope)
             VStack(alignment: .leading, spacing: Echno.Space.lg) {
-                ScopeSelector(scope: store.scope, selectAll: { store.select(.all) }, pick: { picking = $0 })
-                if store.scope != .all {
-                    ScopeBanner(portfolio: portfolio, scope: store.scope, change: { picking = $0 })
+                ScopeSelector(scope: scope, selectAll: { filters.wrappedValue.homeScope = .all }, pick: { picking = $0 })
+                if scope != .all {
+                    ScopeBanner(portfolio: portfolio, scope: scope, change: { picking = $0 })
                 }
                 // Reloading figures already shown.
                 if store.isLoading {
                     UpdatingIndicator()
                 }
-                StatCards(summary: summary, issues: issues.counts(for: store.scope))
-                if portfolio.isPartial, store.scope == .all {
+                StatCards(summary: summary, issues: issues.counts(for: scope))
+                if portfolio.isPartial, scope == .all {
                     Text("Figures cover the newest \(portfolio.projects.count) of \(portfolio.totalCount) projects.")
                         .font(.footnote)
                         .foregroundStyle(Echno.mutedForeground)
@@ -44,8 +47,8 @@ struct PortfolioSections: View {
                 )
             }
             .sheet(item: $picking) { mode in
-                ScopePicker(mode: mode, portfolio: portfolio, selected: store.scope) { scope in
-                    store.select(scope)
+                ScopePicker(mode: mode, portfolio: portfolio, selected: scope) { chosen in
+                    filters.wrappedValue.homeScope = chosen
                     picking = nil
                 }
             }

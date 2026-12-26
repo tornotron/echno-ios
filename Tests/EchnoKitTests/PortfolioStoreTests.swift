@@ -89,61 +89,6 @@ struct PortfolioStoreTests {
         #expect(store.error != nil)
     }
 
-    // MARK: Scope
-
-    @Test("The figures start by covering every project")
-    func scopeStartsAtAll() {
-        #expect(PortfolioStore(loader: ScriptedPortfolio()).scope == .all)
-    }
-
-    @Test("Choosing a project scopes the figures to it")
-    func choosesAProject() async {
-        let store = PortfolioStore(loader: ScriptedPortfolio(.success(page([1, 2], total: 2))))
-        await store.load()
-        store.select(.project(2))
-        #expect(store.scope == .project(2))
-        #expect(store.summary?.projectCount == 1)
-    }
-
-    @Test("A project that is not in the portfolio cannot be chosen")
-    func refusesAStranger() async {
-        let store = PortfolioStore(loader: ScriptedPortfolio(.success(page([1], total: 1))))
-        await store.load()
-        store.select(.project(99))
-        #expect(store.scope == .all)
-    }
-
-    @Test("A reload that no longer has the chosen project goes back to every project")
-    func goneScopeFallsBack() async {
-        let loader = ScriptedPortfolio(.success(page([1, 2], total: 2)), .success(page([1], total: 1)))
-        let store = PortfolioStore(loader: loader)
-        await store.load()
-        store.select(.project(2))
-        await store.reload()
-        #expect(store.scope == .all)
-    }
-
-    @Test("A reload that still has the chosen project keeps it")
-    func keptScopeStays() async {
-        let loader = ScriptedPortfolio(.success(page([1, 2], total: 2)), .success(page([1, 2], total: 2)))
-        let store = PortfolioStore(loader: loader)
-        await store.load()
-        store.select(.project(2))
-        await store.reload()
-        #expect(store.scope == .project(2))
-    }
-
-    @Test("Clearing goes back to every project")
-    func clearResetsScope() async {
-        // The next organization's figures must not open on a project id that
-        // belonged to the previous one.
-        let store = PortfolioStore(loader: ScriptedPortfolio(.success(page([1, 2], total: 2))))
-        await store.load()
-        store.select(.project(2))
-        store.clear()
-        #expect(store.scope == .all)
-    }
-
     @Test("A load that was running when the store was cleared cannot refill it")
     func clearDiscardsALoadInFlight() async {
         // The previous organization's figures arriving after a switch.

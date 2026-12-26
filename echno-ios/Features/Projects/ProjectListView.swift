@@ -21,9 +21,7 @@ struct ProjectListView: View {
     @Environment(ProjectStore.self) private var store
     @Environment(PortfolioStore.self) private var portfolio
     @Environment(OrganizationStore.self) private var organizations
-    @State private var searchText = ""
-    /// The status filter; `nil` for every project.
-    @State private var status: ProjectStatus?
+    @Environment(\.windowFilters) private var filters
     @FocusState private var isSearching: Bool
     @Environment(\.searchRequests) private var searchRequests
 
@@ -31,15 +29,19 @@ struct ProjectListView: View {
     /// usually there before the list runs out.
     private static let loadAhead = 5
 
+    private var searchText: String { filters.wrappedValue.projectSearch }
+    /// The status filter; `nil` for every project.
+    private var status: ProjectStatus? { filters.wrappedValue.projectStatus }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Echno.Space.lg) {
                 TopBar(title: "Projects") { AccountButton() }
                 if let loaded = portfolio.portfolio, !loaded.projects.isEmpty {
-                    StatusFilters(portfolio: loaded, selected: $status)
+                    StatusFilters(portfolio: loaded, selected: filters.projectStatus)
                         .padding(.horizontal, -Echno.Space.xl)
                 }
-                SearchField(text: $searchText, prompt: "Search projects")
+                SearchField(text: filters.projectSearch, prompt: "Search projects")
                     .focused($isSearching)
                 if let status {
                     filtered(status)
@@ -73,9 +75,8 @@ struct ProjectListView: View {
         }
         // Keyed on the organization: a switch clears both stores, and this
         // asks for the new organization's first page and its counts. The
-        // filter goes too: the next organization may have no such projects.
+        // window's search and filter are per organization, so go too.
         .task(id: organizations.selected?.id) {
-            status = nil
             async let list: Void = store.load()
             async let counts: Void = portfolio.load()
             _ = await (list, counts)

@@ -20,6 +20,10 @@ struct HomeView: View {
     @Environment(UserStore.self) private var store
     @Environment(OrganizationStore.self) private var organizations
     @Environment(\.selectTab) private var selectTab
+    @Environment(\.windowFilters) private var filters
+
+    /// The project or site this window's figures cover.
+    private var scope: PortfolioScope { filters.wrappedValue.scope(in: portfolio.portfolio) }
 
     var body: some View {
         ScrollView {
@@ -63,7 +67,7 @@ struct HomeView: View {
                 async let bell: Void = unread.reload()
                 await portfolio.reload()
                 if let loaded = portfolio.portfolio {
-                    await issues.reload(portfolio.scope, in: loaded)
+                    await issues.reload(scope, in: loaded)
                 }
                 await needs
                 await bell
@@ -87,9 +91,13 @@ struct HomeView: View {
         // The issue count follows the figures: whenever the scope changes,
         // or a portfolio arrives, for a new organization or after a switch.
         // A scope already counted is not asked for again.
-        .task(id: IssueCountKey(organization: organizations.selected?.id, scope: portfolio.scope, isLoaded: portfolio.portfolio != nil)) {
+        // Another window's refresh can drop this scope's count; asked again.
+        .task(id: IssueCountKey(
+            organization: organizations.selected?.id, scope: scope,
+            isLoaded: portfolio.portfolio != nil, isCounted: issues.counts(for: scope) != nil
+        )) {
             guard let loaded = portfolio.portfolio else { return }
-            await issues.load(portfolio.scope, in: loaded)
+            await issues.load(scope, in: loaded)
         }
     }
 
@@ -98,6 +106,7 @@ struct HomeView: View {
         let organization: Int64?
         let scope: PortfolioScope
         let isLoaded: Bool
+        let isCounted: Bool
     }
 
     /// The bell, opening Notifications, with an amber dot while anything is

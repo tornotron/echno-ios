@@ -11,7 +11,13 @@ import EchnoKit
 /// bar or the rail is showing, so rotating an iPad does not reset them either.
 struct MainShell: View {
 
+    @Environment(SessionController.self) private var session
+    @Environment(UserStore.self) private var users
+    @Environment(OrganizationStore.self) private var organizations
     @State private var selection = MainTab.initial
+    /// This window's own lists, and its searches and filters.
+    @State private var stores = WindowStores()
+    @SceneStorage("windowFilters") private var storedFilters = ""
     /// The tabs opened so far. A tab is built the first time it is shown, so a
     /// launch loads Home alone, and is kept from then on.
     @State private var opened: Set<MainTab> = [.initial]
@@ -53,7 +59,21 @@ struct MainShell: View {
             proxy.safeAreaInsets.bottom
         } action: { homeIndicator = $0 }
         .environment(\.searchRequests, searchRequests)
+        .environment(\.windowFilters, filters)
+        // Over the session's own, so each window searches on its own.
+        .environment(stores.projects(from: session))
+        .environment(stores.notifications(from: session))
         .focusedSceneValue(\.shellActions, ShellActions(select: { selection = $0 }, searchProjects: searchProjects))
+    }
+
+    private var filters: Binding<WindowFilters> {
+        let owner = "\(users.currentUser?.id ?? 0)/\(organizations.selected?.id ?? 0)"
+        // Read here, so that a change redraws this view.
+        _ = storedFilters
+        return Binding(
+            get: { WindowFilters(stored: storedFilters, owner: owner) },
+            set: { storedFilters = $0.stored }
+        )
     }
 
     /// Opens the Projects tab at its list, with the cursor in its search.

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where a project stands. The backend's `status`.
-public enum ProjectStatus: String, CaseIterable, Sendable, Hashable {
+public enum ProjectStatus: String, CaseIterable, Sendable, Hashable, Codable {
     case open
     case upcoming
     case approved
