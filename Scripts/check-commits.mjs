@@ -34,6 +34,10 @@ const TOOL = [
 // "Closes #12", "Refs #12", or an issue of another repository: "Refs tornotron/echno-backend#12".
 const ISSUE = /\b(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?):? ([\w.-]+\/[\w.-]+)?#\d+/i;
 
+// The only files of a release, see "Versions" in CONTRIBUTING.md.
+const PROJECT = 'echno-ios.xcodeproj/project.pbxproj';
+const RELEASE_FILES = [PROJECT, 'CHANGELOG.md'];
+
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28 });
 
 /** Lists the files of a diff with their changed lines. A rename counts only the lines that changed. */
@@ -150,6 +154,54 @@ function checkCommit(messageFile) {
   return result.level !== 'error';
 }
 
+/** Compares two versions such as 0.10.0 and 0.9.1. Returns a positive number if `a` is newer. */
+function compareVersions(a, b) {
+  const [left, right] = [a, b].map((version) => version.split('.').map(Number));
+  return left[0] - right[0] || left[1] - right[1] || left[2] - right[2];
+}
+
+/** The different values of MARKETING_VERSION in the Xcode project. There should be only one. */
+function versionsAt(ref) {
+  const project = git('show', `${ref}:${PROJECT}`);
+  const values = [...project.matchAll(/MARKETING_VERSION = "?([^";]+)"?;/g)].map((match) => match[1]);
+  return [...new Set(values)].sort();
+}
+
+/** The newest release that `ref` contains, or nothing before the first one. */
+function lastRelease(ref) {
+  const tags = git('tag', '--list', 'v*', '--merged', ref).split('\n');
+  const versions = tags.map((tag) => tag.slice(1)).filter((name) => /^\d+\.\d+\.\d+$/.test(name));
+  return versions.sort(compareVersions).at(-1);
+}
+
+/** Returns what is wrong with a changed version number, or nothing if all is well. */
+function judgeVersion(base, head) {
+  const start = git('merge-base', base, head).trim();
+  const [before, after] = [versionsAt(start), versionsAt(head)];
+  if (before.join() === after.join()) return undefined;
+  if (after.length !== 1) return `the configurations differ: ${after.join(', ')}`;
+
+  const [version] = after;
+  if (!/^\d+\.\d+\.\d+$/.test(version)) return `${version} is not a number such as 0.2.0`;
+  const last = lastRelease(start);
+  if (last && compareVersions(version, last) <= 0) return `${version} does not follow ${last}`;
+
+  const others = git('diff', '--name-only', `${start}..${head}`)
+    .split('\n')
+    .filter((path) => path && !RELEASE_FILES.includes(path));
+  if (others.length > 0) {
+    return `the number changes only in a release of its own, without ${others[0]}`;
+  }
+  const heading = new RegExp(
+    `^## \\[${version.replaceAll('.', '\\.')}\\] - \\d{4}-\\d{2}-\\d{2}$`,
+    'm',
+  );
+  if (!heading.test(git('show', `${head}:CHANGELOG.md`))) {
+    return `CHANGELOG.md needs the heading "## [${version}] - <date>"`;
+  }
+  return undefined;
+}
+
 function checkPullRequest(base, head) {
   let ok = true;
   const say = (level, text) => {
@@ -198,6 +250,8 @@ function checkPullRequest(base, head) {
   const tool = findTool(process.env.PR_TEXT ?? '');
   if (tool) say('error', `The text names a tool: ${tool.trim()}`);
 
+  const problem = judgeVersion(base, head);
+  if (problem) say('error', `Version: ${problem}.`);
   return ok;
 }
 
