@@ -131,7 +131,7 @@ Sources/EchnoKit/     domain types, mapping, services, stores, sign-in; no UI
 Sources/EchnoAPI/     the generated API client
 Tests/EchnoKitTests/  the test suite
 Config/               build settings for each environment
-Scripts/              client generation and the live smoke test
+Scripts/              client generation, the live smoke test and checks
 ```
 
 Dependencies point one way: the app uses EchnoKit, and EchnoKit uses EchnoAPI. Generated types
