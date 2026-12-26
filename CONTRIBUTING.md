@@ -215,6 +215,11 @@ says how it is written.
 Older code has a few gaps. Whoever changes such a declaration closes its gap. Nobody needs to write
 comments for a whole file at once.
 
+```bash
+node Scripts/check-doc-comments.mjs          # what is missing in your change
+node Scripts/check-doc-comments.mjs --all    # what is missing anywhere
+```
+
 ## Dependencies
 
 Both `Package.resolved` files are committed lock files: the package's at the root and Xcode's in
