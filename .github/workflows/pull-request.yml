@@ -46,6 +46,11 @@ jobs:
       - name: Toolchain
         run: xcodebuild -version && swift --version
 
+      # The formatter that comes with Xcode, with the rules in .swift-format.
+      # Never Sources/EchnoAPI: the generator decides how that looks.
+      - name: Format
+        run: swift format lint --strict --recursive --parallel Sources/EchnoKit Tests echno-ios
+
       # The suite runs on macOS: EchnoKit is Foundation-only, so it needs no
       # simulator. --force-resolved-versions fails rather than resolving past
       # the committed Package.resolved.
