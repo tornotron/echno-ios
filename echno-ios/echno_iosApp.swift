@@ -11,6 +11,7 @@ struct EchnoApp: App {
 
     init() {
         NavigationBarAppearance.apply()
+        DiagnosticReports.shared.start()
     }
 
     var body: some Scene {

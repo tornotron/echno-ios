@@ -12,6 +12,7 @@ struct ProfileView: View {
     @Environment(UserStore.self) private var users
     @Environment(OrganizationStore.self) private var organizations
     @Environment(\.openURL) private var openURL
+    @State private var reports: [URL] = []
 
     var body: some View {
         Group {
@@ -25,6 +26,11 @@ struct ProfileView: View {
                                 .font(.footnote)
                                 .foregroundStyle(Echno.mutedForeground)
                                 .frame(maxWidth: .infinity)
+                        }
+                        if !reports.isEmpty {
+                            ShareLink("Share Crash Reports", items: reports)
+                                .font(.footnote.weight(.semibold))
+                                .frame(maxWidth: .infinity, minHeight: 44)
                         }
                     }
                     .frame(maxWidth: 640)
@@ -50,6 +56,7 @@ struct ProfileView: View {
         .navigationTitle("Profile")
         .navigationBarTitleDisplayMode(.inline)
         .task { await users.load() }
+        .onAppear { reports = DiagnosticReports.archive.reports() }
     }
 
     /// Who you are and where you work, on a card under the title.
