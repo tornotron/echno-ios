@@ -46,7 +46,7 @@ struct DependencyPinTests {
         return pins
     }
 
-    @Test("Xcode and SwiftPM pin every dependency to the same revision")
+    @Test("Xcode and SwiftPM agree on app dependency revisions")
     func lockFilesAgree() throws {
         let root = try repositoryRoot()
         let swiftPM = try pins(at: root.appending(path: "Package.resolved"))
@@ -54,10 +54,15 @@ struct DependencyPinTests {
             path: "echno-ios.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
         ))
 
-        #expect(!swiftPM.isEmpty)
-        #expect(Set(swiftPM.keys) == Set(xcode.keys))
-        for (identity, pin) in swiftPM {
-            #expect(xcode[identity] == pin, "\(identity): swift test uses \(pin), Xcode uses \(xcode[identity].map(String.init(describing:)) ?? "nothing")")
+        // Xcode can omit the generator and its transitive dependencies.
+        // Require the app graph and compare every pin Xcode actually uses.
+        let required: Set<String> = [
+            "swift-openapi-runtime", "swift-openapi-urlsession", "swift-http-types", "swift-collections"
+        ]
+        #expect(required.isSubset(of: xcode.keys))
+        #expect(swiftPM["swift-openapi-generator"] != nil)
+        for (identity, pin) in xcode {
+            #expect(swiftPM[identity] == pin, "Dependency mismatch for \(identity)")
         }
     }
 }

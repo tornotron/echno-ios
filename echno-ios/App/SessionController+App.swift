@@ -16,7 +16,7 @@ extension SessionController {
         make(
             configuration: EchnoConfiguration.keycloak,
             server: EchnoConfiguration.server,
-            store: KeychainTokenStore(),
+            store: KeychainTokenStore(account: EchnoConfiguration.environment.sessionAccount),
             browser: WebAuthenticationSessionPresenter.shared
         )
     }

@@ -95,6 +95,24 @@ struct SessionControllerTests {
         #expect(session.phase == .signedOut)
     }
 
+    @Test("A Keychain failure keeps sign-out retryable")
+    func signOutFailedLocally() async {
+        let session = makeSession(auth: FakeAuth(signOut: AuthError.keychain(-50)))
+        await session.signIn()
+        await session.signOut()
+        #expect(session.phase == .signedIn)
+        #expect(session.signOutFailed)
+    }
+
+    @Test("Workspace 401 offers sign-in again while a forbidden response does not")
+    func workspaceReauthentication() async {
+        for status in [401, 403, 500] {
+            let session = makeSession(user: .failure(APIError(message: "Rejected", status: status)))
+            await session.loadWorkspace()
+            #expect(session.workspaceUnauthorized == (status == 401))
+        }
+    }
+
     // MARK: A session that ends on its own
 
     @Test("An expired session tears down and says so")
