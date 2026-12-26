@@ -41,6 +41,26 @@ error.
 * Keep a branch current with `git rebase origin/development`, never by merging `development` into
   it. Pull requests are rebase-merged, and a merge commit on the branch can't be.
 
+## Size
+
+Small steps are easier to review, easier to test and easier to undo.
+
+| | Aim for | Limit |
+|---|---|---|
+| Commit | 300 changed lines in 10 files | 600 lines or 20 files |
+| Pull request | 1,500 changed lines | 2,500 lines or 30 commits |
+
+Changed lines are added plus deleted lines. The generated API client, both `Package.resolved` files,
+Xcode's `project.pbxproj` and deleted files don't count. A renamed file counts only the lines that
+changed inside it.
+
+A commit that can't be split, such as a rename across many files, gives the reason in a line of its
+own at the end of the message:
+
+```text
+Large-commit: rename the inspections module, no change in behavior
+```
+
 ## Commits
 
 After a rebase merge, your commits are exactly what `development` contains, so each one matters.
