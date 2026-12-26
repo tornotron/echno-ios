@@ -11,9 +11,11 @@ import Testing
 @Suite("Cancellation")
 struct CancellationTests {
 
-    @Test("A cancelled request is recognised as cancelled", arguments: [
-        URLError(.cancelled) as any Error, CancellationError(),
-    ])
+    @Test(
+        "A cancelled request is recognised as cancelled",
+        arguments: [
+            URLError(.cancelled) as any Error, CancellationError(),
+        ])
     func recognised(error: any Error) {
         #expect(APIError.from(error).isCancelled)
     }

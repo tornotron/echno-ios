@@ -26,8 +26,9 @@ struct PKCETests {
         // RFC 7636 §4.1: ALPHA / DIGIT / "-" / "." / "_" / "~". Anything else
         // has to be percent-encoded somewhere and will eventually be encoded
         // inconsistently between the authorize and token requests.
-        let allowed = CharacterSet(charactersIn:
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+        let allowed = CharacterSet(
+            charactersIn:
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
         let verifier = PKCE().verifier
         #expect(verifier.unicodeScalars.allSatisfy(allowed.contains))
     }
@@ -72,9 +73,10 @@ struct AuthorizationRequestTests {
     @Test("The URL targets Keycloak's authorization endpoint")
     func endpoint() throws {
         let url = configuration.authorizationURL(pkce: PKCE(), state: "abc")
-        #expect(url.absoluteString.hasPrefix(
-            "https://auth.echno.in/realms/echno-realm/protocol/openid-connect/auth?"
-        ))
+        #expect(
+            url.absoluteString.hasPrefix(
+                "https://auth.echno.in/realms/echno-realm/protocol/openid-connect/auth?"
+            ))
     }
 
     @Test("Every parameter Keycloak needs for a public PKCE client is present")
@@ -133,8 +135,9 @@ struct AuthorizationCallbackTests {
 
     @Test("A provider error is surfaced with its description")
     func providerError() {
-        let url = URL(string:
-            "com.tornotron.echno-ios://oauth/callback?error=access_denied&error_description=User%20said%20no&state=xyz")!
+        let url = URL(
+            string:
+                "com.tornotron.echno-ios://oauth/callback?error=access_denied&error_description=User%20said%20no&state=xyz")!
         #expect(throws: AuthError.provider("User said no")) {
             try AuthorizationCallback.code(from: url, expectedState: "xyz")
         }

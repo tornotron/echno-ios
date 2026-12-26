@@ -61,9 +61,10 @@ struct NcrListForInspection: View {
         self.module = module
         self.inspection = inspection
         let work = module.ncrWork
-        _store = State(initialValue: NcrListStore(filter: NcrFilter(inspectionID: inspection.id)) {
-            try await work.ncrs(page: $0, size: $1, filter: $2)
-        })
+        _store = State(
+            initialValue: NcrListStore(filter: NcrFilter(inspectionID: inspection.id)) {
+                try await work.ncrs(page: $0, size: $1, filter: $2)
+            })
     }
 
     var body: some View {

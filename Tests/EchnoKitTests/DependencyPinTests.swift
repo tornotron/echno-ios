@@ -50,14 +50,17 @@ struct DependencyPinTests {
     func lockFilesAgree() throws {
         let root = try repositoryRoot()
         let swiftPM = try pins(at: root.appending(path: "Package.resolved"))
-        let xcode = try pins(at: root.appending(
-            path: "echno-ios.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
-        ))
+        let xcode = try pins(
+            at: root.appending(
+                path: "echno-ios.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+            ))
 
         #expect(!swiftPM.isEmpty)
         #expect(Set(swiftPM.keys) == Set(xcode.keys))
         for (identity, pin) in swiftPM {
-            #expect(xcode[identity] == pin, "\(identity): swift test uses \(pin), Xcode uses \(xcode[identity].map(String.init(describing:)) ?? "nothing")")
+            #expect(
+                xcode[identity] == pin,
+                "\(identity): swift test uses \(pin), Xcode uses \(xcode[identity].map(String.init(describing:)) ?? "nothing")")
         }
     }
 }

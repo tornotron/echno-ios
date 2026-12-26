@@ -85,7 +85,7 @@ extension KeycloakConfiguration {
             URLQueryItem(name: "client_id", value: clientID),
             URLQueryItem(name: "code", value: code),
             URLQueryItem(name: "redirect_uri", value: redirectURI.absoluteString),
-            URLQueryItem(name: "code_verifier", value: verifier)
+            URLQueryItem(name: "code_verifier", value: verifier),
         ]
     }
 
@@ -94,7 +94,7 @@ extension KeycloakConfiguration {
         [
             URLQueryItem(name: "grant_type", value: "refresh_token"),
             URLQueryItem(name: "client_id", value: clientID),
-            URLQueryItem(name: "refresh_token", value: refreshToken)
+            URLQueryItem(name: "refresh_token", value: refreshToken),
         ]
     }
 
@@ -106,7 +106,7 @@ extension KeycloakConfiguration {
     public func endSessionForm(refreshToken: String) -> [URLQueryItem] {
         [
             URLQueryItem(name: "client_id", value: clientID),
-            URLQueryItem(name: "refresh_token", value: refreshToken)
+            URLQueryItem(name: "refresh_token", value: refreshToken),
         ]
     }
 }

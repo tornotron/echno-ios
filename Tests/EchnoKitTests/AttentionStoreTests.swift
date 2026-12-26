@@ -54,9 +54,10 @@ struct AttentionStoreTests {
     func counts() async {
         let store = AttentionStore(loader: ScriptedAttention(leave: .success(2), attendance: .success(1), documents: .success(4)))
         await store.load()
-        #expect(store.attention.figures == [
-            .leaveApprovals: .ready(2), .attendanceApprovals: .ready(1), .expiringDocuments: .ready(4),
-        ])
+        #expect(
+            store.attention.figures == [
+                .leaveApprovals: .ready(2), .attendanceApprovals: .ready(1), .expiringDocuments: .ready(4),
+            ])
     }
 
     @Test("Documents are counted a week ahead")

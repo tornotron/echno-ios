@@ -100,14 +100,16 @@ struct MenuTests {
 
     @Test("A group lists its places in the order they are declared")
     func groupOrder() {
-        #expect(MenuFeature.features(in: .workspace) == [
-            .people, .assets, .materials, .procurement, .inspections, .documents, .compliance, .finance
-        ])
+        #expect(
+            MenuFeature.features(in: .workspace) == [
+                .people, .assets, .materials, .procurement, .inspections, .documents, .compliance, .finance,
+            ])
         #expect(MenuFeature.features(in: .reporting) == [.reports, .approvals])
         #expect(MenuFeature.features(in: .myEchno) == [.tasks, .saved, .offline])
-        #expect(MenuFeature.features(in: .settings) == [
-            .notificationSettings, .security, .companySettings, .help, .about
-        ])
+        #expect(
+            MenuFeature.features(in: .settings) == [
+                .notificationSettings, .security, .companySettings, .help, .about,
+            ])
     }
 
     @Test("Every place but Settings is in exactly one group")

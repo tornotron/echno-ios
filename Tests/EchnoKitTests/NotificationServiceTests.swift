@@ -142,13 +142,15 @@ struct NotificationServiceTests {
 @Suite("Notification endpoints")
 struct NotificationEndpointTests {
 
-    @Test("Each notification operation the app calls is pinned to its mobile path", arguments: [
-        ("NotificationController_getNotifications", "/api/v1/notifications"),
-        ("NotificationController_getUnreadNotifications", "/api/v1/notifications/unread"),
-        ("NotificationController_getUnreadCount", "/api/v1/notifications/unread-count"),
-        ("NotificationController_markAsRead", "/api/v1/notifications/{notificationId}/read"),
-        ("NotificationController_markAllAsRead", "/api/v1/notifications/mark-all-read"),
-    ])
+    @Test(
+        "Each notification operation the app calls is pinned to its mobile path",
+        arguments: [
+            ("NotificationController_getNotifications", "/api/v1/notifications"),
+            ("NotificationController_getUnreadNotifications", "/api/v1/notifications/unread"),
+            ("NotificationController_getUnreadCount", "/api/v1/notifications/unread-count"),
+            ("NotificationController_markAsRead", "/api/v1/notifications/{notificationId}/read"),
+            ("NotificationController_markAllAsRead", "/api/v1/notifications/mark-all-read"),
+        ])
     func pinned(operationID: String, path: String) throws {
         #expect(try OpenAPIDocumentFixture.load().path(forOperation: operationID) == path)
     }
@@ -165,8 +167,9 @@ struct NotificationEndpointTests {
         let url = try #require(await transport.recordedURL())
         let components = try #require(URLComponents(string: url))
         #expect(components.path == "/api/v1/notifications/unread")
-        #expect(Set(components.queryItems ?? []) == [
-            URLQueryItem(name: "pageNo", value: "1"), URLQueryItem(name: "pageSize", value: "20"),
-        ])
+        #expect(
+            Set(components.queryItems ?? []) == [
+                URLQueryItem(name: "pageNo", value: "1"), URLQueryItem(name: "pageSize", value: "20"),
+            ])
     }
 }

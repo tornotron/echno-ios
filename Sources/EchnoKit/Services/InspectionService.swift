@@ -37,19 +37,20 @@ public actor InspectionService {
         typealias Query = Operations.InspectionController_listSummaries.Input.Query
         let output: Operations.InspectionController_listSummaries.Output
         do {
-            output = try await client.InspectionController_listSummaries(.init(
-                query: Query(
-                    projectId: filter.projectID,
-                    status: filter.status.flatMap { Query.statusPayload(rawValue: $0.rawValue) },
-                    _type: filter.type.flatMap { Query._typePayload(rawValue: $0.rawValue) },
-                    category: filter.category.flatMap { Query.categoryPayload(rawValue: $0.rawValue) },
-                    result: filter.result.flatMap { Query.resultPayload(rawValue: $0.rawValue) },
-                    search: filter.trimmedSearch,
-                    from: filter.from?.wireValue,
-                    to: filter.to?.wireValue,
-                    pageable: .init(page: Int32(clamping: page), size: Int32(clamping: max(1, size)))
-                )
-            ))
+            output = try await client.InspectionController_listSummaries(
+                .init(
+                    query: Query(
+                        projectId: filter.projectID,
+                        status: filter.status.flatMap { Query.statusPayload(rawValue: $0.rawValue) },
+                        _type: filter.type.flatMap { Query._typePayload(rawValue: $0.rawValue) },
+                        category: filter.category.flatMap { Query.categoryPayload(rawValue: $0.rawValue) },
+                        result: filter.result.flatMap { Query.resultPayload(rawValue: $0.rawValue) },
+                        search: filter.trimmedSearch,
+                        from: filter.from?.wireValue,
+                        to: filter.to?.wireValue,
+                        pageable: .init(page: Int32(clamping: page), size: Int32(clamping: max(1, size)))
+                    )
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -120,16 +121,18 @@ public actor InspectionService {
     ) async throws -> Inspection {
         let output: Operations.InspectionController_recordCheckItem.Output
         do {
-            output = try await client.InspectionController_recordCheckItem(.init(
-                path: .init(id: id, itemId: itemID),
-                body: .json(.init(
-                    measurement: measurement,
-                    remarks: remarks,
-                    status: status.flatMap {
-                        Components.Schemas.RecordCheckItemRequest.statusPayload(rawValue: $0.rawValue)
-                    }
+            output = try await client.InspectionController_recordCheckItem(
+                .init(
+                    path: .init(id: id, itemId: itemID),
+                    body: .json(
+                        .init(
+                            measurement: measurement,
+                            remarks: remarks,
+                            status: status.flatMap {
+                                Components.Schemas.RecordCheckItemRequest.statusPayload(rawValue: $0.rawValue)
+                            }
+                        ))
                 ))
-            ))
         } catch {
             throw APIError.from(error)
         }
@@ -161,10 +164,11 @@ public actor InspectionService {
         let keys = try await upload(photos, inspection: id)
         let output: Operations.InspectionController_addCheckItemPhotos.Output
         do {
-            output = try await client.InspectionController_addCheckItemPhotos(.init(
-                path: .init(id: id, itemId: itemID),
-                body: .json(.init(keys: keys))
-            ))
+            output = try await client.InspectionController_addCheckItemPhotos(
+                .init(
+                    path: .init(id: id, itemId: itemID),
+                    body: .json(.init(keys: keys))
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -189,10 +193,11 @@ public actor InspectionService {
         let keys = try await upload(photos, inspection: id)
         let output: Operations.InspectionController_addDefectPhotos.Output
         do {
-            output = try await client.InspectionController_addDefectPhotos(.init(
-                path: .init(id: id, defectId: defectID),
-                body: .json(.init(keys: keys))
-            ))
+            output = try await client.InspectionController_addDefectPhotos(
+                .init(
+                    path: .init(id: id, defectId: defectID),
+                    body: .json(.init(keys: keys))
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -216,10 +221,11 @@ public actor InspectionService {
     public func removePhoto(_ key: String, inspection id: String, item itemID: String) async throws -> Inspection {
         let output: Operations.InspectionController_removeCheckItemPhoto.Output
         do {
-            output = try await client.InspectionController_removeCheckItemPhoto(.init(
-                path: .init(id: id, itemId: itemID),
-                query: .init(key: key)
-            ))
+            output = try await client.InspectionController_removeCheckItemPhoto(
+                .init(
+                    path: .init(id: id, itemId: itemID),
+                    query: .init(key: key)
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -244,12 +250,14 @@ public actor InspectionService {
         guard !photos.isEmpty else { throw APIError(message: "Choose a photo to add.", status: 400) }
         let output: Operations.InspectionController_presignPhotos.Output
         do {
-            output = try await client.InspectionController_presignPhotos(.init(
-                path: .init(id: id),
-                body: .json(photos.map {
-                    .init(contentType: $0.contentType, fileSize: Int64($0.data.count), filename: $0.filename)
-                })
-            ))
+            output = try await client.InspectionController_presignPhotos(
+                .init(
+                    path: .init(id: id),
+                    body: .json(
+                        photos.map {
+                            .init(contentType: $0.contentType, fileSize: Int64($0.data.count), filename: $0.filename)
+                        })
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -290,10 +298,11 @@ public actor InspectionService {
     public func history(inspection id: String, page: Int) async throws -> Page<InspectionEvent> {
         let output: Operations.InspectionEventController_inspectionTimeline.Output
         do {
-            output = try await client.InspectionEventController_inspectionTimeline(.init(
-                path: .init(id: id),
-                query: .init(pageable: .init(page: Int32(clamping: page), size: 30))
-            ))
+            output = try await client.InspectionEventController_inspectionTimeline(
+                .init(
+                    path: .init(id: id),
+                    query: .init(pageable: .init(page: Int32(clamping: page), size: 30))
+                ))
         } catch {
             throw APIError.from(error)
         }
@@ -377,10 +386,12 @@ public actor InspectionService {
         return data
     }
 
-    private static let reportFailure = ResponseFailure("inspection report", messages: [
-        403: "Your account cannot download this inspection's report.",
-        404: "This inspection no longer exists.",
-    ])
+    private static let reportFailure = ResponseFailure(
+        "inspection report",
+        messages: [
+            403: "Your account cannot download this inspection's report.",
+            404: "This inspection no longer exists.",
+        ])
 
     // MARK: Submitting
 
@@ -469,7 +480,8 @@ public actor InspectionService {
         )
     }
 
-    private static func checkItemRequest(_ item: Components.Schemas.InspectionCheckItemDto) -> Components.Schemas.InspectionCheckItemRequest {
+    private static func checkItemRequest(_ item: Components.Schemas.InspectionCheckItemDto) -> Components.Schemas.InspectionCheckItemRequest
+    {
         typealias Request = Components.Schemas.InspectionCheckItemRequest
         return Request(
             acceptanceCriterion: item.acceptanceCriterion,
@@ -597,28 +609,40 @@ public actor InspectionService {
     }
 
     // The messages only these operations can give.
-    private static let listFailure = ResponseFailure("inspections", messages: [
-        403: "Your account does not have access to this organization's inspections.",
-    ])
-    private static let readFailure = ResponseFailure("inspection", messages: [
-        403: "Your account does not have access to this inspection.",
-        404: "This inspection no longer exists.",
-    ])
-    private static let recordFailure = ResponseFailure("record check point", messages: [
-        403: "Your account cannot record results on this inspection.",
-        404: "This check point is no longer on the inspection. Pull down to reload it.",
-    ], showsDetail: [400, 409, 422])
-    private static let photoFailure = ResponseFailure("inspection photos", messages: [
-        403: "Your account cannot add photos to this inspection.",
-        404: "This check point is no longer on the inspection. Pull down to reload it.",
-    ], showsDetail: [400, 409, 422])
-    private static let submitFailure = ResponseFailure("submit inspection", messages: [
-        403: "Your account cannot submit this inspection.",
-        409: "Someone else changed this inspection. Reload it and submit again.",
-    ], showsDetail: [400, 409])
-    private static let createFailure = ResponseFailure("create inspection", messages: [
-        403: "Your account cannot create inspections.",
-    ], showsDetail: [400, 422])
+    private static let listFailure = ResponseFailure(
+        "inspections",
+        messages: [
+            403: "Your account does not have access to this organization's inspections."
+        ])
+    private static let readFailure = ResponseFailure(
+        "inspection",
+        messages: [
+            403: "Your account does not have access to this inspection.",
+            404: "This inspection no longer exists.",
+        ])
+    private static let recordFailure = ResponseFailure(
+        "record check point",
+        messages: [
+            403: "Your account cannot record results on this inspection.",
+            404: "This check point is no longer on the inspection. Pull down to reload it.",
+        ], showsDetail: [400, 409, 422])
+    private static let photoFailure = ResponseFailure(
+        "inspection photos",
+        messages: [
+            403: "Your account cannot add photos to this inspection.",
+            404: "This check point is no longer on the inspection. Pull down to reload it.",
+        ], showsDetail: [400, 409, 422])
+    private static let submitFailure = ResponseFailure(
+        "submit inspection",
+        messages: [
+            403: "Your account cannot submit this inspection.",
+            409: "Someone else changed this inspection. Reload it and submit again.",
+        ], showsDetail: [400, 409])
+    private static let createFailure = ResponseFailure(
+        "create inspection",
+        messages: [
+            403: "Your account cannot create inspections."
+        ], showsDetail: [400, 422])
 }
 
 /// Puts a photo's bytes at a presigned address. A protocol so the service's

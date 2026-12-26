@@ -50,7 +50,7 @@ struct TokenRequestTests {
     func encoding() {
         let body = FormBody.encode([
             URLQueryItem(name: "redirect_uri", value: "com.tornotron.echno-ios://oauth/callback"),
-            URLQueryItem(name: "scope", value: "openid offline_access")
+            URLQueryItem(name: "scope", value: "openid offline_access"),
         ])
         let text = String(decoding: body, as: UTF8.self)
         #expect(text.contains("redirect_uri=com.tornotron.echno-ios%3A%2F%2Foauth%2Fcallback"))
@@ -63,16 +63,17 @@ struct TokenRequestTests {
 @Suite("Token response")
 struct TokenResponseTests {
 
-    private let json = Data("""
-    {
-      "access_token": "access-abc",
-      "refresh_token": "refresh-abc",
-      "id_token": "id-abc",
-      "expires_in": 300,
-      "token_type": "Bearer",
-      "scope": "openid profile"
-    }
-    """.utf8)
+    private let json = Data(
+        """
+        {
+          "access_token": "access-abc",
+          "refresh_token": "refresh-abc",
+          "id_token": "id-abc",
+          "expires_in": 300,
+          "token_type": "Bearer",
+          "scope": "openid profile"
+        }
+        """.utf8)
 
     @Test("Keycloak's snake_case response decodes")
     func decodes() throws {

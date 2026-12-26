@@ -78,7 +78,7 @@ public enum RegistrationField: Hashable, Sendable, CaseIterable {
     /// a control which cannot receive typing would dismiss the keyboard and
     /// look broken.
     public static let focusOrder: [RegistrationField] = [
-        .name, .userName, .email, .phone, .password, .confirmPassword
+        .name, .userName, .email, .phone, .password, .confirmPassword,
     ]
 
     /// The next field the keyboard's Next button should move to.

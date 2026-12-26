@@ -17,12 +17,13 @@ private func project(
 }
 
 /// Two projects at one Kochi address, one in Kakkanad, one with no address.
-private let portfolio = Portfolio(projects: [
-    project(1, progress: 20, members: 10, address: "Plot 14, Marine Drive", city: "Kochi"),
-    project(2, status: .completed, progress: 100, members: 4, address: "Infopark Road", city: "Kakkanad"),
-    project(3, progress: 40, members: 6, address: "plot 14,  marine drive", city: "KOCHI"),
-    project(4, status: .onHold, progress: 0, members: 2),
-], totalCount: 30)
+private let portfolio = Portfolio(
+    projects: [
+        project(1, progress: 20, members: 10, address: "Plot 14, Marine Drive", city: "Kochi"),
+        project(2, status: .completed, progress: 100, members: 4, address: "Infopark Road", city: "Kakkanad"),
+        project(3, progress: 40, members: 6, address: "plot 14,  marine drive", city: "KOCHI"),
+        project(4, status: .onHold, progress: 0, members: 2),
+    ], totalCount: 30)
 
 @Suite("Portfolio scope")
 struct PortfolioScopeTests {

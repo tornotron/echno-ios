@@ -87,14 +87,18 @@ struct StatusConsistencyTests {
     @Test("A server failure is worded the same by every service")
     func serverFailureWording() async throws {
         let user = await failureMessage {
-            try await UserService(client: StubUserEndpoint(currentUser: {
-                .internalServerError(.init(body: .any(HTTPBody(""))))
-            })).currentUser()
+            try await UserService(
+                client: StubUserEndpoint(currentUser: {
+                    .internalServerError(.init(body: .any(HTTPBody(""))))
+                })
+            ).currentUser()
         }
         let organizations = await failureMessage {
-            try await OrganizationService(client: StubOrganizationEndpoint(result: {
-                .internalServerError(.init(body: .any(HTTPBody(""))))
-            })).organizations(forUser: 42)
+            try await OrganizationService(
+                client: StubOrganizationEndpoint(result: {
+                    .internalServerError(.init(body: .any(HTTPBody(""))))
+                })
+            ).organizations(forUser: 42)
         }
         #expect(user == organizations)
         #expect(user == (await ResponseFailure("any").error(500)).message)
@@ -103,14 +107,18 @@ struct StatusConsistencyTests {
     @Test("An undocumented status is worded the same by every service")
     func undocumentedWording() async {
         let user = await failureMessage {
-            try await UserService(client: StubUserEndpoint(currentUser: {
-                .undocumented(statusCode: 418, .init())
-            })).currentUser()
+            try await UserService(
+                client: StubUserEndpoint(currentUser: {
+                    .undocumented(statusCode: 418, .init())
+                })
+            ).currentUser()
         }
         let organizations = await failureMessage {
-            try await OrganizationService(client: StubOrganizationEndpoint(result: {
-                .undocumented(statusCode: 418, .init())
-            })).organizations(forUser: 42)
+            try await OrganizationService(
+                client: StubOrganizationEndpoint(result: {
+                    .undocumented(statusCode: 418, .init())
+                })
+            ).organizations(forUser: 42)
         }
         #expect(user == organizations)
         #expect(user?.contains("418") == true)

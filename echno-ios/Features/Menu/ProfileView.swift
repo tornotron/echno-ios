@@ -95,17 +95,21 @@ struct ProfileView: View {
             }
         }
 
-        rows("Personal", [
-            ("Gender", user.gender),
-            ("Date of Birth", user.dateOfBirth?.formatted(date: .long, time: .omitted))
-        ])
+        rows(
+            "Personal",
+            [
+                ("Gender", user.gender),
+                ("Date of Birth", user.dateOfBirth?.formatted(date: .long, time: .omitted)),
+            ])
 
-        rows("Work", [
-            ("Qualification", user.qualification),
-            ("Experience", user.experience.map(Self.years)),
-            ("Skills", Self.list(user.skills)),
-            ("Certifications", Self.list(user.certifications))
-        ])
+        rows(
+            "Work",
+            [
+                ("Qualification", user.qualification),
+                ("Experience", user.experience.map(Self.years)),
+                ("Skills", Self.list(user.skills)),
+                ("Certifications", Self.list(user.certifications)),
+            ])
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

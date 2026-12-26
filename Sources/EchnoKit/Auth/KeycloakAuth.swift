@@ -83,7 +83,7 @@ public struct KeycloakConfiguration: Sendable, Equatable {
             URLQueryItem(name: "scope", value: scopes.joined(separator: " ")),
             URLQueryItem(name: "state", value: state),
             URLQueryItem(name: "code_challenge", value: pkce.challenge),
-            URLQueryItem(name: "code_challenge_method", value: PKCE.method)
+            URLQueryItem(name: "code_challenge_method", value: PKCE.method),
         ]
         return components.url!
     }

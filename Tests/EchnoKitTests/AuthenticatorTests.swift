@@ -406,7 +406,8 @@ private actor GatedTokenEndpoint: TokenEndpoint {
 
 /// A browser that completes the hosted login, echoing the state it was sent.
 private let completingBrowser = StubBrowser { url in
-    let state = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+    let state =
+        URLComponents(url: url, resolvingAgainstBaseURL: false)?
         .queryItems?.first { $0.name == "state" }?.value ?? ""
     return URL(string: "com.tornotron.echno-ios://oauth/callback?code=abc&state=\(state)")!
 }
@@ -529,7 +530,8 @@ struct SignInTests {
         let seenURL = Box<URL>()
         let browser = StubBrowser { url in
             seenURL.set(url)
-            let state = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            let state =
+                URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first { $0.name == "state" }?.value ?? ""
             return URL(string: "com.tornotron.echno-ios://oauth/callback?code=abc&state=\(state)")!
         }
@@ -569,7 +571,8 @@ struct SignInTests {
         actor Seen { var states: Set<String> = []; func add(_ s: String) { states.insert(s) } }
         let seen = Seen()
         let browser = StubBrowser { url in
-            let state = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            let state =
+                URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first { $0.name == "state" }?.value ?? ""
             Task { await seen.add(state) }
             throw AuthError.cancelled
