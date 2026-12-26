@@ -9,6 +9,10 @@ import EchnoKit
 /// module on a switch, so the previous organization's records never show.
 struct InspectionsView: View {
 
+    /// The inspection that is open. Where it shows is ``MenuView``'s choice.
+    @Binding var selection: InspectionRoute?
+    @Binding var section: Section
+
     enum Section: String, CaseIterable, Identifiable {
         case inspections = "Inspections"
         case ncrs = "NCRs"
@@ -17,7 +21,6 @@ struct InspectionsView: View {
 
     @Environment(InspectionModule.self) private var module
     @Environment(OrganizationStore.self) private var organizations
-    @State private var section: Section = .inspections
     @State private var showsCreate = false
 
     var body: some View {
@@ -28,7 +31,7 @@ struct InspectionsView: View {
                 }
                 .pickerStyle(.segmented)
                 switch section {
-                case .inspections: InspectionListContent()
+                case .inspections: InspectionListContent(selection: $selection)
                 case .ncrs: NcrListContent()
                 }
             }
@@ -83,11 +86,18 @@ struct InspectionsView: View {
     }
 }
 
+/// The inspection chosen from the list.
+struct InspectionRoute: Hashable {
+    let id: String
+    let title: String
+}
+
 // MARK: - Inspections
 
 /// The inspection list: search, status and category chips, more filters in a
 /// sheet, and the cards, page by page.
 private struct InspectionListContent: View {
+    @Binding var selection: InspectionRoute?
     @Environment(InspectionModule.self) private var module
     @State private var searchText = ""
     @State private var showsFilters = false
@@ -109,6 +119,9 @@ private struct InspectionListContent: View {
             if store.isLoading, store.hasLoaded { UpdatingIndicator() }
             content
         }
+        // The page is made again when the window changes width; the search
+        // goes on.
+        .onAppear { searchText = store.filter.search }
         .task(id: searchText) {
             let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
             guard trimmed != (store.filter.trimmedSearch ?? "") else { return }
@@ -175,13 +188,19 @@ private struct InspectionListContent: View {
             }
             LazyVStack(spacing: Echno.Space.md) {
                 ForEach(Array(store.items.enumerated()), id: \.element.id) { index, inspection in
-                    NavigationLink {
-                        InspectionDetailView(module: module, id: inspection.id, title: inspection.title)
+                    Button {
+                        selection = InspectionRoute(id: inspection.id, title: inspection.title)
                     } label: {
                         InspectionCard(inspection: inspection)
                     }
                     .buttonStyle(.plain)
                     .pointerHighlight(.rect(cornerRadius: Echno.Radius.card))
+                    .overlay {
+                        if selection?.id == inspection.id {
+                            RoundedRectangle(cornerRadius: Echno.Radius.card).stroke(Echno.primary, lineWidth: 2)
+                        }
+                    }
+                    .accessibilityAddTraits(selection?.id == inspection.id ? .isSelected : [])
                     .onAppear {
                         if index >= store.items.count - Self.loadAhead { Task { await store.loadMore() } }
                     }
