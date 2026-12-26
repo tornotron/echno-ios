@@ -19,6 +19,10 @@ enum MenuRoute: Hashable {
 ///
 /// Owns its navigation stack, unlike the other tabs, because its rows push
 /// programmatically: a row is a button that appends a route.
+///
+/// In a wide window Inspections takes the whole tab, its list beside the chosen
+/// inspection; see ``EchnoKit/ListDetailLayout``. The choice is kept here, so
+/// it survives the window being made narrow and wide again.
 struct MenuView: View {
 
     /// Switches to the Projects tab.
@@ -28,8 +32,62 @@ struct MenuView: View {
     @Environment(UserStore.self) private var users
     @Environment(OrganizationStore.self) private var organizations
     @State private var path: [MenuRoute] = []
+    @State private var layout = ListDetailLayout.stacked
+    /// The inspection that is open, in either layout.
+    @State private var inspection: InspectionRoute?
+    @State private var inspectionSection = InspectionsView.Section.inspections
 
     var body: some View {
+        Group {
+            if layout == .sideBySide, path.first == .feature(.inspections) {
+                inspectionsBesideDetail
+            } else {
+                stack
+            }
+        }
+        .onGeometryChange(for: ListDetailLayout.self) { proxy in
+            ListDetailLayout(width: proxy.size.width, height: proxy.size.height)
+        } action: { layout = $0 }
+        .onChange(of: organizations.selected?.id) { inspection = nil }
+    }
+
+    private var inspectionsBesideDetail: some View {
+        NavigationSplitView(columnVisibility: .constant(.all)) {
+            InspectionsView(selection: $inspection, section: $inspectionSection)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Menu", systemImage: "chevron.backward") {
+                            inspection = nil
+                            path = []
+                        }
+                    }
+                }
+                // The app has its own rail at this edge.
+                .toolbar(removing: .sidebarToggle)
+                .navigationSplitViewColumnWidth(min: 300, ideal: 380)
+        } detail: {
+            NavigationStack {
+                if let inspection {
+                    detail(of: inspection)
+                } else {
+                    EmptyState(title: "Select an Inspection", message: "Choose one from the list to see it here.")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Echno.background)
+                }
+            }
+            // Another choice starts from the inspection, not from a page
+            // opened under the last one.
+            .id(inspection?.id)
+        }
+        .navigationSplitViewStyle(.balanced)
+    }
+
+    private func detail(of inspection: InspectionRoute) -> some View {
+        InspectionDetailView(module: session.inspections, id: inspection.id, title: inspection.title)
+            .id(inspection.id)
+    }
+
+    private var stack: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -181,7 +239,8 @@ struct MenuView: View {
         case .organizations:
             WorkspaceSwitchView { path.removeLast() }
         case .feature(.inspections):
-            InspectionsView()
+            InspectionsView(selection: $inspection, section: $inspectionSection)
+                .navigationDestination(item: $inspection) { detail(of: $0) }
         case .feature(let feature):
             ComingSoonView(
                 title: feature.title,

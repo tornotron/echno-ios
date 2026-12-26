@@ -39,6 +39,7 @@ struct NcrListContent: View {
             if store.isLoading, store.hasLoaded { UpdatingIndicator() }
             NcrCards(module: module, store: store)
         }
+        .onAppear { searchText = store.filter.search }
         .task(id: searchText) {
             let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
             guard trimmed != (store.filter.trimmedSearch ?? "") else { return }
