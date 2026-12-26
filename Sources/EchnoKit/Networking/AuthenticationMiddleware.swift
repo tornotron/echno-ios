@@ -46,8 +46,11 @@ public struct AuthenticationMiddleware: ClientMiddleware {
             return try await next(request, body, baseURL)
         }
 
-        let token = try await credentials.accessToken()
+        // The organization first. Waiting for a token can take a second or more
+        // while it is renewed, and a switch in that time must not send a
+        // request begun in one organization to the other.
         let organizationID = await credentials.currentOrganizationID()
+        let token = try await credentials.accessToken()
         let (response, responseBody) = try await next(
             Self.authorize(request, token: token, organizationID: organizationID), body, baseURL
         )
