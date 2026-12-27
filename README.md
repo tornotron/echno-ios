@@ -108,6 +108,7 @@ that the committed client matches it.
 CI runs these on every pull request that changes more than documents:
 
 ```bash
+swift format lint --strict --recursive --parallel Sources/EchnoKit Tests echno-ios
 swift test
 xcodebuild -project echno-ios.xcodeproj -scheme echno-ios \
   -destination 'generic/platform=iOS Simulator' build
