@@ -85,7 +85,9 @@ After a rebase merge, your commits are exactly what `development` contains, so e
 * The commit that finishes an issue ends with `Closes #12`, the ones before it with `Refs #12`.
   GitHub closes the issue when the commit reaches `development`. The same words in the description
   do nothing in a pull request whose base is another branch.
-* No other trailers and no attribution: no `Co-Authored-By:`, no name of a tool.
+* Did somebody else write a part of it? Name them at the very end, with
+  `Co-authored-by: Name <address>`. A tool is never named, neither there nor with words such as
+  "Generated with". No other trailers.
 
 ## Tests first
 
