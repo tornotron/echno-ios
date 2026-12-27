@@ -15,7 +15,7 @@
 ## Test plan
 
 - [ ] Each commit builds and passes `swift test` on its own
-- [ ] Branch tip: `swift test`, the simulator build, `Scripts/sync-openapi.sh --check`
+- [ ] Branch tip: the format, `swift test`, the simulator build, `Scripts/sync-openapi.sh --check`
 - [ ] Live smoke test (`Scripts/smoke.sh`), if a URL, request, response or date handling changed
 - [ ] Tried in the Simulator or on a device against: <!-- local / staging -->
 
