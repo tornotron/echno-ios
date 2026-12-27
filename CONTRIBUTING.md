@@ -64,6 +64,9 @@ own at the end of the message:
 Large-commit: rename the inspections module, no change in behavior
 ```
 
+Did the commit only lay the code out differently? Then add its ID to `.git-blame-ignore-revs` in the
+next pull request, once it is on `development`, so that blame looks past it.
+
 ## Commits
 
 After a rebase merge, your commits are exactly what `development` contains, so each one matters.
