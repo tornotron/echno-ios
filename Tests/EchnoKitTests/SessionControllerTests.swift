@@ -95,6 +95,42 @@ struct SessionControllerTests {
         #expect(session.phase == .signedOut)
     }
 
+    @Test("A Keychain failure keeps sign-out retryable")
+    func signOutFailedLocally() async {
+        let session = makeSession(auth: FakeAuth(signOut: AuthError.keychain(-50)))
+        await session.signIn()
+        await session.signOut()
+        #expect(session.phase == .signedIn)
+        #expect(session.signOutFailed)
+    }
+
+    @Test("Workspace 401 offers sign-in again while a forbidden response does not")
+    func workspaceReauthentication() async {
+        for status in [401, 403, 500] {
+            let session = makeSession(user: .failure(APIError(message: "Rejected", status: status)))
+            await session.loadWorkspace()
+            #expect(session.unauthorizedLoads == (status == 401 ? [.profile] : []))
+        }
+    }
+
+    @Test("A load refused again after a retry is noticed, even while the other load stays refused")
+    func repeatedRefusalIsNoticed() async {
+        // One flag for both loads stayed true through the retry, so the prompt
+        // the user had cancelled never came back.
+        let loader = RefusedAfterFirstLoad()
+        let session = makeSession(userLoader: loader, organizationLoader: loader)
+        await session.loadWorkspace()
+        await session.reloadWorkspace()
+        #expect(session.unauthorizedLoads == [.profile, .organizations])
+
+        var duringRetry: [Set<SessionController.WorkspaceLoad>] = []
+        loader.onLoad = { duringRetry.append(session.unauthorizedLoads) }
+        await session.reloadWorkspace()
+
+        #expect(duringRetry == [[.organizations], [.profile]])
+        #expect(session.unauthorizedLoads == [.profile, .organizations])
+    }
+
     // MARK: A session that ends on its own
 
     @Test("An expired session tears down and says so")
@@ -433,6 +469,7 @@ struct SessionControllerTests {
         auth: FakeAuth = FakeAuth(),
         tenant: RecordingTenant = RecordingTenant(),
         user: Result<User, any Error> = .success(.fixture),
+        userLoader: (any UserLoading)? = nil,
         organizations: [Organization] = [.fixture(id: 7)],
         organizationLoader: (any OrganizationLoading)? = nil,
         registration: RecordingRegistration = RecordingRegistration(),
@@ -441,7 +478,7 @@ struct SessionControllerTests {
         SessionController(
             auth: auth,
             tenant: tenant,
-            users: UserStore(loader: StubUsers(result: user)),
+            users: UserStore(loader: userLoader ?? StubUsers(result: user)),
             organizations: OrganizationStore(
                 loader: organizationLoader ?? ScriptedOrganizations(organizations)
             ),
@@ -535,6 +572,28 @@ private actor RecordingRegistration: AccountRegistering {
 private struct StubUsers: UserLoading {
     let result: Result<User, any Error>
     func currentUser() async throws -> User { try result.get() }
+}
+
+/// Loads the profile once, then refuses every load with a 401. The hook runs
+/// while a load is in flight.
+@MainActor
+private final class RefusedAfterFirstLoad: UserLoading, OrganizationLoading {
+    var onLoad: () -> Void = {}
+    private var hasLoadedUser = false
+
+    func currentUser() async throws -> User {
+        onLoad()
+        guard hasLoadedUser else {
+            hasLoadedUser = true
+            return .fixture
+        }
+        throw APIError(message: "Rejected", status: 401)
+    }
+
+    func organizations(forUser id: Int64) async throws -> [Organization] {
+        onLoad()
+        throw APIError(message: "Rejected", status: 401)
+    }
 }
 
 /// Answers each load with the next list, repeating the last one.

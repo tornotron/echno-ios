@@ -20,10 +20,12 @@ public actor KeychainTokenStore: TokenStoring {
     /// - Parameters:
     ///   - service: Keychain service name. Defaults to the app's bundle id so
     ///     two Echno builds on one device do not share a session.
-    ///   - account: Distinguishes items within the service.
+    ///   - account: Distinguishes items within the service. No default, so that
+    ///     no session is stored without its environment; see
+    ///     ``BuildEnvironment/sessionAccount``.
     public init(
         service: String = Bundle.main.bundleIdentifier ?? "com.tornotron.echno-ios",
-        account: String = "keycloak-session"
+        account: String
     ) {
         self.service = service
         self.account = account
