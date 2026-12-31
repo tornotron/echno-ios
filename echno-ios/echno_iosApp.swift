@@ -11,6 +11,7 @@ struct EchnoApp: App {
 
     init() {
         NavigationBarAppearance.apply()
+        Task { await LegacySession.remove() }
     }
 
     var body: some Scene {

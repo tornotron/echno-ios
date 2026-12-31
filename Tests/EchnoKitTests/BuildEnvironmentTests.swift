@@ -27,7 +27,7 @@ struct BuildEnvironmentTests {
     @Test("Changing a session boundary isolates stored credentials")
     func sessionAccounts() throws {
         let original = try BuildEnvironment.resolve(from: staging).sessionAccount
-        #expect(original != "keycloak-session")
+        #expect(original != LegacySession.account)
         for overrides in [
             ["ECHNO_ENVIRONMENT": "Local"],
             ["ECHNO_API_BASE_URL": "https://other.example"],
